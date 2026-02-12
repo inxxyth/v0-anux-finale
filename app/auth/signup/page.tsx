@@ -64,12 +64,16 @@ function SignupForm() {
       }
 
       if (data.session) {
-        // Session exists - refresh server state then redirect
         router.refresh()
-        router.push("/dashboard")
-      } else if (data.user && !data.session) {
-        // Email confirmation is enabled - show message
-        setError("Please check your email to confirm your account.")
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        window.location.href = "/dashboard"
+      } else if (data.user) {
+        // Session should exist when email confirmation is off, but fallback just in case
+        router.refresh()
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        window.location.href = "/dashboard"
+      } else {
+        setError("Something went wrong. Please try again.")
         setIsLoading(false)
       }
     } catch (err) {

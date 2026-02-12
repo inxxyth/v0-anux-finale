@@ -42,7 +42,8 @@ export default function LoginPage() {
 
       if (data.session) {
         router.refresh()
-        router.push("/dashboard")
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        window.location.href = "/dashboard"
       }
     } catch (err) {
       console.error("[v0] Login error:", err)
