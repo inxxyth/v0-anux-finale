@@ -15,11 +15,12 @@ export const PLANS: Plan[] = [
     priceInCents: 999,
     interval: "month",
     features: [
-      "Access to all courses",
-      "AI Tutor (coming soon)",
-      "Study Planner",
-      "Progress tracking",
-      "Mobile access",
+      "Unlimited Classes",
+      "AI Tutor Chat",
+      "AI-Generated Notes",
+      "Flashcard Decks",
+      "Study Planner with Calendar",
+      "Mock Exams",
     ],
   },
   {
@@ -31,7 +32,7 @@ export const PLANS: Plan[] = [
     features: [
       "Everything in Student",
       "Create unlimited classes",
-      "Quiz Generator (coming soon)",
+      "AI Quiz Generator",
       "Analytics dashboard",
       "Priority support",
       "Custom branding",
