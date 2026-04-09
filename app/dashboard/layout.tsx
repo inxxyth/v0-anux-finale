@@ -14,9 +14,11 @@ export default async function DashboardLayout({
     data: { user },
   } = await supabase.auth.getUser()
 
-  const { data: profile } = user
-    ? await supabase.from("profiles").select("*").eq("id", user.id).single()
-    : { data: null }
+  let profile = null
+  if (user) {
+    const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle()
+    profile = data
+  }
 
   return (
     <div className="flex min-h-screen bg-secondary">

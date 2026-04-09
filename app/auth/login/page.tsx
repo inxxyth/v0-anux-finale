@@ -42,12 +42,15 @@ export default function LoginPage() {
 
       if (data.session) {
         router.refresh()
-        router.push("/dashboard")
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        window.location.href = "/dashboard"
       }
     } catch (err) {
       console.error("[v0] Login error:", err)
       if (err instanceof Error) {
-        if (err.message.includes("fetch") || err.message.includes("network")) {
+        if (err.message.includes("fetch") || err.message.includes("Failed to fetch")) {
+          setError("Unable to connect to authentication service. The database may be waking up from sleep mode - please wait 30 seconds and try again.")
+        } else if (err.message.includes("network")) {
           setError("Network error. Please check your connection and try again.")
         } else {
           setError(err.message)
