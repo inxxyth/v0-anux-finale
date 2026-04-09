@@ -64,18 +64,24 @@ function SignupForm() {
       }
 
       if (data.session) {
-        // Session exists - refresh server state then redirect
         router.refresh()
-        router.push("/dashboard")
-      } else if (data.user && !data.session) {
-        // Email confirmation is enabled - show message
-        setError("Please check your email to confirm your account.")
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        window.location.href = "/dashboard"
+      } else if (data.user) {
+        // Session should exist when email confirmation is off, but fallback just in case
+        router.refresh()
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        window.location.href = "/dashboard"
+      } else {
+        setError("Something went wrong. Please try again.")
         setIsLoading(false)
       }
     } catch (err) {
       console.error("[v0] Signup error:", err)
       if (err instanceof Error) {
-        if (err.message.includes("fetch") || err.message.includes("network")) {
+        if (err.message.includes("fetch") || err.message.includes("Failed to fetch")) {
+          setError("Unable to connect to authentication service. The database may be waking up from sleep mode - please wait 30 seconds and try again.")
+        } else if (err.message.includes("network")) {
           setError("Network error. Please check your connection and try again.")
         } else {
           setError(err.message)
