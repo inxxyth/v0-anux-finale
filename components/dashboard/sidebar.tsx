@@ -3,7 +3,20 @@
 import type { User } from "@supabase/supabase-js"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { GraduationCap, Home, BookOpen, Brain, Calendar, FileText, Settings, CreditCard } from "lucide-react"
+import {
+  GraduationCap,
+  Home,
+  BookOpen,
+  Brain,
+  Calendar,
+  FileText,
+  Settings,
+  CreditCard,
+  BarChart3,
+  Sparkles,
+  Layers,
+  ClipboardList,
+} from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface Profile {
@@ -17,9 +30,13 @@ interface Profile {
 const navItems = [
   { href: "/dashboard", label: "Overview", icon: Home },
   { href: "/dashboard/classes", label: "Classes", icon: BookOpen },
-  { href: "/dashboard/ai-tutor", label: "AI Tutor", icon: Brain, badge: "Soon" },
+  { href: "/dashboard/ai-tutor", label: "AI Tutor", icon: Brain },
+  { href: "/dashboard/notes", label: "AI Notes", icon: FileText },
+  { href: "/dashboard/flashcards", label: "Flashcards", icon: Layers },
   { href: "/dashboard/planner", label: "Study Planner", icon: Calendar },
-  { href: "/dashboard/notes", label: "Notes", icon: FileText },
+  { href: "/dashboard/quizzes", label: "Quizzes", icon: Sparkles },
+  { href: "/dashboard/mock-exams", label: "Mock Exams", icon: ClipboardList },
+  { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ]
@@ -28,7 +45,7 @@ export function DashboardSidebar({
   user,
   profile,
 }: {
-  user: User
+  user: User | null
   profile: Profile | null
 }) {
   const pathname = usePathname()
@@ -40,13 +57,13 @@ export function DashboardSidebar({
           <div className="flex h-10 w-10 items-center justify-center border-4 border-foreground bg-primary shadow-[4px_4px_0px_0px_#0a0a0a]">
             <GraduationCap className="h-6 w-6 text-white" />
           </div>
-          <span className="text-lg font-bold">Anux</span>
+          <span className="text-lg font-black">Anux</span>
         </Link>
       </div>
 
-      <nav className="flex-1 space-y-1 p-4">
+      <nav className="flex-1 space-y-1 overflow-y-auto p-4">
         {navItems.map((item) => {
-          const isActive = pathname === item.href
+          const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
           return (
             <Link
               key={item.href}
@@ -60,11 +77,6 @@ export function DashboardSidebar({
             >
               <item.icon className="h-5 w-5" />
               {item.label}
-              {item.badge && (
-                <span className="ml-auto border-2 border-foreground bg-accent px-1.5 py-0.5 text-xs font-bold text-white">
-                  {item.badge}
-                </span>
-              )}
             </Link>
           )
         })}
@@ -76,18 +88,18 @@ export function DashboardSidebar({
             {profile?.subscription_plan ? (
               <span className="capitalize">{profile.subscription_plan} Plan</span>
             ) : (
-              "Free Plan"
+              "Free Trial"
             )}
           </p>
           <p className="text-xs text-muted-foreground">
-            {profile?.subscription_status === "active" ? "Active subscription" : "Upgrade for more features"}
+            {profile?.subscription_status === "active" ? "Active subscription" : "Upgrade for full access"}
           </p>
           {profile?.subscription_status !== "active" && (
             <Link
               href="/dashboard/billing"
               className="mt-2 inline-block text-xs font-bold text-primary underline underline-offset-2"
             >
-              Upgrade now
+              Upgrade to Pro
             </Link>
           )}
         </div>
