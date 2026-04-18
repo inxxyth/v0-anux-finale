@@ -2,24 +2,38 @@ import type React from "react"
 import type { Metadata } from "next"
 
 import { Analytics } from "@vercel/analytics/next"
+import { Toaster } from "sonner"
 import "./globals.css"
 
-import { Montserrat, DM_Sans as V0_Font_DM_Sans, Space_Mono as V0_Font_Space_Mono, Source_Serif_4 as V0_Font_Source_Serif_4 } from 'next/font/google'
-
-// Initialize fonts
-const _dmSans = V0_Font_DM_Sans({ subsets: ['latin'], weight: ["100","200","300","400","500","600","700","800","900","1000"] })
-const _spaceMono = V0_Font_Space_Mono({ subsets: ['latin'], weight: ["400","700"] })
-const _sourceSerif_4 = V0_Font_Source_Serif_4({ subsets: ['latin'], weight: ["200","300","400","500","600","700","800","900"] })
+import { Montserrat } from "next/font/google"
 
 const _montserrat = Montserrat({
   subsets: ["latin"],
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
 })
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://anux-learning.vercel.app"
+
 export const metadata: Metadata = {
-  title: "Anux Learning - AI-Powered Education Platform",
+  title: {
+    template: "%s | Anux Learning",
+    default: "Anux Learning — AI-Powered Education Platform",
+  },
   description:
     "Transform your learning experience with AI-powered tutoring, smart study planning, and personalized education tools.",
+  metadataBase: new URL(siteUrl),
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    title: "Anux Learning — AI-Powered Education Platform",
+    description: "AI-powered tutoring, smart study planning, and personalized education tools.",
+    siteName: "Anux Learning",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Anux Learning",
+    description: "AI-powered tutoring and personalized education tools.",
+  },
   generator: "v0.app",
   icons: {
     icon: [
@@ -49,6 +63,19 @@ export default function RootLayout({
     <html lang="en">
       <body className={`font-sans antialiased ${_montserrat.className}`}>
         {children}
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            classNames: {
+              toast: "border-4 border-foreground shadow-[4px_4px_0px_0px_#000000] font-bold rounded-none",
+              title: "font-black",
+              description: "font-medium text-muted-foreground",
+              success: "bg-green-50",
+              error: "bg-destructive/10",
+              info: "bg-secondary",
+            },
+          }}
+        />
         <Analytics />
       </body>
     </html>

@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { LogOut, UserIcon, Settings, Menu } from "lucide-react"
+import { LogOut, UserIcon, Settings, Menu, Search } from "lucide-react"
 import { useState } from "react"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { MobileSidebar } from "./mobile-sidebar"
@@ -41,6 +41,11 @@ export function DashboardHeader({
     router.push("/")
   }
 
+  const openCommandPalette = () => {
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }))
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }))
+  }
+
   const displayName = profile?.full_name || user.email?.split("@")[0] || "User"
   const initials = displayName
     .split(" ")
@@ -67,7 +72,31 @@ export function DashboardHeader({
           </SheetContent>
         </Sheet>
         <h1 className="text-xl font-bold">Dashboard</h1>
+
+        <button
+          type="button"
+          onClick={openCommandPalette}
+          className="hidden items-center gap-2 border-2 border-foreground/20 bg-secondary px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground md:flex"
+        >
+          <Search className="h-3.5 w-3.5" />
+          <span>Search…</span>
+          <span className="ml-1 flex items-center gap-0.5">
+            <kbd className="rounded border border-foreground/20 px-1 py-0.5 text-[10px] font-bold">⌘</kbd>
+            <kbd className="rounded border border-foreground/20 px-1 py-0.5 text-[10px] font-bold">K</kbd>
+          </span>
+        </button>
       </div>
+
+      <div className="flex items-center gap-2">
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={openCommandPalette}
+          className="border-4 border-foreground shadow-[4px_4px_0px_0px_#0a0a0a] md:hidden bg-transparent"
+          aria-label="Open search"
+        >
+          <Search className="h-4 w-4" />
+        </Button>
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -106,6 +135,7 @@ export function DashboardHeader({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      </div>
     </header>
   )
 }

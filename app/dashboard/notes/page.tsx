@@ -1,35 +1,15 @@
-import { FileText, Plus } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { NotesWorkspace } from "@/components/notes/notes-workspace"
 
 export default function NotesPage() {
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-black">Notes</h2>
-          <p className="text-muted-foreground">Create and organize your study notes</p>
-        </div>
-        <Button className="border-4 border-foreground font-bold shadow-[4px_4px_0px_0px_#0a0a0a] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#0a0a0a] transition-all">
-          <Plus className="mr-2 h-4 w-4" />
-          New Note
-        </Button>
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-2xl font-black">Notes</h1>
+        <p className="text-sm font-medium text-muted-foreground">
+          Folders, tags, and a syllabus-style editor with AI shortcuts.
+        </p>
       </div>
-
-      <div className="border-4 border-foreground bg-background p-12 shadow-[6px_6px_0px_0px_#0a0a0a]">
-        <div className="flex flex-col items-center text-center">
-          <div className="mb-4 flex h-20 w-20 items-center justify-center border-4 border-foreground bg-secondary">
-            <FileText className="h-10 w-10 text-muted-foreground" />
-          </div>
-          <h3 className="mb-2 text-xl font-bold">No notes yet</h3>
-          <p className="mb-6 max-w-sm text-muted-foreground">
-            Start creating notes to keep track of important information and study materials.
-          </p>
-          <Button className="border-4 border-foreground font-bold shadow-[4px_4px_0px_0px_#0a0a0a] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#0a0a0a] transition-all">
-            <Plus className="mr-2 h-4 w-4" />
-            Create your first note
-          </Button>
-        </div>
-      </div>
+      <NotesWorkspace />
     </div>
   )
 }

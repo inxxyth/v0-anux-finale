@@ -29,13 +29,39 @@ export async function updateSession(request: NextRequest) {
 
   if (pathname.startsWith("/dashboard") && !user) {
     const url = request.nextUrl.clone()
-    url.pathname = "/"
+    url.pathname = "/auth/login"
+    url.searchParams.set("next", pathname)
     return NextResponse.redirect(url)
   }
 
-  if (pathname.startsWith("/auth") && user) {
+  const authPathsAllowedWhenAuthenticated = ["/auth/callback", "/auth/reset-password"]
+  if (
+    pathname.startsWith("/auth") &&
+    user &&
+    !authPathsAllowedWhenAuthenticated.some((p) => pathname.startsWith(p))
+  ) {
     const url = request.nextUrl.clone()
     url.pathname = "/dashboard"
+    return NextResponse.redirect(url)
+  }
+
+  if (pathname.startsWith("/dashboard") && user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("onboarding_completed")
+      .eq("id", user.id)
+      .single()
+
+    if (profile && profile.onboarding_completed === false) {
+      const url = request.nextUrl.clone()
+      url.pathname = "/onboarding"
+      return NextResponse.redirect(url)
+    }
+  }
+
+  if (pathname.startsWith("/onboarding") && !user) {
+    const url = request.nextUrl.clone()
+    url.pathname = "/auth/login"
     return NextResponse.redirect(url)
   }
 

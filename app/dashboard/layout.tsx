@@ -1,7 +1,21 @@
 import type React from "react"
+import type { Metadata } from "next"
+import { redirect } from "next/navigation"
+
 import { createClient } from "@/lib/supabase/server"
 import { DashboardSidebar } from "@/components/dashboard/sidebar"
 import { DashboardHeader } from "@/components/dashboard/header"
+import { MobileBottomNav } from "@/components/dashboard/mobile-bottom-nav"
+import { CommandPalette } from "@/components/command-palette"
+import { ErrorBoundary } from "@/components/error-boundary"
+
+export const metadata: Metadata = {
+  title: {
+    template: "%s | Anux Learning",
+    default: "Dashboard | Anux Learning",
+  },
+  description: "Your personal AI-powered learning dashboard",
+}
 
 export default async function DashboardLayout({
   children,
@@ -14,17 +28,25 @@ export default async function DashboardLayout({
     data: { user },
   } = await supabase.auth.getUser()
 
-  const { data: profile } = user
-    ? await supabase.from("profiles").select("*").eq("id", user.id).single()
-    : { data: null }
+  if (!user) {
+    redirect("/auth/login")
+  }
+
+  const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single()
 
   return (
     <div className="flex min-h-screen bg-secondary">
       <DashboardSidebar user={user} profile={profile} />
-      <div className="flex flex-1 flex-col">
+
+      <div className="flex min-w-0 flex-1 flex-col">
         <DashboardHeader user={user} profile={profile} />
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1 p-4 pb-24 md:p-6 md:pb-6">
+          <ErrorBoundary>{children}</ErrorBoundary>
+        </main>
       </div>
+
+      <MobileBottomNav />
+      <CommandPalette />
     </div>
   )
 }

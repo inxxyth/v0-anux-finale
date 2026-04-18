@@ -186,6 +186,8 @@ export default function OnboardingPage() {
         // Still redirect even if save fails - can retry later
       }
 
+      await fetch("/api/auth/sync-intelligence", { method: "POST" }).catch(() => {})
+
       // Clear localStorage
       localStorage.removeItem(STORAGE_KEY)
       
