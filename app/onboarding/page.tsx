@@ -99,8 +99,12 @@ export default function OnboardingPage() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved)
-        setData(parsed.data || data)
-        setCurrentStep(parsed.step || 1)
+        if (parsed.data) {
+          setData(parsed.data)
+        }
+        if (parsed.step) {
+          setCurrentStep(parsed.step)
+        }
       } catch {
         // Ignore parse errors
       }
