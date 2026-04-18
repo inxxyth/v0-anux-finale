@@ -19,7 +19,7 @@ export default async function DashboardPage() {
 
   const quickActions = [
     { href: "/dashboard/classes", label: "Classes", icon: BookOpen, color: "bg-primary" },
-    { href: "/dashboard/ai-tutor", label: "AI Tutor", icon: Brain, color: "bg-accent", badge: "Soon" },
+    { href: "/dashboard/tutor", label: "AI Tutor", icon: Brain, color: "bg-accent" },
     { href: "/dashboard/planner", label: "Study Planner", icon: Calendar, color: "bg-primary" },
     { href: "/dashboard/notes", label: "Notes", icon: FileText, color: "bg-accent" },
   ]
