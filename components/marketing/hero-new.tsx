@@ -49,7 +49,7 @@ export function HeroNew() {
             {/* Sub-headline */}
             <p className="mx-auto mb-8 max-w-3xl text-xl text-muted-foreground md:text-2xl font-medium">
               Transform your classroom with AI-powered teaching tools, intelligent student insights, 
-              and personalized learning experiences that <span className="font-bold text-primary">surpass Google Classroom & Microsoft Teams</span>
+              and personalized learning experiences that deliver <span className="font-bold text-primary">revolutionary educational outcomes</span>
             </p>
           </motion.div>
 

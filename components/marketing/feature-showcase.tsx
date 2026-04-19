@@ -126,31 +126,22 @@ export function FeatureShowcase() {
         >
           <h3 className="text-2xl font-black text-center mb-8">How We Compare to Traditional Platforms</h3>
           
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="text-center">
-              <div className="text-lg font-bold mb-2">Basic Features</div>
-              <div className="space-y-2">
-                <div className="text-sm">Class management</div>
-                <div className="text-sm">Assignment posting</div>
-                <div className="text-sm">Grade tracking</div>
-              </div>
-            </div>
-            
-            <div className="text-center">
-              <div className="text-lg font-bold mb-2 text-blue-600">Google Classroom</div>
+              <div className="text-lg font-bold mb-2">Traditional Platforms</div>
               <div className="space-y-2">
                 <div className="text-sm">Basic tools</div>
-                <div className="text-sm">Manual grading</div>
+                <div className="text-sm">Manual processes</div>
                 <div className="text-sm">Limited insights</div>
               </div>
             </div>
             
             <div className="text-center">
-              <div className="text-lg font-bold mb-2 text-green-600">Microsoft Teams</div>
+              <div className="text-lg font-bold mb-2">Enterprise Solutions</div>
               <div className="space-y-2">
-                <div className="text-sm">Integration focus</div>
                 <div className="text-sm">Complex setup</div>
                 <div className="text-sm">Expensive licensing</div>
+                <div className="text-sm">Steep learning curve</div>
               </div>
             </div>
             
