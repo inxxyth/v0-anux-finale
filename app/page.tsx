@@ -1,20 +1,18 @@
 import { Header } from "@/components/marketing/header"
-import { Hero } from "@/components/marketing/hero"
-import { Features } from "@/components/marketing/features"
-import { Pricing } from "@/components/marketing/pricing"
-import { Testimonials } from "@/components/marketing/testimonials"
-import { CTA } from "@/components/marketing/cta"
+import { HeroNew } from "@/components/marketing/hero-new"
+import { SocialProof } from "@/components/marketing/social-proof"
+import { FeatureShowcase } from "@/components/marketing/feature-showcase"
+import { ConversionCTA } from "@/components/marketing/conversion-cta"
 import { Footer } from "@/components/marketing/footer"
 
 export default function HomePage() {
   return (
     <main className="min-h-screen">
       <Header />
-      <Hero />
-      <Features />
-      <Pricing />
-      <Testimonials />
-      <CTA />
+      <HeroNew />
+      <SocialProof />
+      <FeatureShowcase />
+      <ConversionCTA />
       <Footer />
     </main>
   )
