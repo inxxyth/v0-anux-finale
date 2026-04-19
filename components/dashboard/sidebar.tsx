@@ -42,6 +42,7 @@ const getNavItems = (userRole?: 'student' | 'teacher'): NavItem[] => {
       ...baseItems.slice(0, 1), // Overview
       { href: "/dashboard/classes", label: "My Classes", icon: BookOpen },
       { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
+      { href: "/dashboard/ai-tools", label: "AI Tools", icon: Brain },
       ...baseItems.slice(3), // AI Tutor, Study Planner, Notes, Profile, Settings
       { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
     ];

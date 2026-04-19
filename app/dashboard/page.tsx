@@ -21,6 +21,9 @@ import {
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import { useUserProfile } from '@/components/auth/role-middleware';
+import { ClassRecommendations } from '@/components/ai/class-recommendations';
+import { ProgressTracker } from '@/components/ai/progress-tracker';
 
 // Exact neobrutalist design constants from existing codebase
 const neo = "border-[3px] border-foreground bg-background shadow-[4px_4px_0px_0px_#000000]"
@@ -366,6 +369,12 @@ const Dashboard = () => {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* AI Features for Students */}
+        <div className="space-y-6">
+          <ClassRecommendations />
+          <ProgressTracker />
         </div>
       </div>
     </div>
