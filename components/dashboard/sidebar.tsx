@@ -13,19 +13,42 @@ interface Profile {
   full_name: string | null
   subscription_status: string | null
   subscription_plan: string | null
+  user_role?: 'student' | 'teacher'
+  role_selected?: boolean
 }
 
-const navItems: { href: string; label: string; icon: LucideIcon; badge?: string }[] = [
-  { href: "/dashboard", label: "Overview", icon: Home },
-  { href: "/dashboard/classes", label: "Classes", icon: BookOpen },
-  { href: "/dashboard/grades", label: "Grades", icon: BarChart3 },
-  { href: "/dashboard/tutor", label: "AI Tutor", icon: Brain },
-  { href: "/dashboard/planner", label: "Study Planner", icon: Calendar },
-  { href: "/dashboard/notes", label: "Notes", icon: FileText },
-  { href: "/dashboard/profile", label: "Profile", icon: UserIcon },
-  { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
-  { href: "/dashboard/settings", label: "Settings", icon: Settings },
-]
+type NavItem = { href: string; label: string; icon: LucideIcon; badge?: string }
+
+const getNavItems = (userRole?: 'student' | 'teacher'): NavItem[] => {
+  const baseItems: NavItem[] = [
+    { href: "/dashboard", label: "Overview", icon: Home },
+    { href: "/dashboard/tutor", label: "AI Tutor", icon: Brain },
+    { href: "/dashboard/planner", label: "Study Planner", icon: Calendar },
+    { href: "/dashboard/notes", label: "Notes", icon: FileText },
+    { href: "/dashboard/profile", label: "Profile", icon: UserIcon },
+    { href: "/dashboard/settings", label: "Settings", icon: Settings },
+  ];
+
+  if (userRole === 'student') {
+    return [
+      ...baseItems.slice(0, 1), // Overview
+      { href: "/dashboard/classes", label: "Classes", icon: BookOpen },
+      { href: "/dashboard/grades", label: "Grades", icon: BarChart3 },
+      ...baseItems.slice(3), // AI Tutor, Study Planner, Notes, Profile, Settings
+      { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
+    ];
+  } else if (userRole === 'teacher') {
+    return [
+      ...baseItems.slice(0, 1), // Overview
+      { href: "/dashboard/classes", label: "My Classes", icon: BookOpen },
+      { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
+      ...baseItems.slice(3), // AI Tutor, Study Planner, Notes, Profile, Settings
+      { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
+    ];
+  }
+
+  return baseItems;
+};
 
 export function DashboardSidebar({
   user,
@@ -35,6 +58,7 @@ export function DashboardSidebar({
   profile: Profile | null
 }) {
   const pathname = usePathname()
+  const navItems = getNavItems(profile?.user_role)
 
   return (
     <aside className="hidden w-64 flex-col border-r-4 border-foreground bg-background md:flex">

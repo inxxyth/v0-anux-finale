@@ -8,6 +8,7 @@ import { DashboardHeader } from "@/components/dashboard/header"
 import { MobileBottomNav } from "@/components/dashboard/mobile-bottom-nav"
 import { CommandPalette } from "@/components/command-palette"
 import { ErrorBoundary } from "@/components/error-boundary"
+import { RoleMiddleware } from "@/components/auth/role-middleware"
 
 export const metadata: Metadata = {
   title: {
@@ -35,18 +36,20 @@ export default async function DashboardLayout({
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single()
 
   return (
-    <div className="flex min-h-screen bg-secondary">
-      <DashboardSidebar user={user} profile={profile} />
+    <RoleMiddleware requireRoleSelection={true}>
+      <div className="flex min-h-screen bg-secondary">
+        <DashboardSidebar user={user} profile={profile} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <DashboardHeader user={user} profile={profile} />
-        <main className="flex-1 p-4 pb-24 md:p-6 md:pb-6">
-          <ErrorBoundary>{children}</ErrorBoundary>
-        </main>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <DashboardHeader user={user} profile={profile} />
+          <main className="flex-1 p-4 pb-24 md:p-6 md:pb-6">
+            <ErrorBoundary>{children}</ErrorBoundary>
+          </main>
+        </div>
+
+        <MobileBottomNav />
+        <CommandPalette />
       </div>
-
-      <MobileBottomNav />
-      <CommandPalette />
-    </div>
+    </RoleMiddleware>
   )
 }
