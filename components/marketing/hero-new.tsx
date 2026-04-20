@@ -3,237 +3,247 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
-import { ArrowRight, Sparkles, Brain, Users, Target, Zap, CheckCircle } from "lucide-react"
+import { ArrowRight, Sparkles, Brain, Users, Target, Zap, CheckCircle, Play } from "lucide-react"
+import { landingComponents } from "@/lib/material-design"
 
 export function HeroNew() {
   return (
-    <section className="relative overflow-hidden border-b-4 border-foreground bg-gradient-to-br from-background via-white/20 to-[#2763e5]/10 py-20 md:py-32">
-      {/* Animated background elements */}
-      <div className="absolute inset-0">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-[#2763e5]/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-[#2763e5]/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
-        <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-white/20 rounded-full blur-3xl animate-pulse delay-500"></div>
+    <section className="relative overflow-hidden bg-surface-2 py-20 md:py-28">
+      {/* Subtle gradient background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-surface-1 via-surface-2 to-primary-50/30" />
+      
+      {/* Soft decorative elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-20 right-20 w-96 h-96 bg-primary-100/40 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 left-20 w-72 h-72 bg-primary-50/50 rounded-full blur-3xl" />
       </div>
-
-      {/* Grid pattern overlay */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#2563eb10_1px,transparent_1px),linear-gradient(to_bottom,#2563eb10_1px,transparent_1px)] bg-[size:24px_24px]" />
 
       <div className="container relative mx-auto px-4">
         <div className="mx-auto max-w-5xl">
-          {/* Announcement badge */}
+          
+          {/* Announcement badge - Material Design style */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="mb-8 inline-flex items-center gap-2 border-4 border-foreground bg-gradient-to-r from-[#2763e5] to-[#2763e5] px-6 py-3 shadow-[6px_6px_0px_0px_#000000]"
+            className="mb-8 flex justify-center"
           >
-            <Sparkles className="h-5 w-5 text-white animate-pulse" />
-            <span className="text-sm font-bold text-white">Revolutionary AI Classroom Platform - Now Live!</span>
+            <div className="inline-flex items-center gap-2 rounded-full bg-primary-100 px-4 py-2 text-sm font-medium text-primary-700 shadow-sm">
+              <Sparkles className="h-4 w-4" />
+              <span>AI-Powered Classroom Platform - Now Live</span>
+            </div>
           </motion.div>
 
-          {/* Main headline */}
+          {/* Main headline - Material Typography */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-center mb-8"
           >
-            <h1 className="mb-6 text-5xl font-black leading-tight tracking-tight md:text-7xl lg:text-8xl">
+            <h1 className="mb-6 text-4xl md:text-5xl lg:text-6xl font-medium leading-tight tracking-tight text-foreground">
               The Future of
               <br />
-              <span className="bg-gradient-to-r from-[#2763e5] to-[#1a4db8] bg-clip-text text-transparent">
+              <span className="text-primary">
                 Education is Here
               </span>
             </h1>
             
-            {/* Sub-headline */}
-            <p className="mx-auto mb-8 max-w-3xl text-xl text-muted-foreground md:text-2xl font-medium">
+            {/* Sub-headline - Material body large */}
+            <p className="mx-auto mb-8 max-w-2xl text-lg md:text-xl text-muted-foreground leading-relaxed">
               Transform your classroom with AI-powered teaching tools, intelligent student insights, 
-              and personalized learning experiences that deliver <span className="font-bold text-[#2763e5]">revolutionary educational outcomes</span>
+              and personalized learning experiences that deliver <span className="font-medium text-primary">revolutionary educational outcomes</span>
             </p>
           </motion.div>
 
-          {/* Key benefits row */}
+          {/* Key benefits row - Material Cards */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 max-w-4xl mx-auto"
+            className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12 max-w-4xl mx-auto"
           >
-            <div className="border-4 border-foreground bg-white p-4 shadow-[4px_4px_0px_0px_#000000]">
-              <div className="flex items-center gap-3 mb-2">
-                <Brain className="w-6 h-6 text-[#2763e5]" />
-                <span className="font-bold">AI-Powered</span>
+            <div className={landingComponents.featureCard + " p-5"}>
+              <div className="flex items-center gap-3 mb-3">
+                <div className={landingComponents.featureIcon}>
+                  <Brain className="w-6 h-6 text-primary" />
+                </div>
+                <span className="font-medium text-foreground">AI-Powered</span>
               </div>
-              <p className="text-sm text-muted-foreground">Smart tutoring and personalized learning paths</p>
+              <p className="text-sm text-muted-foreground leading-relaxed">Smart tutoring and personalized learning paths</p>
             </div>
             
-            <div className="border-4 border-foreground bg-white p-4 shadow-[4px_4px_0px_0px_#000000]">
-              <div className="flex items-center gap-3 mb-2">
-                <Users className="w-6 h-6 text-[#2763e5]" />
-                <span className="font-bold">Dual Roles</span>
+            <div className={landingComponents.featureCard + " p-5"}>
+              <div className="flex items-center gap-3 mb-3">
+                <div className={landingComponents.featureIcon}>
+                  <Users className="w-6 h-6 text-primary" />
+                </div>
+                <span className="font-medium text-foreground">Dual Roles</span>
               </div>
-              <p className="text-sm text-muted-foreground">Complete solution for students AND teachers</p>
+              <p className="text-sm text-muted-foreground leading-relaxed">Complete solution for students AND teachers</p>
             </div>
             
-            <div className="border-4 border-foreground bg-white p-4 shadow-[4px_4px_0px_0px_#000000]">
-              <div className="flex items-center gap-3 mb-2">
-                <Target className="w-6 h-6 text-[#2763e5]" />
-                <span className="font-bold">Results Driven</span>
+            <div className={landingComponents.featureCard + " p-5"}>
+              <div className="flex items-center gap-3 mb-3">
+                <div className={landingComponents.featureIcon}>
+                  <Target className="w-6 h-6 text-primary" />
+                </div>
+                <span className="font-medium text-foreground">Results Driven</span>
               </div>
-              <p className="text-sm text-muted-foreground">95% student success rate with AI insights</p>
+              <p className="text-sm text-muted-foreground leading-relaxed">95% student success rate with AI insights</p>
             </div>
           </motion.div>
 
-          {/* CTA buttons */}
+          {/* CTA buttons - Material Design */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
-            className="flex flex-col items-center justify-center gap-4 sm:flex-row mb-16"
+            className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16"
           >
             <Button
               size="lg"
               asChild
-              className="h-16 px-8 text-lg font-bold border-4 border-foreground bg-gradient-to-r from-[#2763e5] to-[#1a4db8] text-white shadow-[8px_8px_0px_0px_#000000] hover:translate-x-[4px] hover:translate-y-[4px] hover:shadow-[4px_4px_0px_0px_#000000] transition-all"
+              className="h-14 px-8 text-base font-medium rounded-xl bg-primary text-white shadow-md hover:shadow-lg hover:bg-primary-600 transition-all duration-200"
             >
-              <Link href="/auth/signup">
-                <Zap className="mr-2 h-5 w-5" />
+              <Link href="/auth/signup" className="flex items-center gap-2">
+                <Zap className="h-5 w-5" />
                 Start Free Trial
-                <ArrowRight className="ml-2 h-5 w-5" />
+                <ArrowRight className="h-5 w-5" />
               </Link>
             </Button>
+            
             <Button
               size="lg"
               variant="outline"
               asChild
-              className="h-16 px-8 text-lg font-bold border-4 border-foreground bg-white shadow-[8px_8px_0px_0px_#000000] hover:translate-x-[4px] hover:translate-y-[4px] hover:shadow-[4px_4px_0px_0px_#000000] transition-all"
+              className="h-14 px-8 text-base font-medium rounded-xl border-2 border-primary text-primary hover:bg-primary-50 transition-all duration-200"
             >
-              <Link href="#demo">Watch 2-Min Demo</Link>
+              <Link href="#demo" className="flex items-center gap-2">
+                <Play className="h-5 w-5" />
+                Watch Demo
+              </Link>
             </Button>
           </motion.div>
 
-          {/* Social proof bar */}
+          {/* Social proof bar - Material Design stats */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
-            className="border-4 border-foreground bg-white p-6 shadow-[6px_6px_0px_0px_#000000] mb-16"
+            className={landingComponents.statCard + " mb-16"}
           >
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
               <div>
-                <div className="text-3xl font-black text-[#2763e5] mb-1">10K+</div>
+                <div className="text-3xl font-medium text-primary mb-1">10K+</div>
                 <div className="text-sm text-muted-foreground font-medium">Active Students</div>
               </div>
               <div>
-                <div className="text-3xl font-black text-[#2763e5] mb-1">500+</div>
+                <div className="text-3xl font-medium text-primary mb-1">500+</div>
                 <div className="text-sm text-muted-foreground font-medium">Teacher Partners</div>
               </div>
               <div>
-                <div className="text-3xl font-black text-[#2763e5] mb-1">95%</div>
+                <div className="text-3xl font-medium text-primary mb-1">95%</div>
                 <div className="text-sm text-muted-foreground font-medium">Success Rate</div>
               </div>
               <div>
-                <div className="text-3xl font-black text-[#2763e5] mb-1">4.9/5</div>
+                <div className="text-3xl font-medium text-primary mb-1">4.9/5</div>
                 <div className="text-sm text-muted-foreground font-medium">User Rating</div>
               </div>
             </div>
           </motion.div>
 
-          {/* Interactive demo preview */}
+          {/* Interactive demo preview - Material Design */}
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.5 }}
             className="relative"
           >
-            <div className="relative border-4 border-foreground bg-white p-4 shadow-[12px_12px_0px_0px_#000000]">
-              {/* Demo browser frame */}
-              <div className="border-2 border-foreground bg-gray-100 p-2">
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="w-3 h-3 border-2 border-foreground bg-red-500 rounded-full"></div>
-                  <div className="w-3 h-3 border-2 border-foreground bg-yellow-500 rounded-full"></div>
-                  <div className="w-3 h-3 border-2 border-foreground bg-green-500 rounded-full"></div>
-                  <div className="flex-1 border-2 border-foreground bg-white rounded px-2 py-1 text-xs font-mono">anux-classroom.ai/dashboard</div>
+            <div className="rounded-2xl bg-white shadow-lg overflow-hidden">
+              {/* Demo browser frame - Material style */}
+              <div className="bg-surface-3 px-4 py-3 flex items-center gap-2">
+                <div className="flex gap-2">
+                  <div className="w-3 h-3 rounded-full bg-red-400" />
+                  <div className="w-3 h-3 rounded-full bg-amber-400" />
+                  <div className="w-3 h-3 rounded-full bg-green-400" />
                 </div>
-                
-                {/* Interactive demo content */}
-                <div className="bg-white border-2 border-foreground p-6 min-h-[400px]">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {/* Student view */}
-                    <div className="border-2 border-[#2763e5] bg-white p-4">
-                      <h3 className="font-black mb-3 flex items-center gap-2">
-                        <Users className="w-5 h-5 text-[#2763e5]" />
-                        Student Dashboard
-                      </h3>
-                      <div className="space-y-2">
-                        <div className="border-2 border-foreground bg-white p-3 shadow-[2px_2px_0px_0px_#000000]">
-                          <div className="text-sm font-bold">AI Class Recommendations</div>
-                          <div className="text-xs text-muted-foreground">Personalized for your learning style</div>
-                        </div>
-                        <div className="border-2 border-foreground bg-white p-3 shadow-[2px_2px_0px_0px_#000000]">
-                          <div className="text-sm font-bold">Progress Tracking</div>
-                          <div className="text-xs text-muted-foreground">Real-time AI insights</div>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    {/* Teacher view */}
-                    <div className="border-2 border-[#2763e5] bg-white p-4">
-                      <h3 className="font-black mb-3 flex items-center gap-2">
-                        <Target className="w-5 h-5 text-[#2763e5]" />
-                        Teacher Tools
-                      </h3>
-                      <div className="space-y-2">
-                        <div className="border-2 border-foreground bg-white p-3 shadow-[2px_2px_0px_0px_#000000]">
-                          <div className="text-sm font-bold">AI Assignment Creator</div>
-                          <div className="text-xs text-muted-foreground">Generate in seconds</div>
-                        </div>
-                        <div className="border-2 border-foreground bg-white p-3 shadow-[2px_2px_0px_0px_#000000]">
-                          <div className="text-sm font-bold">Student Insights</div>
-                          <div className="text-xs text-muted-foreground">Predictive analytics</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {/* Feature highlights */}
-                  <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="text-center">
-                      <div className="w-12 h-12 border-4 border-[#2763e5] bg-white rounded-full flex items-center justify-center mx-auto mb-2">
-                        <Brain className="w-6 h-6 text-[#2763e5]" />
-                      </div>
-                      <div className="text-xs font-bold">AI Tutor</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="w-12 h-12 border-4 border-[#2763e5] bg-white rounded-full flex items-center justify-center mx-auto mb-2">
-                        <Target className="w-6 h-6 text-[#2763e5]" />
-                      </div>
-                      <div className="text-xs font-bold">Smart Analytics</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="w-12 h-12 border-4 border-[#2763e5] bg-white rounded-full flex items-center justify-center mx-auto mb-2">
-                        <CheckCircle className="w-6 h-6 text-[#2763e5]" />
-                      </div>
-                      <div className="text-xs font-bold">Class Management</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="w-12 h-12 border-4 border-[#2763e5] bg-white rounded-full flex items-center justify-center mx-auto mb-2">
-                        <Zap className="w-6 h-6 text-[#2763e5]" />
-                      </div>
-                      <div className="text-xs font-bold">Instant Insights</div>
-                    </div>
+                <div className="flex-1 mx-4">
+                  <div className="bg-surface-1 rounded-lg px-3 py-1.5 text-xs text-muted-foreground font-mono">
+                    anux-classroom.ai/dashboard
                   </div>
                 </div>
               </div>
               
-              {/* Floating badges */}
-              <div className="absolute -right-4 -top-4 border-4 border-foreground bg-gradient-to-r from-[#2763e5] to-[#1a4db8] px-4 py-2 shadow-[4px_4px_0px_0px_#000000] animate-pulse">
-                <span className="text-sm font-bold text-white">LIVE DEMO</span>
+              {/* Interactive demo content - Clean Material Design */}
+              <div className="p-6 min-h-[400px] bg-surface-1">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Student view */}
+                  <div className="rounded-xl bg-white shadow-sm p-5">
+                    <h3 className="font-medium text-lg mb-4 flex items-center gap-2 text-foreground">
+                      <div className="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center">
+                        <Users className="w-4 h-4 text-primary" />
+                      </div>
+                      Student Dashboard
+                    </h3>
+                    <div className="space-y-3">
+                      <div className="rounded-lg bg-surface-2 p-3 hover:bg-surface-3 transition-colors cursor-pointer">
+                        <div className="font-medium text-sm text-foreground">AI Class Recommendations</div>
+                        <div className="text-xs text-muted-foreground mt-1">Personalized for your learning style</div>
+                      </div>
+                      <div className="rounded-lg bg-surface-2 p-3 hover:bg-surface-3 transition-colors cursor-pointer">
+                        <div className="font-medium text-sm text-foreground">Progress Tracking</div>
+                        <div className="text-xs text-muted-foreground mt-1">Real-time AI insights</div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* Teacher view */}
+                  <div className="rounded-xl bg-white shadow-sm p-5">
+                    <h3 className="font-medium text-lg mb-4 flex items-center gap-2 text-foreground">
+                      <div className="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center">
+                        <Target className="w-4 h-4 text-primary" />
+                      </div>
+                      Teacher Tools
+                    </h3>
+                    <div className="space-y-3">
+                      <div className="rounded-lg bg-surface-2 p-3 hover:bg-surface-3 transition-colors cursor-pointer">
+                        <div className="font-medium text-sm text-foreground">AI Assignment Creator</div>
+                        <div className="text-xs text-muted-foreground mt-1">Generate in seconds</div>
+                      </div>
+                      <div className="rounded-lg bg-surface-2 p-3 hover:bg-surface-3 transition-colors cursor-pointer">
+                        <div className="font-medium text-sm text-foreground">Student Insights</div>
+                        <div className="text-xs text-muted-foreground mt-1">Predictive analytics</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Feature highlights - Material chips */}
+                <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {[
+                    { icon: Brain, label: "AI Tutor" },
+                    { icon: Target, label: "Smart Analytics" },
+                    { icon: CheckCircle, label: "Class Management" },
+                    { icon: Zap, label: "Instant Insights" },
+                  ].map((feature, index) => (
+                    <div key={index} className="text-center">
+                      <div className="w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center mx-auto mb-2">
+                        <feature.icon className="w-5 h-5 text-primary" />
+                      </div>
+                      <div className="text-xs font-medium text-muted-foreground">{feature.label}</div>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="absolute -bottom-4 -left-4 border-4 border-foreground bg-[#2763e5] px-4 py-2 shadow-[4px_4px_0px_0px_#000000]">
-                <span className="text-sm font-bold text-white">Try Free</span>
-              </div>
+            </div>
+            
+            {/* Floating badges - Material style */}
+            <div className="absolute -right-3 -top-3 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white shadow-md">
+              Live Demo
+            </div>
+            <div className="absolute -bottom-3 -left-3 rounded-full bg-success px-4 py-2 text-sm font-medium text-white shadow-md">
+              Try Free
             </div>
           </motion.div>
         </div>

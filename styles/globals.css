@@ -4,39 +4,85 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* Material Design 3 Color System - Light Theme */
+  --background: #fafafa;
+  --foreground: #1f1f1f;
+  --card: #ffffff;
+  --card-foreground: #1f1f1f;
+  --popover: #ffffff;
+  --popover-foreground: #1f1f1f;
+  
+  /* Primary - Brand Blue #2763e5 */
+  --primary: #2763e5;
+  --primary-foreground: #ffffff;
+  --primary-50: #e8f0fe;
+  --primary-100: #d2e3fc;
+  --primary-200: #a6c6f8;
+  --primary-300: #7aaaf4;
+  --primary-400: #4f8ef0;
+  --primary-500: #2763e5;
+  --primary-600: #1a4db8;
+  --primary-700: #0d3a8c;
+  
+  /* Surface Colors */
+  --secondary: #f5f5f5;
+  --secondary-foreground: #1f1f1f;
+  --muted: #f0f0f0;
+  --muted-foreground: #616161;
+  --accent: #e8f0fe;
+  --accent-foreground: #1a4db8;
+  
+  /* Status Colors */
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --error: #b3261e;
+  --warning: #f9ab00;
+  --success: #34a853;
+  --info: #4285f4;
+  
+  /* Surface Elevations */
+  --surface-1: #ffffff;
+  --surface-2: #f8f9fa;
+  --surface-3: #f1f3f4;
+  --surface-4: #e8eaed;
+  --surface-5: #dadce0;
+  
+  /* Borders & Inputs */
+  --border: #dadce0;
+  --input: #dadce0;
+  --ring: #2763e5;
+  
+  /* Chart Colors */
+  --chart-1: #2763e5;
+  --chart-2: #34a853;
+  --chart-3: #f9ab00;
+  --chart-4: #ea4335;
+  --chart-5: #9aa0a6;
+  
+  /* Material Design Shape - Rounded corners */
+  --radius: 0.75rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  
+  /* Sidebar */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1f1f1f;
+  --sidebar-primary: #2763e5;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8f0fe;
+  --sidebar-accent-foreground: #1a4db8;
+  --sidebar-border: #dadce0;
+  --sidebar-ring: #2763e5;
+  
+  /* Material Design Elevation Shadows */
+  --shadow-0: none;
+  --shadow-1: 0px 1px 2px 0px rgba(60, 64, 67, 0.08), 0px 1px 3px 1px rgba(60, 64, 67, 0.04);
+  --shadow-2: 0px 1px 2px 0px rgba(60, 64, 67, 0.08), 0px 2px 6px 2px rgba(60, 64, 67, 0.04);
+  --shadow-3: 0px 1px 3px 0px rgba(60, 64, 67, 0.08), 0px 4px 8px 3px rgba(60, 64, 67, 0.04);
+  --shadow-4: 0px 2px 3px 0px rgba(60, 64, 67, 0.08), 0px 6px 10px 4px rgba(60, 64, 67, 0.04);
+  --shadow-5: 0px 4px 4px 0px rgba(60, 64, 67, 0.08), 0px 8px 12px 6px rgba(60, 64, 67, 0.04);
 }
 
 .dark {
@@ -77,6 +123,8 @@
 @theme inline {
   --font-sans: 'Geist', 'Geist Fallback';
   --font-mono: 'Geist Mono', 'Geist Mono Fallback';
+  
+  /* Core Colors */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -96,15 +144,44 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  
+  /* Primary Palette */
+  --color-primary-50: var(--primary-50);
+  --color-primary-100: var(--primary-100);
+  --color-primary-200: var(--primary-200);
+  --color-primary-300: var(--primary-300);
+  --color-primary-400: var(--primary-400);
+  --color-primary-500: var(--primary-500);
+  --color-primary-600: var(--primary-600);
+  --color-primary-700: var(--primary-700);
+  
+  /* Surface Colors */
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-4: var(--surface-4);
+  --color-surface-5: var(--surface-5);
+  
+  /* Status Colors */
+  --color-error: var(--error);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-info: var(--info);
+  
+  /* Chart Colors */
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  
+  /* Border Radius */
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  
+  /* Sidebar */
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -113,6 +190,14 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  
+  /* Material Design Shadows */
+  --shadow-0: var(--shadow-0);
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
+  --shadow-3: var(--shadow-3);
+  --shadow-4: var(--shadow-4);
+  --shadow-5: var(--shadow-5);
 }
 
 @layer base {
