@@ -1,6 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
+import Link from "next/link"
 import { ArrowRight, CheckCircle, Zap, Shield, Clock } from "lucide-react"
 
 // Exact neobrutalist design constants from existing codebase
@@ -61,14 +62,16 @@ export function ConversionCTA() {
 
             {/* CTA buttons */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="h-16 px-8 text-lg font-bold border-4 border-foreground bg-gradient-to-r from-[#2763e5] to-[#1a4db8] text-white shadow-[8px_8px_0px_0px_#000000] hover:translate-x-[4px] hover:translate-y-[4px] hover:shadow-[4px_4px_0px_0px_#000000] transition-all flex items-center justify-center gap-2"
-              >
-                Start Free Trial
-                <ArrowRight className="w-5 h-5" />
-              </motion.button>
+              <Link href="/auth/signup">
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="h-16 px-8 text-lg font-bold border-4 border-foreground bg-gradient-to-r from-[#2763e5] to-[#1a4db8] text-white shadow-[8px_8px_0px_0px_#000000] hover:translate-x-[4px] hover:translate-y-[4px] hover:shadow-[4px_4px_0px_0px_#000000] transition-all flex items-center justify-center gap-2"
+                >
+                  Start Free Trial
+                  <ArrowRight className="w-5 h-5" />
+                </motion.button>
+              </Link>
               
               <motion.button
                 whileHover={{ scale: 1.05 }}
