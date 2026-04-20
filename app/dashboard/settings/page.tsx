@@ -1,14 +1,10 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { createClient } from '../../../lib/supabase/client';
 import { cn } from "@/lib/utils";
-
-// Exact neobrutalist design constants from existing codebase
-const neo = "border-[3px] border-foreground bg-background shadow-[4px_4px_0px_0px_#000000]"
-const neoSm = "border-2 border-foreground shadow-[3px_3px_0_0_#000000]"
-const neoCard = "border-[3px] border-foreground bg-background shadow-[6px_6px_0px_0px_#000000]"
-const neoBtn = "border-[3px] border-foreground font-bold shadow-[4px_4px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000000] transition-all"
+import { materialCard, materialButton, materialTypography, dashboardComponents } from '@/lib/material-design';
 import { 
   User, 
   Bell, 
@@ -212,10 +208,10 @@ const Settings = () => {
     <button
       onClick={() => setActiveTab(id)}
       className={cn(
-        "flex items-center gap-2 px-4 py-2 font-bold border-[3px] border-foreground transition-colors",
+        "flex items-center gap-2 px-4 py-2 font-medium transition-colors",
         activeTab === id 
-          ? "bg-primary text-primary-foreground shadow-[2px_2px_0px_0px_#000000]" 
-          : "bg-background hover:bg-secondary shadow-[4px_4px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000000] transition-all"
+          ? "bg-primary text-white rounded-lg shadow-md" 
+          : "text-muted-foreground hover:bg-surface-2 rounded-lg"
       )}
     >
       <Icon className="w-4 h-4" />
@@ -225,23 +221,33 @@ const Settings = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin" />
+      <div className="flex items-center justify-center min-h-screen bg-surface-1">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background p-6">
+    <div className="min-h-screen bg-surface-1 p-6">
       <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className={cn(neoCard, "p-6")}>
-          <h1 className="text-3xl font-black">Settings</h1>
-          <p className="text-muted-foreground">Manage your account settings and preferences</p>
-        </div>
+        {/* Header - Material Design */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className={cn(materialCard.elevated, "p-6")}
+        >
+          <h1 className={cn(materialTypography.headlineLarge)}>Settings</h1>
+          <p className={cn(materialTypography.bodyLarge, "text-muted-foreground")}>Manage your account settings and preferences</p>
+        </motion.div>
 
-        {/* Navigation Tabs */}
-        <div className={cn(neoCard, "p-4 mb-6")}>
+        {/* Navigation Tabs - Material Design */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className={cn(materialCard.elevated, "p-4 mb-6")}
+        >
           <div className="flex flex-wrap gap-2">
             <TabButton id="profile" label="Profile" icon={User} />
             <TabButton id="notifications" label="Notifications" icon={Bell} />
@@ -250,28 +256,38 @@ const Settings = () => {
             <TabButton id="study" label="Study" icon={BookOpen} />
             <TabButton id="account" label="Account" icon={CreditCard} />
           </div>
-        </div>
+        </motion.div>
 
-        {/* Message Display */}
+        {/* Message Display - Material Design */}
         {message && (
-          <div className={`border-4 border-black p-4 mb-6 ${
-            message.type === 'success' ? 'bg-green-100' : 'bg-red-100'
-          }`}>
-            <p className={`font-bold ${message.type === 'success' ? 'text-green-800' : 'text-red-800'}`}>
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={cn(
+              "p-4 mb-6 rounded-lg",
+              message.type === 'success' ? 'bg-green-100 text-success' : 'bg-red-100 text-error'
+            )}
+          >
+            <p className={cn(materialTypography.labelMedium, "font-medium")}>
               {message.text}
             </p>
-          </div>
+          </motion.div>
         )}
 
-        {/* Profile Settings */}
+        {/* Profile Settings - Material Design */}
         {activeTab === 'profile' && (
-          <div className={cn(neoCard, "p-8")}>
-            <h2 className="text-2xl font-black mb-6">Profile Information</h2>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className={cn(materialCard.elevated, "p-8")}
+          >
+            <h2 className={cn(materialTypography.headlineMedium, "mb-6")}>Profile Information</h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-4">
                 <div>
-                  <label className="block font-bold mb-2">Full Name</label>
+                  <label className={cn(materialTypography.labelMedium, "block mb-2")}>Full Name</label>
                   <input
                     type="text"
                     value={settings.profile.fullName}
@@ -279,23 +295,23 @@ const Settings = () => {
                       ...prev,
                       profile: { ...prev.profile, fullName: e.target.value }
                     }))}
-                    className={cn("w-full", neoSm, "p-2")}
+                    className="w-full border-2 border-surface-4 rounded-lg p-2 focus:border-primary focus:outline-none transition-colors"
                   />
                 </div>
                 
                 <div>
-                  <label className="block font-bold mb-2">Email</label>
+                  <label className={cn(materialTypography.labelMedium, "block mb-2")}>Email</label>
                   <input
                     type="email"
                     value={settings.profile.email}
                     disabled
-                    className="w-full border-2 border-black p-2 bg-gray-100"
+                    className="w-full border-2 border-surface-4 rounded-lg p-2 bg-surface-2 text-muted-foreground"
                   />
-                  <p className="text-sm text-gray-600 mt-1">Email cannot be changed</p>
+                  <p className={cn(materialTypography.bodySmall, "text-muted-foreground mt-1")}>Email cannot be changed</p>
                 </div>
                 
                 <div>
-                  <label className="block font-bold mb-2">Location</label>
+                  <label className={cn(materialTypography.labelMedium, "block mb-2")}>Location</label>
                   <input
                     type="text"
                     value={settings.profile.location}
@@ -303,27 +319,27 @@ const Settings = () => {
                       ...prev,
                       profile: { ...prev.profile, location: e.target.value }
                     }))}
-                    className="w-full border-2 border-black p-2"
+                    className="w-full border-2 border-surface-4 rounded-lg p-2 focus:border-primary focus:outline-none transition-colors"
                   />
                 </div>
               </div>
               
               <div className="space-y-4">
                 <div>
-                  <label className="block font-bold mb-2">Bio</label>
+                  <label className={cn(materialTypography.labelMedium, "block mb-2")}>Bio</label>
                   <textarea
                     value={settings.profile.bio}
                     onChange={(e) => setSettings(prev => ({
                       ...prev,
                       profile: { ...prev.profile, bio: e.target.value }
                     }))}
-                    className="w-full border-2 border-black p-2 h-24"
+                    className="w-full border-2 border-surface-4 rounded-lg p-2 h-24 focus:border-primary focus:outline-none transition-colors resize-none"
                     placeholder="Tell us about yourself"
                   />
                 </div>
                 
                 <div>
-                  <label className="block font-bold mb-2">Website</label>
+                  <label className={cn(materialTypography.labelMedium, "block mb-2")}>Website</label>
                   <input
                     type="url"
                     value={settings.profile.website}
@@ -331,7 +347,7 @@ const Settings = () => {
                       ...prev,
                       profile: { ...prev.profile, website: e.target.value }
                     }))}
-                    className="w-full border-2 border-black p-2"
+                    className="w-full border-2 border-surface-4 rounded-lg p-2 focus:border-primary focus:outline-none transition-colors"
                     placeholder="https://yourwebsite.com"
                   />
                 </div>
@@ -341,136 +357,122 @@ const Settings = () => {
             <button
               onClick={() => saveSettings('profile')}
               disabled={saving}
-              className={cn(neoBtn, "mt-6 disabled:opacity-50 flex items-center gap-2")}
+              className={cn(materialButton.contained, "mt-6 disabled:opacity-50 flex items-center gap-2")}
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               Save Profile
             </button>
-          </div>
+          </motion.div>
         )}
 
-        {/* Notification Settings */}
+        {/* Notification Settings - Material Design */}
         {activeTab === 'notifications' && (
-          <div className={cn(neoCard, "p-8")}>
-            <h2 className="text-2xl font-black mb-6">Notification Preferences</h2>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className={cn(materialCard.elevated, "p-8")}
+          >
+            <h2 className={cn(materialTypography.headlineMedium, "mb-6")}>Notification Preferences</h2>
             
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
-                  <h3 className="font-bold flex items-center gap-2">
-                    <Mail className="w-4 h-4" />
+                  <h3 className={cn(materialTypography.titleMedium, "flex items-center gap-2")}>
+                    <Mail className="w-4 h-4 text-primary" />
                     Email Notifications
                   </h3>
                   
-                  <label className={cn("flex items-center justify-between p-3 bg-secondary/40", neoSm)}>
-                    <span className="font-semibold">General emails</span>
-                    <input
-                      type="checkbox"
-                      checked={settings.notifications.email}
-                      onChange={(e) => setSettings(prev => ({
-                        ...prev,
-                        notifications: { ...prev.notifications, email: e.target.checked }
-                      }))}
-                      className="w-6 h-6"
-                    />
-                  </label>
-                  
-                  <label className="flex items-center justify-between p-3 bg-gray-50 border-2 border-black">
-                    <span className="font-semibold">Weekly reports</span>
-                    <input
-                      type="checkbox"
-                      checked={settings.notifications.weeklyReport}
-                      onChange={(e) => setSettings(prev => ({
-                        ...prev,
-                        notifications: { ...prev.notifications, weeklyReport: e.target.checked }
-                      }))}
-                      className="w-6 h-6"
-                    />
-                  </label>
+                  {[
+                    { key: 'email', label: 'General emails', checked: settings.notifications.email },
+                    { key: 'weeklyReport', label: 'Weekly reports', checked: settings.notifications.weeklyReport }
+                  ].map((item) => (
+                    <label key={item.key} className={cn("flex items-center justify-between p-3 bg-surface-2 rounded-lg")}>
+                      <span className={cn(materialTypography.bodyMedium, "font-medium")}>{item.label}</span>
+                      <input
+                        type="checkbox"
+                        checked={item.checked}
+                        onChange={(e) => setSettings(prev => ({
+                          ...prev,
+                          notifications: { ...prev.notifications, [item.key]: e.target.checked }
+                        }))}
+                        className="w-5 h-5 rounded accent-primary"
+                      />
+                    </label>
+                  ))}
                 </div>
                 
                 <div className="space-y-4">
-                  <h3 className="font-bold flex items-center gap-2">
-                    <Smartphone className="w-4 h-4" />
+                  <h3 className={cn(materialTypography.titleMedium, "flex items-center gap-2")}>
+                    <Smartphone className="w-4 h-4 text-primary" />
                     Push Notifications
                   </h3>
                   
-                  <label className="flex items-center justify-between p-3 bg-gray-50 border-2 border-black">
-                    <span className="font-semibold">Study reminders</span>
-                    <input
-                      type="checkbox"
-                      checked={settings.notifications.studyReminders}
-                      onChange={(e) => setSettings(prev => ({
-                        ...prev,
-                        notifications: { ...prev.notifications, studyReminders: e.target.checked }
-                      }))}
-                      className="w-6 h-6"
-                    />
-                  </label>
-                  
-                  <label className="flex items-center justify-between p-3 bg-gray-50 border-2 border-black">
-                    <span className="font-semibold">Assignment due</span>
-                    <input
-                      type="checkbox"
-                      checked={settings.notifications.assignmentDue}
-                      onChange={(e) => setSettings(prev => ({
-                        ...prev,
-                        notifications: { ...prev.notifications, assignmentDue: e.target.checked }
-                      }))}
-                      className="w-6 h-6"
-                    />
-                  </label>
+                  {[
+                    { key: 'studyReminders', label: 'Study reminders', checked: settings.notifications.studyReminders },
+                    { key: 'assignmentDue', label: 'Assignment due', checked: settings.notifications.assignmentDue }
+                  ].map((item) => (
+                    <label key={item.key} className={cn("flex items-center justify-between p-3 bg-surface-2 rounded-lg")}>
+                      <span className={cn(materialTypography.bodyMedium, "font-medium")}>{item.label}</span>
+                      <input
+                        type="checkbox"
+                        checked={item.checked}
+                        onChange={(e) => setSettings(prev => ({
+                          ...prev,
+                          notifications: { ...prev.notifications, [item.key]: e.target.checked }
+                        }))}
+                        className="w-5 h-5 rounded accent-primary"
+                      />
+                    </label>
+                  ))}
                 </div>
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <label className="flex items-center justify-between p-3 bg-gray-50 border-2 border-black">
-                  <span className="font-semibold">Grade posted</span>
-                  <input
-                    type="checkbox"
-                    checked={settings.notifications.gradePosted}
-                    onChange={(e) => setSettings(prev => ({
-                      ...prev,
-                      notifications: { ...prev.notifications, gradePosted: e.target.checked }
-                    }))}
-                    className="w-6 h-6"
-                  />
-                </label>
-                
-                <label className="flex items-center justify-between p-3 bg-gray-50 border-2 border-black">
-                  <span className="font-semibold">AI insights</span>
-                  <input
-                    type="checkbox"
-                    checked={settings.notifications.aiInsights}
-                    onChange={(e) => setSettings(prev => ({
-                      ...prev,
-                      notifications: { ...prev.notifications, aiInsights: e.target.checked }
-                    }))}
-                    className="w-6 h-6"
-                  />
-                </label>
+                {[
+                  { key: 'gradePosted', label: 'Grade posted', checked: settings.notifications.gradePosted },
+                  { key: 'aiInsights', label: 'AI insights', checked: settings.notifications.aiInsights }
+                ].map((item) => (
+                  <label key={item.key} className={cn("flex items-center justify-between p-3 bg-surface-2 rounded-lg")}>
+                    <span className={cn(materialTypography.bodyMedium, "font-medium")}>{item.label}</span>
+                    <input
+                      type="checkbox"
+                      checked={item.checked}
+                      onChange={(e) => setSettings(prev => ({
+                        ...prev,
+                        notifications: { ...prev.notifications, [item.key]: e.target.checked }
+                      }))}
+                      className="w-5 h-5 rounded accent-primary"
+                    />
+                  </label>
+                ))}
               </div>
             </div>
             
             <button
               onClick={() => saveSettings('notifications')}
               disabled={saving}
-              className="mt-6 bg-blue-600 text-white border-4 border-black px-6 py-3 font-bold hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
+              className={cn(materialButton.contained, "mt-6 disabled:opacity-50 flex items-center gap-2")}
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               Save Notifications
             </button>
-          </div>
+          </motion.div>
         )}
 
-        {/* Appearance Settings */}
+        {/* Appearance Settings - Material Design */}
         {activeTab === 'appearance' && (
-          <div className="bg-white border-4 border-black rounded-none p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
-            <h2 className="text-2xl font-bold mb-6">Appearance</h2>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className={cn(materialCard.elevated, "p-8")}
+          >
+            <h2 className={cn(materialTypography.headlineMedium, "mb-6")}>Appearance</h2>
             
             <div className="space-y-6">
               <div>
-                <label className="block font-bold mb-2">Theme</label>
+                <label className={cn(materialTypography.labelMedium, "block mb-2")}>Theme</label>
                 <div className="flex gap-4">
                   {(['light', 'dark', 'system'] as const).map(theme => (
                     <button
@@ -479,9 +481,10 @@ const Settings = () => {
                         ...prev,
                         appearance: { ...prev.appearance, theme }
                       }))}
-                      className={`flex items-center gap-2 px-4 py-2 border-2 border-black font-bold ${
-                        settings.appearance.theme === theme ? 'bg-blue-600 text-white' : 'bg-white'
-                      }`}
+                      className={cn(
+                        "flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors",
+                        settings.appearance.theme === theme ? 'bg-primary text-white' : 'bg-surface-2 hover:bg-surface-3'
+                      )}
                     >
                       {theme === 'light' && <Sun className="w-4 h-4" />}
                       {theme === 'dark' && <Moon className="w-4 h-4" />}
@@ -494,14 +497,14 @@ const Settings = () => {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block font-bold mb-2">Language</label>
+                  <label className={cn(materialTypography.labelMedium, "block mb-2")}>Language</label>
                   <select
                     value={settings.appearance.language}
                     onChange={(e) => setSettings(prev => ({
                       ...prev,
                       appearance: { ...prev.appearance, language: e.target.value }
                     }))}
-                    className="w-full border-2 border-black p-2"
+                    className="w-full border-2 border-surface-4 rounded-lg p-2 focus:border-primary focus:outline-none transition-colors"
                   >
                     <option value="en">English</option>
                     <option value="es">Español</option>
@@ -511,14 +514,14 @@ const Settings = () => {
                 </div>
                 
                 <div>
-                  <label className="block font-bold mb-2">Timezone</label>
+                  <label className={cn(materialTypography.labelMedium, "block mb-2")}>Timezone</label>
                   <select
                     value={settings.appearance.timezone}
                     onChange={(e) => setSettings(prev => ({
                       ...prev,
                       appearance: { ...prev.appearance, timezone: e.target.value }
                     }))}
-                    className="w-full border-2 border-black p-2"
+                    className="w-full border-2 border-surface-4 rounded-lg p-2 focus:border-primary focus:outline-none transition-colors"
                   >
                     <option value="America/Los_Angeles">Pacific Time</option>
                     <option value="America/New_York">Eastern Time</option>
@@ -529,14 +532,14 @@ const Settings = () => {
               </div>
               
               <div>
-                <label className="block font-bold mb-2">Date Format</label>
+                <label className={cn(materialTypography.labelMedium, "block mb-2")}>Date Format</label>
                 <select
                   value={settings.appearance.dateFormat}
                   onChange={(e) => setSettings(prev => ({
                     ...prev,
                     appearance: { ...prev.appearance, dateFormat: e.target.value }
                   }))}
-                  className="w-full border-2 border-black p-2"
+                  className="w-full border-2 border-surface-4 rounded-lg p-2 focus:border-primary focus:outline-none transition-colors"
                 >
                   <option value="MM/DD/YYYY">MM/DD/YYYY</option>
                   <option value="DD/MM/YYYY">DD/MM/YYYY</option>
@@ -544,8 +547,8 @@ const Settings = () => {
                 </select>
               </div>
               
-              <label className="flex items-center justify-between p-3 bg-gray-50 border-2 border-black">
-                <span className="font-semibold">Compact mode</span>
+              <label className={cn("flex items-center justify-between p-3 bg-surface-2 rounded-lg")}>
+                <span className={cn(materialTypography.bodyMedium, "font-medium")}>Compact mode</span>
                 <input
                   type="checkbox"
                   checked={settings.appearance.compactMode}
@@ -553,7 +556,7 @@ const Settings = () => {
                     ...prev,
                     appearance: { ...prev.appearance, compactMode: e.target.checked }
                   }))}
-                  className="w-6 h-6"
+                  className="w-5 h-5 rounded accent-primary"
                 />
               </label>
             </div>
@@ -561,29 +564,34 @@ const Settings = () => {
             <button
               onClick={() => saveSettings('appearance')}
               disabled={saving}
-              className="mt-6 bg-blue-600 text-white border-4 border-black px-6 py-3 font-bold hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
+              className={cn(materialButton.contained, "mt-6 disabled:opacity-50 flex items-center gap-2")}
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               Save Appearance
             </button>
-          </div>
+          </motion.div>
         )}
 
-        {/* Privacy Settings */}
+        {/* Privacy Settings - Material Design */}
         {activeTab === 'privacy' && (
-          <div className="bg-white border-4 border-black rounded-none p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
-            <h2 className="text-2xl font-bold mb-6">Privacy & Security</h2>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className={cn(materialCard.elevated, "p-8")}
+          >
+            <h2 className={cn(materialTypography.headlineMedium, "mb-6")}>Privacy & Security</h2>
             
             <div className="space-y-6">
               <div>
-                <label className="block font-bold mb-2">Profile Visibility</label>
+                <label className={cn(materialTypography.labelMedium, "block mb-2")}>Profile Visibility</label>
                 <select
                   value={settings.privacy.profileVisibility}
                   onChange={(e) => setSettings(prev => ({
                     ...prev,
                     privacy: { ...prev.privacy, profileVisibility: e.target.value as any }
                   }))}
-                  className="w-full border-2 border-black p-2"
+                  className="w-full border-2 border-surface-4 rounded-lg p-2 focus:border-primary focus:outline-none transition-colors"
                 >
                   <option value="public">Public</option>
                   <option value="private">Private</option>
@@ -592,80 +600,53 @@ const Settings = () => {
               </div>
               
               <div className="space-y-4">
-                <label className="flex items-center justify-between p-3 bg-gray-50 border-2 border-black">
-                  <span className="font-semibold">Show grades to others</span>
-                  <input
-                    type="checkbox"
-                    checked={settings.privacy.showGrades}
-                    onChange={(e) => setSettings(prev => ({
-                      ...prev,
-                      privacy: { ...prev.privacy, showGrades: e.target.checked }
-                    }))}
-                    className="w-6 h-6"
-                  />
-                </label>
-                
-                <label className="flex items-center justify-between p-3 bg-gray-50 border-2 border-black">
-                  <span className="font-semibold">Show study time</span>
-                  <input
-                    type="checkbox"
-                    checked={settings.privacy.showStudyTime}
-                    onChange={(e) => setSettings(prev => ({
-                      ...prev,
-                      privacy: { ...prev.privacy, showStudyTime: e.target.checked }
-                    }))}
-                    className="w-6 h-6"
-                  />
-                </label>
-                
-                <label className="flex items-center justify-between p-3 bg-gray-50 border-2 border-black">
-                  <span className="font-semibold">Allow analytics</span>
-                  <input
-                    type="checkbox"
-                    checked={settings.privacy.allowAnalytics}
-                    onChange={(e) => setSettings(prev => ({
-                      ...prev,
-                      privacy: { ...prev.privacy, allowAnalytics: e.target.checked }
-                    }))}
-                    className="w-6 h-6"
-                  />
-                </label>
-                
-                <label className="flex items-center justify-between p-3 bg-gray-50 border-2 border-black">
-                  <span className="font-semibold">Data sharing for research</span>
-                  <input
-                    type="checkbox"
-                    checked={settings.privacy.dataSharing}
-                    onChange={(e) => setSettings(prev => ({
-                      ...prev,
-                      privacy: { ...prev.privacy, dataSharing: e.target.checked }
-                    }))}
-                    className="w-6 h-6"
-                  />
-                </label>
+                {[
+                  { key: 'showGrades', label: 'Show grades to others', checked: settings.privacy.showGrades },
+                  { key: 'showStudyTime', label: 'Show study time', checked: settings.privacy.showStudyTime },
+                  { key: 'allowAnalytics', label: 'Allow analytics', checked: settings.privacy.allowAnalytics },
+                  { key: 'dataSharing', label: 'Data sharing for research', checked: settings.privacy.dataSharing }
+                ].map((item) => (
+                  <label key={item.key} className={cn("flex items-center justify-between p-3 bg-surface-2 rounded-lg")}>
+                    <span className={cn(materialTypography.bodyMedium, "font-medium")}>{item.label}</span>
+                    <input
+                      type="checkbox"
+                      checked={item.checked}
+                      onChange={(e) => setSettings(prev => ({
+                        ...prev,
+                        privacy: { ...prev.privacy, [item.key]: e.target.checked }
+                      }))}
+                      className="w-5 h-5 rounded accent-primary"
+                    />
+                  </label>
+                ))}
               </div>
             </div>
             
             <button
               onClick={() => saveSettings('privacy')}
               disabled={saving}
-              className="mt-6 bg-blue-600 text-white border-4 border-black px-6 py-3 font-bold hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
+              className={cn(materialButton.contained, "mt-6 disabled:opacity-50 flex items-center gap-2")}
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               Save Privacy
             </button>
-          </div>
+          </motion.div>
         )}
 
-        {/* Study Settings */}
+        {/* Study Settings - Material Design */}
         {activeTab === 'study' && (
-          <div className="bg-white border-4 border-black rounded-none p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
-            <h2 className="text-2xl font-bold mb-6">Study Preferences</h2>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className={cn(materialCard.elevated, "p-8")}
+          >
+            <h2 className={cn(materialTypography.headlineMedium, "mb-6")}>Study Preferences</h2>
             
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block font-bold mb-2">Daily Study Goal (minutes)</label>
+                  <label className={cn(materialTypography.labelMedium, "block mb-2")}>Daily Study Goal (minutes)</label>
                   <input
                     type="number"
                     value={settings.study.dailyGoal}
@@ -673,12 +654,12 @@ const Settings = () => {
                       ...prev,
                       study: { ...prev.study, dailyGoal: parseInt(e.target.value) || 0 }
                     }))}
-                    className="w-full border-2 border-black p-2"
+                    className="w-full border-2 border-surface-4 rounded-lg p-2 focus:border-primary focus:outline-none transition-colors"
                   />
                 </div>
                 
                 <div>
-                  <label className="block font-bold mb-2">Weekly Study Goal (minutes)</label>
+                  <label className={cn(materialTypography.labelMedium, "block mb-2")}>Weekly Study Goal (minutes)</label>
                   <input
                     type="number"
                     value={settings.study.weeklyGoal}
@@ -686,14 +667,14 @@ const Settings = () => {
                       ...prev,
                       study: { ...prev.study, weeklyGoal: parseInt(e.target.value) || 0 }
                     }))}
-                    className="w-full border-2 border-black p-2"
+                    className="w-full border-2 border-surface-4 rounded-lg p-2 focus:border-primary focus:outline-none transition-colors"
                   />
                 </div>
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block font-bold mb-2">Focus Time (minutes)</label>
+                  <label className={cn(materialTypography.labelMedium, "block mb-2")}>Focus Time (minutes)</label>
                   <input
                     type="number"
                     value={settings.study.focusTime}
@@ -701,12 +682,12 @@ const Settings = () => {
                       ...prev,
                       study: { ...prev.study, focusTime: parseInt(e.target.value) || 0 }
                     }))}
-                    className="w-full border-2 border-black p-2"
+                    className="w-full border-2 border-surface-4 rounded-lg p-2 focus:border-primary focus:outline-none transition-colors"
                   />
                 </div>
                 
                 <div>
-                  <label className="block font-bold mb-2">Break Time (minutes)</label>
+                  <label className={cn(materialTypography.labelMedium, "block mb-2")}>Break Time (minutes)</label>
                   <input
                     type="number"
                     value={settings.study.breakTime}
@@ -714,96 +695,93 @@ const Settings = () => {
                       ...prev,
                       study: { ...prev.study, breakTime: parseInt(e.target.value) || 0 }
                     }))}
-                    className="w-full border-2 border-black p-2"
+                    className="w-full border-2 border-surface-4 rounded-lg p-2 focus:border-primary focus:outline-none transition-colors"
                   />
                 </div>
               </div>
               
               <div className="space-y-4">
-                <label className="flex items-center justify-between p-3 bg-gray-50 border-2 border-black">
-                  <span className="font-semibold">Auto-save notes</span>
-                  <input
-                    type="checkbox"
-                    checked={settings.study.autoSave}
-                    onChange={(e) => setSettings(prev => ({
-                      ...prev,
-                      study: { ...prev.study, autoSave: e.target.checked }
-                    }))}
-                    className="w-6 h-6"
-                  />
-                </label>
-                
-                <label className="flex items-center justify-between p-3 bg-gray-50 border-2 border-black">
-                  <span className="font-semibold">Smart reminders</span>
-                  <input
-                    type="checkbox"
-                    checked={settings.study.smartReminders}
-                    onChange={(e) => setSettings(prev => ({
-                      ...prev,
-                      study: { ...prev.study, smartReminders: e.target.checked }
-                    }))}
-                    className="w-6 h-6"
-                  />
-                </label>
+                {[
+                  { key: 'autoSave', label: 'Auto-save notes', checked: settings.study.autoSave },
+                  { key: 'smartReminders', label: 'Smart reminders', checked: settings.study.smartReminders }
+                ].map((item) => (
+                  <label key={item.key} className={cn("flex items-center justify-between p-3 bg-surface-2 rounded-lg")}>
+                    <span className={cn(materialTypography.bodyMedium, "font-medium")}>{item.label}</span>
+                    <input
+                      type="checkbox"
+                      checked={item.checked}
+                      onChange={(e) => setSettings(prev => ({
+                        ...prev,
+                        study: { ...prev.study, [item.key]: e.target.checked }
+                      }))}
+                      className="w-5 h-5 rounded accent-primary"
+                    />
+                  </label>
+                ))}
               </div>
             </div>
             
             <button
               onClick={() => saveSettings('study')}
               disabled={saving}
-              className="mt-6 bg-blue-600 text-white border-4 border-black px-6 py-3 font-bold hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
+              className={cn(materialButton.contained, "mt-6 disabled:opacity-50 flex items-center gap-2")}
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               Save Study Settings
             </button>
-          </div>
+          </motion.div>
         )}
 
-        {/* Account Settings */}
+        {/* Account Settings - Material Design */}
         {activeTab === 'account' && (
-          <div className="space-y-6">
-            {/* Password Change */}
-            <div className="bg-white border-4 border-black rounded-none p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
-              <h2 className="text-2xl font-bold mb-6">Security</h2>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="space-y-6"
+          >
+            {/* Password Change - Material Design */}
+            <div className={cn(materialCard.elevated, "p-8")}>
+              <h2 className={cn(materialTypography.headlineMedium, "mb-6")}>Security</h2>
               
               {!showPasswordForm ? (
                 <button
                   onClick={() => setShowPasswordForm(true)}
-                  className="bg-blue-600 text-white border-4 border-black px-6 py-3 font-bold hover:bg-blue-700"
+                  className={cn(materialButton.contained)}
                 >
                   Change Password
                 </button>
               ) : (
                 <form onSubmit={handlePasswordChange} className="space-y-4">
                   <div>
-                    <label className="block font-bold mb-2">Current Password</label>
+                    <label className={cn(materialTypography.labelMedium, "block mb-2")}>Current Password</label>
                     <input
                       type="password"
                       value={passwordData.currentPassword}
                       onChange={(e) => setPasswordData(prev => ({ ...prev, currentPassword: e.target.value }))}
-                      className="w-full border-2 border-black p-2"
+                      className="w-full border-2 border-surface-4 rounded-lg p-2 focus:border-primary focus:outline-none transition-colors"
                       required
                     />
                   </div>
                   
                   <div>
-                    <label className="block font-bold mb-2">New Password</label>
+                    <label className={cn(materialTypography.labelMedium, "block mb-2")}>New Password</label>
                     <input
                       type="password"
                       value={passwordData.newPassword}
                       onChange={(e) => setPasswordData(prev => ({ ...prev, newPassword: e.target.value }))}
-                      className="w-full border-2 border-black p-2"
+                      className="w-full border-2 border-surface-4 rounded-lg p-2 focus:border-primary focus:outline-none transition-colors"
                       required
                     />
                   </div>
                   
                   <div>
-                    <label className="block font-bold mb-2">Confirm New Password</label>
+                    <label className={cn(materialTypography.labelMedium, "block mb-2")}>Confirm New Password</label>
                     <input
                       type="password"
                       value={passwordData.confirmPassword}
                       onChange={(e) => setPasswordData(prev => ({ ...prev, confirmPassword: e.target.value }))}
-                      className="w-full border-2 border-black p-2"
+                      className="w-full border-2 border-surface-4 rounded-lg p-2 focus:border-primary focus:outline-none transition-colors"
                       required
                     />
                   </div>
@@ -812,7 +790,7 @@ const Settings = () => {
                     <button
                       type="submit"
                       disabled={saving}
-                      className="bg-blue-600 text-white border-4 border-black px-6 py-3 font-bold hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
+                      className={cn(materialButton.contained, "disabled:opacity-50 flex items-center gap-2")}
                     >
                       {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                       Update Password
@@ -821,7 +799,7 @@ const Settings = () => {
                     <button
                       type="button"
                       onClick={() => setShowPasswordForm(false)}
-                      className="bg-gray-200 border-4 border-black px-6 py-3 font-bold hover:bg-gray-300"
+                      className={cn(materialButton.outlined)}
                     >
                       Cancel
                     </button>
@@ -830,37 +808,37 @@ const Settings = () => {
               )}
             </div>
             
-            {/* Data Management */}
-            <div className="bg-white border-4 border-black rounded-none p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
-              <h2 className="text-2xl font-bold mb-6">Data Management</h2>
+            {/* Data Management - Material Design */}
+            <div className={cn(materialCard.elevated, "p-8")}>
+              <h2 className={cn(materialTypography.headlineMedium, "mb-6")}>Data Management</h2>
               
               <div className="space-y-4">
-                <button className="w-full bg-green-600 text-white border-4 border-black px-6 py-3 font-bold hover:bg-green-700 flex items-center justify-center gap-2">
-                  <Download className="w-4 h-4" />
+                <button className={cn(materialButton.contained, "w-full bg-success hover:bg-success-600")}>
+                  <Download className="w-4 h-4 mr-2" />
                   Export My Data
                 </button>
                 
-                <button className="w-full bg-blue-600 text-white border-4 border-black px-6 py-3 font-bold hover:bg-blue-700 flex items-center justify-center gap-2">
-                  <Upload className="w-4 h-4" />
+                <button className={cn(materialButton.contained, "w-full")}>
+                  <Upload className="w-4 h-4 mr-2" />
                   Import Data
                 </button>
               </div>
             </div>
             
-            {/* Danger Zone */}
-            <div className="bg-red-100 border-4 border-black rounded-none p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
-              <h2 className="text-2xl font-bold mb-6 text-red-800">Danger Zone</h2>
+            {/* Danger Zone - Material Design */}
+            <div className={cn(materialCard.elevated, "p-8 bg-red-50 border-2 border-error")}>
+              <h2 className={cn(materialTypography.headlineMedium, "mb-6 text-error")}>Danger Zone</h2>
               
               {!showDeleteConfirm ? (
                 <button
                   onClick={() => setShowDeleteConfirm(true)}
-                  className="bg-red-600 text-white border-4 border-black px-6 py-3 font-bold hover:bg-red-700"
+                  className="bg-error text-white px-6 py-3 rounded-lg font-medium hover:bg-error-600 transition-colors"
                 >
                   Delete Account
                 </button>
               ) : (
                 <div className="space-y-4">
-                  <p className="text-red-800 font-bold">
+                  <p className={cn(materialTypography.bodyMedium, "text-error font-medium")}>
                     Are you sure you want to delete your account? This action cannot be undone.
                   </p>
                   
@@ -868,7 +846,7 @@ const Settings = () => {
                     <button
                       onClick={handleDeleteAccount}
                       disabled={saving}
-                      className="bg-red-600 text-white border-4 border-black px-6 py-3 font-bold hover:bg-red-700 disabled:opacity-50 flex items-center gap-2"
+                      className="bg-error text-white px-6 py-3 rounded-lg font-medium hover:bg-error-600 disabled:opacity-50 transition-colors flex items-center gap-2"
                     >
                       {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
                       Yes, Delete My Account
@@ -876,7 +854,7 @@ const Settings = () => {
                     
                     <button
                       onClick={() => setShowDeleteConfirm(false)}
-                      className="bg-gray-200 border-4 border-black px-6 py-3 font-bold hover:bg-gray-300"
+                      className={cn(materialButton.outlined)}
                     >
                       Cancel
                     </button>
@@ -884,7 +862,7 @@ const Settings = () => {
                 </div>
               )}
             </div>
-          </div>
+          </motion.div>
         )}
       </div>
     </div>

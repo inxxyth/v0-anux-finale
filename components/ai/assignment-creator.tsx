@@ -1,17 +1,13 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { Brain, FileText, Target, TrendingUp, Users, Clock, Zap, Lightbulb, CheckCircle } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from "@/lib/utils";
 import { useUserProfile } from '@/components/auth/role-middleware';
 import { toast } from 'sonner';
-
-// Exact neobrutalist design constants from existing codebase
-const neo = "border-[3px] border-foreground bg-background shadow-[4px_4px_0px_0px_#000000]"
-const neoSm = "border-2 border-foreground shadow-[3px_3px_0_0_#000000]"
-const neoCard = "border-[3px] border-foreground bg-background shadow-[6px_6px_0px_0px_#000000]"
-const neoBtn = "border-[3px] border-foreground font-bold shadow-[4px_4px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000000] transition-all"
+import { materialCard, materialButton, materialIcon, materialTypography, dashboardComponents } from '@/lib/material-design';
 
 interface AssignmentTemplate {
   id: string;
@@ -242,31 +238,41 @@ export function AssignmentCreator() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 border-4 border-foreground bg-green-500 rounded flex items-center justify-center">
-          <Brain className="w-5 h-5 text-white" />
+      {/* Header - Material Design */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="flex items-center gap-3"
+      >
+        <div className={cn(materialIcon.medium, "bg-success text-white")}>
+          <Brain className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="text-2xl font-black">AI Assignment Creator</h2>
-          <p className="text-muted-foreground">Generate intelligent assignments with AI assistance</p>
+          <h2 className={cn(materialTypography.headlineMedium)}>AI Assignment Creator</h2>
+          <p className={cn(materialTypography.bodyMedium, "text-muted-foreground")}>Generate intelligent assignments with AI assistance</p>
         </div>
-      </div>
+      </motion.div>
 
-      {/* AI Generator */}
-      <div className={cn(neoCard, "p-6")}>
-        <h3 className="font-black mb-4 flex items-center gap-2">
-          <Zap className="w-5 h-5 text-yellow-500" />
+      {/* AI Generator - Material Design */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.1 }}
+        className={cn(materialCard.elevated, "p-6")}
+      >
+        <h3 className={cn(materialTypography.headlineSmall, "mb-4 flex items-center gap-2")}>
+          <Zap className="w-5 h-5 text-warning" />
           Generate New Assignment
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
           <div>
-            <label className="block font-bold mb-2">Select Class</label>
+            <label className={cn(materialTypography.labelMedium, "block mb-2")}>Select Class</label>
             <select
               value={selectedClass}
               onChange={(e) => setSelectedClass(e.target.value)}
-              className={cn("w-full", neoSm, "p-3")}
+              className="w-full border-2 border-surface-4 rounded-lg p-3 focus:border-primary focus:outline-none transition-colors"
             >
               <option value="">Choose a class...</option>
               {classes.map(cls => (
@@ -276,22 +282,22 @@ export function AssignmentCreator() {
           </div>
 
           <div>
-            <label className="block font-bold mb-2">Topic</label>
+            <label className={cn(materialTypography.labelMedium, "block mb-2")}>Topic</label>
             <input
               type="text"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               placeholder="e.g., Quadratic Equations"
-              className={cn("w-full", neoSm, "p-3")}
+              className="w-full border-2 border-surface-4 rounded-lg p-3 focus:border-primary focus:outline-none transition-colors"
             />
           </div>
 
           <div>
-            <label className="block font-bold mb-2">Assignment Type</label>
+            <label className={cn(materialTypography.labelMedium, "block mb-2")}>Assignment Type</label>
             <select
               value={assignmentType}
               onChange={(e) => setAssignmentType(e.target.value)}
-              className={cn("w-full", neoSm, "p-3")}
+              className="w-full border-2 border-surface-4 rounded-lg p-3 focus:border-primary focus:outline-none transition-colors"
             >
               <option value="">Choose type...</option>
               <option value="quiz">Quiz</option>
@@ -305,11 +311,11 @@ export function AssignmentCreator() {
         <button
           onClick={generateAISuggestion}
           disabled={isGenerating}
-          className={cn(neoBtn, "w-full bg-green-500 text-white disabled:opacity-50")}
+          className={cn(materialButton.contained, "w-full bg-success disabled:opacity-50")}
         >
           {isGenerating ? (
             <>
-              <div className="w-4 h-4 border-2 border-white border-t-transparent animate-spin mr-2"></div>
+              <div className="w-4 h-4 border-2 border-white border-t-transparent animate-spin mr-2 rounded-full"></div>
               AI is generating...
             </>
           ) : (
@@ -320,26 +326,31 @@ export function AssignmentCreator() {
           )}
         </button>
 
-        {/* AI Suggestion Result */}
+        {/* AI Suggestion Result - Material Design */}
         {aiSuggestion && (
-          <div className="mt-6 border-2 border-green-200 bg-green-50 p-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="mt-6 border-2 border-success bg-success-50 p-4 rounded-lg"
+          >
             <div className="flex items-center gap-2 mb-3">
-              <CheckCircle className="w-5 h-5 text-green-600" />
-              <h4 className="font-black">AI-Generated Assignment Plan</h4>
+              <CheckCircle className="w-5 h-5 text-success" />
+              <h4 className={cn(materialTypography.titleMedium, "font-medium")}>AI-Generated Assignment Plan</h4>
             </div>
 
             <div className="space-y-4">
               <div>
-                <h5 className="font-bold mb-2">Description</h5>
-                <p className="text-sm">{aiSuggestion.description}</p>
+                <h5 className={cn(materialTypography.labelMedium, "mb-2")}>Description</h5>
+                <p className={cn(materialTypography.bodySmall)}>{aiSuggestion.description}</p>
               </div>
 
               <div>
-                <h5 className="font-bold mb-2">Learning Objectives</h5>
-                <ul className="text-sm space-y-1">
+                <h5 className={cn(materialTypography.labelMedium, "mb-2")}>Learning Objectives</h5>
+                <ul className={cn(materialTypography.bodySmall, "space-y-1")}>
                   {aiSuggestion.learningObjectives.map((obj, index) => (
                     <li key={index} className="flex items-center gap-2">
-                      <Target className="w-3 h-3 text-green-500" />
+                      <Target className="w-3 h-3 text-success" />
                       {obj}
                     </li>
                   ))}
@@ -347,11 +358,11 @@ export function AssignmentCreator() {
               </div>
 
               <div>
-                <h5 className="font-bold mb-2">Assessment Methods</h5>
-                <ul className="text-sm space-y-1">
+                <h5 className={cn(materialTypography.labelMedium, "mb-2")}>Assessment Methods</h5>
+                <ul className={cn(materialTypography.bodySmall, "space-y-1")}>
                   {aiSuggestion.assessmentMethods.map((method, index) => (
                     <li key={index} className="flex items-center gap-2">
-                      <CheckCircle className="w-3 h-3 text-blue-500" />
+                      <CheckCircle className="w-3 h-3 text-primary" />
                       {method}
                     </li>
                   ))}
@@ -360,16 +371,16 @@ export function AssignmentCreator() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <h5 className="font-bold mb-2">Duration</h5>
-                  <p className="text-sm flex items-center gap-2">
+                  <h5 className={cn(materialTypography.labelMedium, "mb-2")}>Duration</h5>
+                  <p className={cn(materialTypography.bodySmall, "flex items-center gap-2")}>
                     <Clock className="w-3 h-3" />
                     {aiSuggestion.estimatedDuration}
                   </p>
                 </div>
 
                 <div>
-                  <h5 className="font-bold mb-2">Materials</h5>
-                  <ul className="text-sm space-y-1">
+                  <h5 className={cn(materialTypography.labelMedium, "mb-2")}>Materials</h5>
+                  <ul className={cn(materialTypography.bodySmall, "space-y-1")}>
                     {aiSuggestion.materials.slice(0, 3).map((material, index) => (
                       <li key={index}>- {material}</li>
                     ))}
@@ -377,57 +388,66 @@ export function AssignmentCreator() {
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         )}
-      </div>
+      </motion.div>
 
-      {/* AI Templates */}
-      <div>
-        <h3 className="font-black mb-4 flex items-center gap-2">
-          <FileText className="w-5 h-5 text-blue-500" />
+      {/* AI Templates - Material Design */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
+      >
+        <h3 className={cn(materialTypography.headlineSmall, "mb-4 flex items-center gap-2")}>
+          <FileText className="w-5 h-5 text-primary" />
           AI-Generated Templates
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {templates.map((template) => (
-            <div key={template.id} className={cn(neoCard, "p-6 group hover:shadow-[8px_8px_0px_0px_#000000] transition-all")}>
+            <motion.div
+              key={template.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className={cn(dashboardComponents.actionCard, "p-6 group hover:shadow-lg transition-all")}
+            >
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <Brain className="w-4 h-4 text-purple-500" />
-                  <span className="text-xs font-bold text-purple-600">AI Generated</span>
+                  <Brain className="w-4 h-4 text-primary" />
+                  <span className={cn(materialTypography.labelSmall, "text-primary font-medium")}>AI Generated</span>
                 </div>
-                <span className="border-2 border-foreground px-2 py-1 text-xs font-bold">
+                <span className={cn(materialTypography.labelSmall, "border border-surface-4 px-2 py-1 rounded")}>
                   {template.type}
                 </span>
               </div>
 
-              <h4 className="font-black mb-2">{template.title}</h4>
-              <p className="text-sm text-muted-foreground mb-4">{template.description}</p>
+              <h4 className={cn(materialTypography.titleMedium, "font-medium mb-2")}>{template.title}</h4>
+              <p className={cn(materialTypography.bodySmall, "text-muted-foreground mb-4")}>{template.description}</p>
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium">Subject:</span>
-                  <span>{template.subject}</span>
+                  <span className={cn(materialTypography.bodySmall, "font-medium")}>Subject:</span>
+                  <span className={cn(materialTypography.bodySmall)}>{template.subject}</span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium">Duration:</span>
-                  <span>{template.estimatedTime}</span>
+                  <span className={cn(materialTypography.bodySmall, "font-medium")}>Duration:</span>
+                  <span className={cn(materialTypography.bodySmall)}>{template.estimatedTime}</span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium">Difficulty:</span>
-                  <span className="border-2 border-foreground px-2 py-1 font-bold">
+                  <span className={cn(materialTypography.bodySmall, "font-medium")}>Difficulty:</span>
+                  <span className={cn(materialTypography.labelSmall, "border border-surface-4 px-2 py-1 rounded")}>
                     {template.difficulty}
                   </span>
                 </div>
               </div>
 
-              <button className={cn(neoBtn, "w-full mt-4 text-sm")}>
+              <button className={cn(materialButton.outlined, "w-full mt-4 text-sm")}>
                 Use This Template
               </button>
-            </div>
+            </motion.div>
           ))}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

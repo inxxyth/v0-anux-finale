@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { 
   TrendingUp, 
   Calendar, 
@@ -24,12 +25,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useUserProfile } from '@/components/auth/role-middleware';
 import { ClassRecommendations } from '@/components/ai/class-recommendations';
 import { ProgressTracker } from '@/components/ai/progress-tracker';
-
-// Exact neobrutalist design constants from existing codebase
-const neo = "border-[3px] border-foreground bg-background shadow-[4px_4px_0px_0px_#000000]"
-const neoSm = "border-2 border-foreground shadow-[3px_3px_0_0_#000000]"
-const neoCard = "border-[3px] border-foreground bg-background shadow-[6px_6px_0px_0px_#000000]"
-const neoBtn = "border-[3px] border-foreground font-bold shadow-[4px_4px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000000] transition-all"
+import { dashboardComponents, materialCard, materialButton, materialIcon, materialTypography } from '@/lib/material-design';
 
 const Dashboard = () => {
   const [loading, setLoading] = useState(true);
@@ -104,11 +100,11 @@ const Dashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className={cn(neoCard, "p-8")}>
+      <div className="min-h-screen bg-surface-1 flex items-center justify-center">
+        <div className={cn(materialCard.elevated, "p-8")}>
           <div className="flex items-center gap-4">
-            <div className="w-8 h-8 border-4 border-foreground border-t-transparent animate-spin"></div>
-            <span className="font-bold text-lg">Loading your dashboard...</span>
+            <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+            <span className="font-medium text-lg">Loading your dashboard...</span>
           </div>
         </div>
       </div>
@@ -116,260 +112,286 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background p-6">
+    <div className="min-h-screen bg-surface-1 p-6">
       <div className="max-w-7xl mx-auto space-y-8">
         
-        {/* Enhanced Header with Personalization */}
-        <div className={cn(neoCard, "relative overflow-hidden")}>
-          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full -mr-16 -mt-16"></div>
-          <div className="absolute bottom-0 left-0 w-24 h-24 bg-accent/10 rounded-full -ml-12 -mb-12"></div>
+        {/* Enhanced Header with Personalization - Material Design */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className={cn(materialCard.elevated, "relative overflow-hidden")}
+        >
+          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-16 -mt-16" />
+          <div className="absolute bottom-0 left-0 w-24 h-24 bg-primary/5 rounded-full -ml-12 -mb-12" />
           
           <div className="relative z-10 p-8">
             <div className="flex items-start justify-between">
               <div>
-                <h1 className="text-4xl font-black mb-2">
+                <h1 className={cn(materialTypography.headlineLarge, "mb-2")}>
                   {timeOfDay}, {userName}! 
-                  <span className="inline-block ml-2 text-2xl">{' '}</span>
-                  <Sparkles className="inline-block w-8 h-8 text-yellow-500" />
+                  <Sparkles className="inline-block w-8 h-8 text-primary ml-2" />
                 </h1>
-                <p className="text-xl text-muted-foreground font-semibold">
+                <p className={cn(materialTypography.bodyLarge, "text-muted-foreground")}>
                   Ready to crush your learning goals today? 
                 </p>
                 <div className="flex items-center gap-4 mt-4">
                   <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-green-500 rounded-full border-2 border-foreground"></div>
-                    <span className="font-bold text-sm">3 day streak! Keep it up!</span>
+                    <div className="w-3 h-3 bg-success rounded-full" />
+                    <span className="font-medium text-sm">3 day streak! Keep it up!</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Target className="w-4 h-4 text-primary" />
-                    <span className="font-bold text-sm">85% weekly goal completed</span>
+                    <span className="font-medium text-sm">85% weekly goal completed</span>
                   </div>
                 </div>
               </div>
               
               <div className="hidden lg:block">
-                <div className={cn(neoSm, "p-4 bg-gradient-to-br from-primary/10 to-accent/10")}>
+                <div className={cn(materialCard.outlined, "p-4 bg-primary-50")}>
                   <div className="text-center">
                     <TrendingUp className="w-8 h-8 mx-auto mb-2 text-primary" />
-                    <div className="text-2xl font-black">+23%</div>
-                    <div className="text-sm font-semibold">Productivity this week</div>
+                    <div className={cn(materialTypography.displayMedium, "text-primary")}>+23%</div>
+                    <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Productivity this week</div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Enhanced Stats Cards with Animations */}
+        {/* Enhanced Stats Cards with Animations - Material Design */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className={cn(neoCard, "group hover:shadow-[8px_8px_0px_0px_#000000] transition-all duration-300")}>
-            <div className="p-6">
+          {[
+            { icon: BookOpen, value: animatedNumbers.classes, label: "Active Classes", badge: "+2 new", color: "bg-primary", progress: 75 },
+            { icon: AlertCircle, value: animatedNumbers.tasks, label: "Tasks Due", badge: "Urgent", color: "bg-error", subtext: "1 overdue, 2 this week" },
+            { icon: Clock, value: `${animatedNumbers.hours}h`, label: "Study Time Today", badge: "+4h", color: "bg-success", dots: 4 },
+            { icon: Brain, value: animatedNumbers.conversations, label: "AI Chats", badge: "New", color: "bg-purple-500", subtext: "2 new insights" }
+          ].map((stat, index) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: index * 0.1 }}
+              className={cn(dashboardComponents.statCard, "group hover:shadow-lg transition-shadow duration-200")}
+            >
               <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 border-4 border-foreground bg-blue-500 rounded flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <BookOpen className="w-6 h-6 text-white" />
+                <div className={cn(materialIcon.medium, stat.color, "text-white")}>
+                  <stat.icon className="w-6 h-6" />
                 </div>
-                <div className="text-xs font-bold text-blue-600 border-2 border-blue-600 px-2 py-1">+2 new</div>
-              </div>
-              <div className="text-3xl font-black mb-1">{animatedNumbers.classes}</div>
-              <div className="text-sm font-bold text-muted-foreground">Active Classes</div>
-              <div className="mt-3 h-2 bg-secondary rounded-full overflow-hidden">
-                <div className="h-full bg-blue-500 rounded-full transition-all duration-1000" style={{width: '75%'}}></div>
-              </div>
-            </div>
-          </div>
-
-          <div className={cn(neoCard, "group hover:shadow-[8px_8px_0px_0px_#000000] transition-all duration-300")}>
-            <div className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 border-4 border-foreground bg-red-500 rounded flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <AlertCircle className="w-6 h-6 text-white" />
+                <div className={cn("text-xs font-medium px-2 py-1 rounded-full", stat.color === "bg-primary" ? "bg-primary-100 text-primary-700" : stat.color === "bg-error" ? "bg-red-100 text-red-700" : stat.color === "bg-success" ? "bg-green-100 text-green-700" : "bg-purple-100 text-purple-700")}>
+                  {stat.badge}
                 </div>
-                <div className="text-xs font-bold text-red-600 border-2 border-red-600 px-2 py-1">Urgent</div>
               </div>
-              <div className="text-3xl font-black mb-1">{animatedNumbers.tasks}</div>
-              <div className="text-sm font-bold text-muted-foreground">Tasks Due</div>
-              <div className="mt-3 flex items-center gap-2 text-xs">
-                <span className="font-bold text-red-600">1 overdue</span>
-                <span className="text-muted-foreground">2 this week</span>
-              </div>
-            </div>
-          </div>
-
-          <div className={cn(neoCard, "group hover:shadow-[8px_8px_0px_0px_#000000] transition-all duration-300")}>
-            <div className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 border-4 border-foreground bg-green-500 rounded flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Clock className="w-6 h-6 text-white" />
+              <div className={cn(materialTypography.displayMedium, "text-primary mb-1")}>{stat.value}</div>
+              <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>{stat.label}</div>
+              {stat.progress !== undefined && (
+                <div className="mt-3 h-2 bg-surface-3 rounded-full overflow-hidden">
+                  <motion.div 
+                    initial={{ width: 0 }}
+                    animate={{ width: `${stat.progress}%` }}
+                    transition={{ duration: 1, delay: 0.5 + index * 0.1 }}
+                    className="h-full bg-primary rounded-full"
+                  />
                 </div>
-                <div className="text-xs font-bold text-green-600 border-2 border-green-600 px-2 py-1">+4h</div>
-              </div>
-              <div className="text-3xl font-black mb-1">{animatedNumbers.hours}h</div>
-              <div className="text-sm font-bold text-muted-foreground">Study Time Today</div>
-              <div className="mt-3 flex items-center gap-1">
-                {[...Array(4)].map((_, i) => (
-                  <div key={i} className="h-2 w-2 bg-green-500 rounded-full"></div>
-                ))}
-                <div className="h-2 w-2 bg-gray-300 rounded-full"></div>
-              </div>
-            </div>
-          </div>
-
-          <div className={cn(neoCard, "group hover:shadow-[8px_8px_0px_0px_#000000] transition-all duration-300")}>
-            <div className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 border-4 border-foreground bg-purple-500 rounded flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Brain className="w-6 h-6 text-white" />
+              )}
+              {stat.subtext && (
+                <div className="mt-3 text-xs font-medium text-muted-foreground">{stat.subtext}</div>
+              )}
+              {stat.dots !== undefined && (
+                <div className="mt-3 flex items-center gap-1">
+                  {[...Array(stat.dots)].map((_, i) => (
+                    <div key={i} className="h-2 w-2 bg-success rounded-full" />
+                  ))}
+                  <div className="h-2 w-2 bg-surface-3 rounded-full" />
                 </div>
-                <div className="text-xs font-bold text-purple-600 border-2 border-purple-600 px-2 py-1">New</div>
-              </div>
-              <div className="text-3xl font-black mb-1">{animatedNumbers.conversations}</div>
-              <div className="text-sm font-bold text-muted-foreground">AI Chats</div>
-              <div className="mt-3 text-xs font-bold text-purple-600">2 new insights</div>
-            </div>
-          </div>
+              )}
+            </motion.div>
+          ))}
         </div>
 
-        {/* Quick Actions Grid */}
+        {/* Quick Actions Grid - Material Design */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div>
-            <h2 className="text-2xl font-black mb-6 flex items-center gap-2">
-              <Zap className="w-6 h-6" />
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+          >
+            <h2 className={cn(materialTypography.headlineMedium, "mb-6 flex items-center gap-2")}>
+              <Zap className="w-6 h-6 text-primary" />
               Quick Actions
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {quickActions.map((action, index) => {
                 const Icon = action.icon;
                 return (
-                  <a
+                  <motion.a
                     key={index}
                     href={action.href}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: 0.4 + index * 0.1 }}
                     className={cn(
-                      neoCard,
-                      "group p-6 hover:shadow-[8px_8px_0px_0px_#000000] transition-all duration-300 cursor-pointer"
+                      dashboardComponents.actionCard,
+                      "group cursor-pointer"
                     )}
                   >
                     <div className="flex items-start gap-4">
-                      <div className={cn("w-12 h-12 rounded flex items-center justify-center group-hover:scale-110 transition-transform", action.color)}>
+                      <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform", action.color)}>
                         <Icon className="w-6 h-6 text-white" />
                       </div>
                       <div className="flex-1">
-                        <h3 className="font-black text-lg mb-1 group-hover:text-primary transition-colors">
+                        <h3 className={cn(materialTypography.titleLarge, "mb-1 group-hover:text-primary transition-colors")}>
                           {action.title}
                         </h3>
-                        <p className="text-sm text-muted-foreground font-medium">
+                        <p className={cn(materialTypography.bodySmall, "text-muted-foreground")}>
                           {action.description}
                         </p>
                       </div>
-                      <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:translate-x-1 transition-transform" />
+                      <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:translate-x-1 group-hover:text-primary transition-all" />
                     </div>
-                  </a>
+                  </motion.a>
                 );
               })}
             </div>
-          </div>
+          </motion.div>
 
-          {/* Recent Activity */}
-          <div>
-            <h2 className="text-2xl font-black mb-6 flex items-center gap-2">
-              <Clock className="w-6 h-6" />
+          {/* Recent Activity - Material Design */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+          >
+            <h2 className={cn(materialTypography.headlineMedium, "mb-6 flex items-center gap-2")}>
+              <Clock className="w-6 h-6 text-primary" />
               Recent Activity
             </h2>
-            <div className={cn(neoCard, "p-6")}>
+            <div className={cn(materialCard.elevated, "p-6")}>
               <div className="space-y-4">
-                {recentActivities.map((activity) => {
+                {recentActivities.map((activity, index) => {
                   const Icon = activity.icon;
                   return (
-                    <div key={activity.id} className="flex items-center gap-4 p-3 border-2 border-foreground/20 rounded hover:bg-secondary/50 transition-colors">
+                    <motion.div
+                      key={activity.id}
+                      initial={{ opacity: 0, x: 10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.4, delay: 0.4 + index * 0.1 }}
+                      className={cn(
+                        dashboardComponents.activityItem,
+                        "flex items-center gap-4"
+                      )}
+                    >
                       <div className={cn(
                         "w-10 h-10 rounded-full flex items-center justify-center",
-                        activity.type === 'success' ? 'bg-green-100 text-green-600' :
-                        activity.type === 'warning' ? 'bg-yellow-100 text-yellow-600' :
-                        'bg-blue-100 text-blue-600'
+                        activity.type === 'success' ? 'bg-green-100 text-success' :
+                        activity.type === 'warning' ? 'bg-amber-100 text-warning' :
+                        'bg-blue-100 text-primary'
                       )}>
                         <Icon className="w-5 h-5" />
                       </div>
                       <div className="flex-1">
-                        <p className="font-semibold">{activity.title}</p>
-                        <p className="text-sm text-muted-foreground">{activity.time}</p>
+                        <p className={cn(materialTypography.bodyMedium, "font-medium")}>{activity.title}</p>
+                        <p className={cn(materialTypography.bodySmall, "text-muted-foreground")}>{activity.time}</p>
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 })}
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
 
-        {/* Upcoming Deadlines */}
-        <div>
-          <h2 className="text-2xl font-black mb-6 flex items-center gap-2">
-            <Calendar className="w-6 h-6" />
+        {/* Upcoming Deadlines - Material Design */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.5 }}
+        >
+          <h2 className={cn(materialTypography.headlineMedium, "mb-6 flex items-center gap-2")}>
+            <Calendar className="w-6 h-6 text-primary" />
             Upcoming Deadlines
           </h2>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {upcomingDeadlines.map((deadline, index) => (
-              <div key={index} className={cn(neoCard, "p-6 hover:shadow-[8px_8px_0px_0px_#000000] transition-all duration-300")}>
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                whileHover={{ y: -4 }}
+                transition={{ duration: 0.4, delay: 0.6 + index * 0.1 }}
+                className={cn(dashboardComponents.statCard, "group")}
+              >
                 <div className="flex items-start justify-between mb-4">
                   <div>
-                    <h3 className="font-black text-lg">{deadline.title}</h3>
-                    <p className="text-sm text-muted-foreground font-medium">{deadline.class}</p>
+                    <h3 className={cn(materialTypography.titleLarge, "font-medium")}>{deadline.title}</h3>
+                    <p className={cn(materialTypography.bodySmall, "text-muted-foreground")}>{deadline.class}</p>
                   </div>
                   <div className={cn(
-                    "text-xs font-bold px-2 py-1 border-2",
-                    deadline.priority === 'high' ? 'bg-red-100 text-red-600 border-red-600' :
-                    deadline.priority === 'medium' ? 'bg-yellow-100 text-yellow-600 border-yellow-600' :
-                    'bg-green-100 text-green-600 border-green-600'
+                    "text-xs font-medium px-2 py-1 rounded-full",
+                    deadline.priority === 'high' ? 'bg-red-100 text-error' :
+                    deadline.priority === 'medium' ? 'bg-amber-100 text-warning' :
+                    'bg-green-100 text-success'
                   )}>
                     {deadline.priority.toUpperCase()}
                   </div>
                 </div>
-                <div className="flex items-center gap-2 text-sm font-bold text-muted-foreground">
+                <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                   <AlertCircle className="w-4 h-4" />
                   {deadline.due}
                 </div>
-                <button className={cn(neoBtn, "w-full mt-4 text-sm")}>
+                <button className={cn(materialButton.contained, "w-full mt-4 text-sm flex items-center justify-center gap-2")}>
                   Start Now
-                  <Play className="w-3 h-3 ml-2" />
+                  <Play className="w-3 h-3" />
                 </button>
-              </div>
+              </motion.div>
             ))}
           </div>
-        </div>
+        </motion.div>
 
-        {/* Progress Overview */}
-        <div className={cn(neoCard, "p-8 bg-gradient-to-br from-primary/5 to-accent/5")}>
-          <h2 className="text-2xl font-black mb-6 flex items-center gap-2">
-            <BarChart3 className="w-6 h-6" />
+        {/* Progress Overview - Material Design */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.7 }}
+          className={cn(materialCard.elevated, "p-8 bg-primary-50")}
+        >
+          <h2 className={cn(materialTypography.headlineMedium, "mb-6 flex items-center gap-2")}>
+            <BarChart3 className="w-6 h-6 text-primary" />
             Your Progress This Week
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="text-center">
-              <div className="text-4xl font-black mb-2">87%</div>
-              <div className="font-bold text-muted-foreground">Study Goal</div>
-              <div className="mt-2 h-3 bg-secondary rounded-full overflow-hidden">
-                <div className="h-full bg-primary rounded-full" style={{width: '87%'}}></div>
+              <div className={cn(materialTypography.displayLarge, "text-primary mb-2")}>87%</div>
+              <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Study Goal</div>
+              <div className="mt-2 h-3 bg-surface-3 rounded-full overflow-hidden">
+                <motion.div 
+                  initial={{ width: 0 }}
+                  animate={{ width: '87%' }}
+                  transition={{ duration: 1, delay: 0.8 }}
+                  className="h-full bg-primary rounded-full"
+                />
               </div>
             </div>
             <div className="text-center">
-              <div className="text-4xl font-black mb-2">12</div>
-              <div className="font-bold text-muted-foreground">Tasks Completed</div>
+              <div className={cn(materialTypography.displayLarge, "text-primary mb-2")}>12</div>
+              <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Tasks Completed</div>
               <div className="mt-2 flex items-center justify-center gap-1">
                 {[...Array(12)].map((_, i) => (
-                  <CheckCircle key={i} className="w-4 h-4 text-green-500" />
+                  <CheckCircle key={i} className="w-4 h-4 text-success" />
                 ))}
               </div>
             </div>
             <div className="text-center">
-              <div className="text-4xl font-black mb-2">4.8</div>
-              <div className="font-bold text-muted-foreground">Avg. Performance</div>
+              <div className={cn(materialTypography.displayLarge, "text-primary mb-2")}>4.8</div>
+              <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Avg. Performance</div>
               <div className="mt-2 flex items-center justify-center gap-1">
                 {[...Array(5)].map((_, i) => (
-                  <Award key={i} className={cn("w-4 h-4", i < 4 ? "text-yellow-500" : "text-gray-300")} />
+                  <Award key={i} className={cn("w-4 h-4", i < 4 ? "text-warning" : "text-surface-3")} />
                 ))}
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* AI Features for Students */}
         <div className="space-y-6">

@@ -1,17 +1,13 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { Brain, MessageCircle, Sparkles, BookOpen, Users, Target, Clock, CheckCircle, Zap } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from "@/lib/utils";
 import { useUserProfile } from '@/components/auth/role-middleware';
 import { toast } from 'sonner';
-
-// Exact neobrutalist design constants from existing codebase
-const neo = "border-[3px] border-foreground bg-background shadow-[4px_4px_0px_0px_#000000]"
-const neoSm = "border-2 border-foreground shadow-[3px_3px_0_0_#000000]"
-const neoCard = "border-[3px] border-foreground bg-background shadow-[6px_6px_0px_0px_#000000]"
-const neoBtn = "border-[3px] border-foreground font-bold shadow-[4px_4px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000000] transition-all"
+import { materialCard, materialButton, materialIcon, materialTypography, dashboardComponents } from '@/lib/material-design';
 
 interface TeachingTip {
   id: string;
@@ -265,24 +261,34 @@ export function TeachingAssistant() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 border-4 border-foreground bg-orange-500 rounded flex items-center justify-center">
-          <Brain className="w-5 h-5 text-white" />
+      {/* Header - Material Design */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="flex items-center gap-3"
+      >
+        <div className={cn(materialIcon.medium, "bg-primary text-white")}>
+          <Brain className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="text-2xl font-black">AI Teaching Assistant</h2>
-          <p className="text-muted-foreground">Your intelligent partner for teaching excellence</p>
+          <h2 className={cn(materialTypography.headlineMedium)}>AI Teaching Assistant</h2>
+          <p className={cn(materialTypography.bodyMedium, "text-muted-foreground")}>Your intelligent partner for teaching excellence</p>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Tab Navigation */}
-      <div className="flex gap-2">
+      {/* Tab Navigation - Material Design */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.1 }}
+        className="flex gap-2"
+      >
         <button
           onClick={() => setActiveTab('tips')}
           className={cn(
-            neoBtn,
-            activeTab === 'tips' ? 'bg-primary text-primary-foreground' : 'bg-secondary'
+            materialButton.contained,
+            activeTab === 'tips' ? 'bg-primary text-white' : 'bg-surface-2 text-foreground'
           )}
         >
           <Target className="w-4 h-4 mr-2" />
@@ -291,8 +297,8 @@ export function TeachingAssistant() {
         <button
           onClick={() => setActiveTab('resources')}
           className={cn(
-            neoBtn,
-            activeTab === 'resources' ? 'bg-primary text-primary-foreground' : 'bg-secondary'
+            materialButton.contained,
+            activeTab === 'resources' ? 'bg-primary text-white' : 'bg-surface-2 text-foreground'
           )}
         >
           <BookOpen className="w-4 h-4 mr-2" />
@@ -301,73 +307,41 @@ export function TeachingAssistant() {
         <button
           onClick={() => setActiveTab('chat')}
           className={cn(
-            neoBtn,
-            activeTab === 'chat' ? 'bg-primary text-primary-foreground' : 'bg-secondary'
+            materialButton.contained,
+            activeTab === 'chat' ? 'bg-primary text-white' : 'bg-surface-2 text-foreground'
           )}
         >
           <MessageCircle className="w-4 h-4 mr-2" />
           AI Chat
         </button>
-      </div>
+      </motion.div>
 
-      {/* Teaching Tips */}
+      {/* Teaching Tips - Material Design */}
       {activeTab === 'tips' && (
-        <div className="space-y-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="space-y-6"
+        >
           {/* Category Filter */}
-          <div className={cn(neoCard, "p-4")}>
-            <div className="flex items-center gap-4">
-              <span className="font-bold">Filter by category:</span>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setSelectedCategory('all')}
-                  className={cn(
-                    neoBtn,
-                    "text-sm px-3 py-1",
-                    selectedCategory === 'all' ? 'bg-primary text-primary-foreground' : 'bg-secondary'
-                  )}
-                >
-                  All
-                </button>
-                <button
-                  onClick={() => setSelectedCategory('engagement')}
-                  className={cn(
-                    neoBtn,
-                    "text-sm px-3 py-1",
-                    selectedCategory === 'engagement' ? 'bg-primary text-primary-foreground' : 'bg-secondary'
-                  )}
-                >
-                  Engagement
-                </button>
-                <button
-                  onClick={() => setSelectedCategory('assessment')}
-                  className={cn(
-                    neoBtn,
-                    "text-sm px-3 py-1",
-                    selectedCategory === 'assessment' ? 'bg-primary text-primary-foreground' : 'bg-secondary'
-                  )}
-                >
-                  Assessment
-                </button>
-                <button
-                  onClick={() => setSelectedCategory('differentiation')}
-                  className={cn(
-                    neoBtn,
-                    "text-sm px-3 py-1",
-                    selectedCategory === 'differentiation' ? 'bg-primary text-primary-foreground' : 'bg-secondary'
-                  )}
-                >
-                  Differentiation
-                </button>
-                <button
-                  onClick={() => setSelectedCategory('technology')}
-                  className={cn(
-                    neoBtn,
-                    "text-sm px-3 py-1",
-                    selectedCategory === 'technology' ? 'bg-primary text-primary-foreground' : 'bg-secondary'
-                  )}
-                >
-                  Technology
-                </button>
+          <div className={cn(materialCard.elevated, "p-4")}>
+            <div className="flex items-center gap-4 flex-wrap">
+              <span className={cn(materialTypography.labelMedium, "font-medium")}>Filter by category:</span>
+              <div className="flex gap-2 flex-wrap">
+                {['all', 'engagement', 'assessment', 'differentiation', 'technology'].map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setSelectedCategory(cat)}
+                    className={cn(
+                      materialButton.outlined,
+                      "text-sm px-3 py-1",
+                      selectedCategory === cat ? 'bg-primary text-white border-primary' : ''
+                    )}
+                  >
+                    {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                  </button>
+                ))}
               </div>
             </div>
           </div>
@@ -375,25 +349,30 @@ export function TeachingAssistant() {
           {/* Tips Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {filteredTips.map((tip) => (
-              <div key={tip.id} className={cn(neoCard, "p-6 group hover:shadow-[8px_8px_0px_0px_#000000] transition-all")}>
+              <motion.div
+                key={tip.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={cn(dashboardComponents.actionCard, "p-6 group hover:shadow-lg transition-all")}
+              >
                 <div className="flex items-center justify-between mb-4">
-                  <div className={cn("px-3 py-1 text-xs font-bold border-2", getCategoryColor(tip.category))}>
+                  <div className={cn("px-3 py-1 text-xs font-medium rounded-full", getCategoryColor(tip.category))}>
                     {tip.category.toUpperCase()}
                   </div>
                   <div className="flex items-center gap-2">
-                    <Zap className="w-4 h-4 text-yellow-500" />
-                    <span className={cn("text-sm font-bold", getImpactColor(tip.impact))}>
+                    <Zap className="w-4 h-4 text-warning" />
+                    <span className={cn(materialTypography.bodySmall, "font-medium", getImpactColor(tip.impact))}>
                       {tip.impact} impact
                     </span>
                   </div>
                 </div>
 
-                <h3 className="font-black mb-2">{tip.title}</h3>
-                <p className="text-sm text-muted-foreground mb-4">{tip.description}</p>
+                <h3 className={cn(materialTypography.titleMedium, "font-medium mb-2")}>{tip.title}</h3>
+                <p className={cn(materialTypography.bodySmall, "text-muted-foreground mb-4")}>{tip.description}</p>
 
-                <div className="border-2 border-blue-200 bg-blue-50 p-3 mb-4">
-                  <h4 className="font-bold text-sm mb-1">How to implement:</h4>
-                  <p className="text-sm">{tip.actionable}</p>
+                <div className="border-l-4 border-primary bg-primary-50 p-3 mb-4 rounded-r-lg">
+                  <h4 className={cn(materialTypography.labelSmall, "font-medium mb-1")}>How to implement:</h4>
+                  <p className={cn(materialTypography.bodySmall)}>{tip.actionable}</p>
                 </div>
 
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
@@ -401,80 +380,95 @@ export function TeachingAssistant() {
                     <Clock className="w-3 h-3" />
                     {tip.timeToImplement}
                   </span>
-                  <button className={cn(neoBtn, "text-xs px-3 py-1")}>
+                  <button className={cn(materialButton.outlined, "text-xs px-3 py-1")}>
                     Try This
                   </button>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
-        </div>
+        </motion.div>
       )}
 
-      {/* AI Resources */}
+      {/* AI Resources - Material Design */}
       {activeTab === 'resources' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="grid grid-cols-1 md:grid-cols-2 gap-6"
+        >
           {aiResources.map((resource) => (
-            <div key={resource.id} className={cn(neoCard, "p-6 group hover:shadow-[8px_8px_0px_0px_#000000] transition-all")}>
+            <motion.div
+              key={resource.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className={cn(dashboardComponents.actionCard, "p-6 group hover:shadow-lg transition-all")}
+            >
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-500" />
-                  <span className="text-xs font-bold text-purple-600">AI GENERATED</span>
+                  <Sparkles className="w-4 h-4 text-primary" />
+                  <span className={cn(materialTypography.labelSmall, "text-primary font-medium")}>AI GENERATED</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="border-2 border-foreground px-2 py-1 text-xs font-bold">
+                  <span className={cn(materialTypography.labelSmall, "border border-surface-4 px-2 py-1 rounded")}>
                     {resource.type}
                   </span>
-                  <span className="border-2 border-foreground px-2 py-1 text-xs font-bold capitalize">
+                  <span className={cn(materialTypography.labelSmall, "border border-surface-4 px-2 py-1 rounded capitalize")}>
                     {resource.difficulty}
                   </span>
                 </div>
               </div>
 
-              <h3 className="font-black mb-2">{resource.title}</h3>
-              <p className="text-sm text-muted-foreground mb-2">{resource.description}</p>
-              <div className="text-xs text-muted-foreground mb-4">Subject: {resource.subject}</div>
+              <h3 className={cn(materialTypography.titleMedium, "font-medium mb-2")}>{resource.title}</h3>
+              <p className={cn(materialTypography.bodySmall, "text-muted-foreground mb-2")}>{resource.description}</p>
+              <div className={cn(materialTypography.bodySmall, "text-muted-foreground mb-4")}>Subject: {resource.subject}</div>
 
               <div className="flex gap-2">
-                <button className={cn(neoBtn, "flex-1 text-sm")}>
+                <button className={cn(materialButton.outlined, "flex-1 text-sm")}>
                   <BookOpen className="w-4 h-4 mr-2" />
                   Preview
                 </button>
-                <button className={cn(neoBtn, "flex-1 text-sm bg-green-500 text-white")}>
+                <button className={cn(materialButton.contained, "flex-1 text-sm bg-success")}>
                   <CheckCircle className="w-4 h-4 mr-2" />
                   Download
                 </button>
               </div>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       )}
 
-      {/* AI Chat */}
+      {/* AI Chat - Material Design */}
       {activeTab === 'chat' && (
-        <div className={cn(neoCard, "p-6")}>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className={cn(materialCard.elevated, "p-6")}
+        >
           <div className="flex items-center gap-2 mb-4">
-            <MessageCircle className="w-5 h-5 text-blue-500" />
-            <h3 className="font-black">AI Teaching Assistant Chat</h3>
+            <MessageCircle className="w-5 h-5 text-primary" />
+            <h3 className={cn(materialTypography.headlineSmall)}>AI Teaching Assistant Chat</h3>
           </div>
 
           {/* Chat Messages */}
-          <div className="border-2 border-foreground bg-secondary/30 p-4 h-96 overflow-y-auto mb-4">
+          <div className="border-2 border-surface-4 bg-surface-2 p-4 h-96 overflow-y-auto mb-4 rounded-lg">
             {chatMessages.map((message) => (
               <div
                 key={message.id}
                 className={cn(
-                  "mb-4 p-3 rounded",
+                  "mb-4 p-3 rounded-lg",
                   message.type === 'user' 
                     ? "bg-primary text-primary-foreground ml-8" 
-                    : "bg-background border-2 border-foreground mr-8"
+                    : "bg-surface-1 border-2 border-surface-4 mr-8"
                 )}
               >
                 <div className="flex items-start gap-2">
-                  {message.type === 'assistant' && <Brain className="w-4 h-4 mt-1 text-purple-500" />}
+                  {message.type === 'assistant' && <Brain className="w-4 h-4 mt-1 text-primary" />}
                   <div className="flex-1">
-                    <p className="text-sm">{message.content}</p>
-                    <div className="text-xs opacity-70 mt-1">
+                    <p className={cn(materialTypography.bodySmall)}>{message.content}</p>
+                    <div className={cn(materialTypography.bodySmall, "opacity-70 mt-1")}>
                       {message.timestamp.toLocaleTimeString()}
                     </div>
                   </div>
@@ -483,11 +477,11 @@ export function TeachingAssistant() {
             ))}
             
             {isGenerating && (
-              <div className="bg-background border-2 border-foreground p-3 mr-8">
+              <div className="bg-surface-1 border-2 border-surface-4 p-3 mr-8 rounded-lg">
                 <div className="flex items-center gap-2">
-                  <Brain className="w-4 h-4 text-purple-500" />
-                  <div className="w-4 h-4 border-2 border-foreground border-t-transparent animate-spin"></div>
-                  <span className="text-sm">AI is thinking...</span>
+                  <Brain className="w-4 h-4 text-primary" />
+                  <div className="w-4 h-4 border-2 border-surface-4 border-t-transparent animate-spin rounded-full"></div>
+                  <span className={cn(materialTypography.bodySmall)}>AI is thinking...</span>
                 </div>
               </div>
             )}
@@ -501,12 +495,12 @@ export function TeachingAssistant() {
               onChange={(e) => setCurrentMessage(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
               placeholder="Ask me anything about teaching..."
-              className={cn("flex-1", neoSm, "p-3")}
+              className="flex-1 border-2 border-surface-4 rounded-lg p-3 focus:border-primary focus:outline-none transition-colors"
             />
             <button
               onClick={sendMessage}
               disabled={isGenerating || !currentMessage.trim()}
-              className={cn(neoBtn, "bg-blue-500 text-white disabled:opacity-50")}
+              className={cn(materialButton.contained, "disabled:opacity-50")}
             >
               <MessageCircle className="w-4 h-4" />
             </button>
@@ -514,20 +508,20 @@ export function TeachingAssistant() {
 
           {/* Quick Suggestions */}
           <div className="mt-4">
-            <div className="text-sm font-bold mb-2">Quick questions:</div>
+            <div className={cn(materialTypography.labelMedium, "mb-2")}>Quick questions:</div>
             <div className="flex flex-wrap gap-2">
               {['How can I increase engagement?', 'Best assessment practices?', 'Differentiation strategies?', 'Classroom management tips?'].map((suggestion) => (
                 <button
                   key={suggestion}
                   onClick={() => setCurrentMessage(suggestion)}
-                  className={cn(neoBtn, "text-xs px-3 py-1 bg-secondary")}
+                  className={cn(materialButton.outlined, "text-xs px-3 py-1")}
                 >
                   {suggestion}
                 </button>
               ))}
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
     </div>
   );

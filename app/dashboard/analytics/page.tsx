@@ -1,16 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { BarChart3, Users, TrendingUp, BookOpen, Calendar, Award, Clock, Target } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from "@/lib/utils";
 import { useUserProfile } from '@/components/auth/role-middleware';
-
-// Exact neobrutalist design constants from existing codebase
-const neo = "border-[3px] border-foreground bg-background shadow-[4px_4px_0px_0px_#000000]"
-const neoSm = "border-2 border-foreground shadow-[3px_3px_0_0_#000000]"
-const neoCard = "border-[3px] border-foreground bg-background shadow-[6px_6px_0px_0px_#000000]"
-const neoBtn = "border-[3px] border-foreground font-bold shadow-[4px_4px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000000] transition-all"
+import { materialCard, materialIcon, materialTypography, dashboardComponents } from '@/lib/material-design';
 
 interface AnalyticsData {
   totalClasses: number;
@@ -110,11 +106,11 @@ export default function AnalyticsPage() {
 
   if (profileLoading || isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className={cn(neoCard, "p-8")}>
+      <div className="min-h-screen bg-surface-1 flex items-center justify-center">
+        <div className={cn(materialCard.elevated, "p-8")}>
           <div className="flex items-center gap-4">
-            <div className="w-8 h-8 border-4 border-foreground border-t-transparent animate-spin"></div>
-            <span className="font-bold text-lg">Loading analytics...</span>
+            <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+            <span className="font-medium text-lg">Loading analytics...</span>
           </div>
         </div>
       </div>
@@ -126,98 +122,114 @@ export default function AnalyticsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background p-6">
+    <div className="min-h-screen bg-surface-1 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         
-        {/* Header */}
-        <div className={cn(neoCard, "p-6")}>
+        {/* Header - Material Design */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className={cn(materialCard.elevated, "p-6")}
+        >
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 border-4 border-foreground bg-primary rounded flex items-center justify-center">
-              <BarChart3 className="w-6 h-6 text-white" />
+            <div className={cn(materialIcon.large, "bg-primary text-white")}>
+              <BarChart3 className="w-7 h-7" />
             </div>
             <div>
-              <h1 className="text-3xl font-black">Analytics Dashboard</h1>
-              <p className="text-muted-foreground">Track your teaching performance and student engagement</p>
+              <h1 className={cn(materialTypography.headlineLarge)}>
+                Analytics Dashboard
+              </h1>
+              <p className={cn(materialTypography.bodyLarge, "text-muted-foreground")}>
+                Track your teaching performance and student engagement
+              </p>
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Key Metrics */}
+        {/* Key Metrics - Material Design */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className={cn(neoCard, "p-6")}>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 border-4 border-foreground bg-blue-500 rounded flex items-center justify-center">
-                <BookOpen className="w-5 h-5 text-white" />
+          {[
+            { icon: BookOpen, value: analytics.totalClasses, label: "Total Classes", sublabel: "Active classes", color: "bg-primary" },
+            { icon: Users, value: analytics.totalStudents, label: "Total Students", sublabel: "Across all classes", color: "bg-success" },
+            { icon: TrendingUp, value: `${analytics.averageProgress}%`, label: "Average Progress", sublabel: "Student completion", color: "bg-purple-500" },
+            { icon: Target, value: `${analytics.completionRate}%`, label: "Completion Rate", sublabel: "Assignment completion", color: "bg-amber-500" }
+          ].map((metric, index) => (
+            <motion.div
+              key={metric.label}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: index * 0.1 }}
+              className={cn(dashboardComponents.statCard, "group")}
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <div className={cn(materialIcon.medium, metric.color, "text-white")}>
+                  <metric.icon className="w-6 h-6" />
+                </div>
+                <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>{metric.label}</div>
               </div>
-              <div className="text-sm font-medium text-muted-foreground">Total Classes</div>
-            </div>
-            <div className="text-3xl font-black">{analytics.totalClasses}</div>
-            <div className="text-sm text-muted-foreground">Active classes</div>
-          </div>
-
-          <div className={cn(neoCard, "p-6")}>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 border-4 border-foreground bg-green-500 rounded flex items-center justify-center">
-                <Users className="w-5 h-5 text-white" />
-              </div>
-              <div className="text-sm font-medium text-muted-foreground">Total Students</div>
-            </div>
-            <div className="text-3xl font-black">{analytics.totalStudents}</div>
-            <div className="text-sm text-muted-foreground">Across all classes</div>
-          </div>
-
-          <div className={cn(neoCard, "p-6")}>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 border-4 border-foreground bg-purple-500 rounded flex items-center justify-center">
-                <TrendingUp className="w-5 h-5 text-white" />
-              </div>
-              <div className="text-sm font-medium text-muted-foreground">Average Progress</div>
-            </div>
-            <div className="text-3xl font-black">{analytics.averageProgress}%</div>
-            <div className="text-sm text-muted-foreground">Student completion</div>
-          </div>
-
-          <div className={cn(neoCard, "p-6")}>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 border-4 border-foreground bg-orange-500 rounded flex items-center justify-center">
-                <Target className="w-5 h-5 text-white" />
-              </div>
-              <div className="text-sm font-medium text-muted-foreground">Completion Rate</div>
-            </div>
-            <div className="text-3xl font-black">{analytics.completionRate}%</div>
-            <div className="text-sm text-muted-foreground">Assignment completion</div>
-          </div>
+              <div className={cn(materialTypography.displayMedium, "text-primary mb-1")}>{metric.value}</div>
+              <div className={cn(materialTypography.bodySmall, "text-muted-foreground")}>{metric.sublabel}</div>
+            </motion.div>
+          ))}
         </div>
 
-        {/* Recent Activity */}
-        <div className={cn(neoCard, "p-6")}>
-          <h2 className="text-2xl font-black mb-6">Recent Activity</h2>
+        {/* Recent Activity - Material Design */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+          className={cn(materialCard.elevated, "p-6")}
+        >
+          <h2 className={cn(materialTypography.headlineMedium, "mb-6")}>Recent Activity</h2>
           <div className="space-y-4">
             {analytics.recentActivity.map((activity, index) => (
-              <div key={index} className="flex items-center gap-4 p-4 border-2 border-foreground bg-secondary/30">
-                <div className="w-10 h-10 border-4 border-foreground bg-background rounded flex items-center justify-center">
-                  {activity.type === 'student_joined' && <Users className="w-5 h-5" />}
-                  {activity.type === 'assignment_completed' && <Award className="w-5 h-5" />}
-                  {activity.type === 'class_created' && <BookOpen className="w-5 h-5" />}
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.4, delay: 0.5 + index * 0.1 }}
+                className={cn(dashboardComponents.activityItem, "flex items-center gap-4 p-4")}
+              >
+                <div className={cn(
+                  materialIcon.medium,
+                  activity.type === 'student_joined' ? 'bg-blue-100 text-primary' :
+                  activity.type === 'assignment_completed' ? 'bg-green-100 text-success' :
+                  'bg-purple-100 text-purple-600'
+                )}>
+                  {activity.type === 'student_joined' && <Users className="w-6 h-6" />}
+                  {activity.type === 'assignment_completed' && <Award className="w-6 h-6" />}
+                  {activity.type === 'class_created' && <BookOpen className="w-6 h-6" />}
                 </div>
                 <div className="flex-1">
-                  <p className="font-medium">{activity.message}</p>
-                  <p className="text-sm text-muted-foreground">{activity.timestamp}</p>
+                  <p className={cn(materialTypography.bodyMedium, "font-medium")}>{activity.message}</p>
+                  <p className={cn(materialTypography.bodySmall, "text-muted-foreground")}>{activity.timestamp}</p>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
-        </div>
+        </motion.div>
 
-        {/* Class Performance */}
-        <div className={cn(neoCard, "p-6")}>
-          <h2 className="text-2xl font-black mb-6">Class Performance</h2>
+        {/* Class Performance - Material Design */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.6 }}
+          className={cn(materialCard.elevated, "p-6")}
+        >
+          <h2 className={cn(materialTypography.headlineMedium, "mb-6")}>Class Performance</h2>
           <div className="space-y-4">
             {analytics.classPerformance.map((classPerf, index) => (
-              <div key={index} className="border-2 border-foreground bg-secondary/30 p-4">
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.7 + index * 0.1 }}
+                className={cn(dashboardComponents.actionCard, "p-4")}
+              >
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-black">{classPerf.className}</h3>
-                  <span className="text-sm font-medium text-muted-foreground">
+                  <h3 className={cn(materialTypography.titleLarge, "font-medium")}>{classPerf.className}</h3>
+                  <span className={cn(materialTypography.bodySmall, "text-muted-foreground font-medium")}>
                     {classPerf.students} students
                   </span>
                 </div>
@@ -225,34 +237,38 @@ export default function AnalyticsPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <div className="flex items-center justify-between text-sm mb-1">
-                      <span className="font-medium">Average Progress</span>
-                      <span className="font-bold">{classPerf.avgProgress}%</span>
+                      <span className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Average Progress</span>
+                      <span className={cn(materialTypography.labelMedium, "text-primary")}>{classPerf.avgProgress}%</span>
                     </div>
-                    <div className="w-full bg-background border-2 border-foreground h-4">
-                      <div 
-                        className="bg-primary h-full border-r-2 border-foreground"
-                        style={{ width: `${classPerf.avgProgress}%` }}
-                      ></div>
+                    <div className="w-full bg-surface-3 rounded-lg h-3">
+                      <motion.div 
+                        initial={{ width: 0 }}
+                        animate={{ width: `${classPerf.avgProgress}%` }}
+                        transition={{ duration: 1, delay: 0.8 + index * 0.1 }}
+                        className="h-full bg-primary rounded-lg"
+                      ></motion.div>
                     </div>
                   </div>
                   
                   <div>
                     <div className="flex items-center justify-between text-sm mb-1">
-                      <span className="font-medium">Completion Rate</span>
-                      <span className="font-bold">{classPerf.completionRate}%</span>
+                      <span className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Completion Rate</span>
+                      <span className={cn(materialTypography.labelMedium, "text-success")}>{classPerf.completionRate}%</span>
                     </div>
-                    <div className="w-full bg-background border-2 border-foreground h-4">
-                      <div 
-                        className="bg-green-500 h-full border-r-2 border-foreground"
-                        style={{ width: `${classPerf.completionRate}%` }}
-                      ></div>
+                    <div className="w-full bg-surface-3 rounded-lg h-3">
+                      <motion.div 
+                        initial={{ width: 0 }}
+                        animate={{ width: `${classPerf.completionRate}%` }}
+                        transition={{ duration: 1, delay: 0.8 + index * 0.1 }}
+                        className="h-full bg-success rounded-lg"
+                      ></motion.div>
                     </div>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
-        </div>
+        </motion.div>
       </div>
     </div>
   );
