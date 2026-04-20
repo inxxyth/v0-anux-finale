@@ -35,10 +35,10 @@ const testimonials = [
 ]
 
 const stats = [
-  { label: "Student Success Rate", value: "95%", icon: TrendingUp, color: "text-green-600" },
-  { label: "Time Saved for Teachers", value: "12hrs/week", icon: Award, color: "text-blue-600" },
-  { label: "Grade Improvement", value: "2.3x", icon: Users, color: "text-purple-600" },
-  { label: "User Satisfaction", value: "4.9/5", icon: Star, color: "text-orange-600" }
+  { label: "Student Success Rate", value: "95%", icon: TrendingUp, color: "text-[#2763e5]" },
+  { label: "Time Saved for Teachers", value: "12hrs/week", icon: Award, color: "text-[#2763e5]" },
+  { label: "Grade Improvement", value: "2.3x", icon: Users, color: "text-[#2763e5]" },
+  { label: "User Satisfaction", value: "4.9/5", icon: Star, color: "text-[#2763e5]" }
 ]
 
 export function SocialProof() {
@@ -99,18 +99,18 @@ export function SocialProof() {
             >
               <div className="flex items-center gap-1 mb-4">
                 {[...Array(testimonial.rating)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                  <Star key={i} className="w-4 h-4 fill-[#2763e5] text-[#2763e5]" />
                 ))}
               </div>
               
-              <Quote className="w-8 h-8 text-primary/20 mb-4" />
+              <Quote className="w-8 h-8 text-[#2763e5]/20 mb-4" />
               
               <p className="text-muted-foreground mb-6 italic">
                 "{testimonial.content}"
               </p>
               
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 border-4 border-foreground bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
+                <div className="w-12 h-12 border-4 border-foreground bg-gradient-to-br from-[#2763e5] to-[#1a4db8] rounded-full flex items-center justify-center">
                   <span className="text-white font-bold text-sm">{testimonial.avatar}</span>
                 </div>
                 <div>
@@ -136,26 +136,26 @@ export function SocialProof() {
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             <div className="text-center">
-              <div className="w-16 h-16 border-4 border-foreground bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <CheckCircle className="w-8 h-8 text-green-600" />
+              <div className="w-16 h-16 border-4 border-foreground bg-white rounded-full flex items-center justify-center mx-auto mb-3">
+                <CheckCircle className="w-8 h-8 text-[#2763e5]" />
               </div>
               <div className="font-bold text-sm">FERPA Compliant</div>
             </div>
             <div className="text-center">
-              <div className="w-16 h-16 border-4 border-foreground bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <CheckCircle className="w-8 h-8 text-blue-600" />
+              <div className="w-16 h-16 border-4 border-foreground bg-white rounded-full flex items-center justify-center mx-auto mb-3">
+                <CheckCircle className="w-8 h-8 text-[#2763e5]" />
               </div>
               <div className="font-bold text-sm">COPA Certified</div>
             </div>
             <div className="text-center">
-              <div className="w-16 h-16 border-4 border-foreground bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <CheckCircle className="w-8 h-8 text-purple-600" />
+              <div className="w-16 h-16 border-4 border-foreground bg-white rounded-full flex items-center justify-center mx-auto mb-3">
+                <CheckCircle className="w-8 h-8 text-[#2763e5]" />
               </div>
               <div className="font-bold text-sm">GDPR Ready</div>
             </div>
             <div className="text-center">
-              <div className="w-16 h-16 border-4 border-foreground bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <CheckCircle className="w-8 h-8 text-orange-600" />
+              <div className="w-16 h-16 border-4 border-foreground bg-white rounded-full flex items-center justify-center mx-auto mb-3">
+                <CheckCircle className="w-8 h-8 text-[#2763e5]" />
               </div>
               <div className="font-bold text-sm">SOC 2 Type II</div>
             </div>

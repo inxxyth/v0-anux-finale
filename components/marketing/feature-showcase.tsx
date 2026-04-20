@@ -12,54 +12,54 @@ const features = [
     icon: Brain,
     title: "AI-Powered Tutoring",
     description: "24/7 intelligent tutoring that adapts to each student's learning style and pace",
-    color: "from-purple-500 to-purple-600",
-    bgColor: "bg-purple-50",
-    borderColor: "border-purple-500",
+    color: "from-[#2763e5] to-[#1a4db8]",
+    bgColor: "bg-white",
+    borderColor: "border-[#2763e5]",
     highlights: ["Personalized learning paths", "Instant homework help", "Concept mastery tracking"]
   },
   {
     icon: Target,
     title: "Smart Analytics",
     description: "Predictive insights that help teachers identify at-risk students and optimize teaching strategies",
-    color: "from-blue-500 to-blue-600",
-    bgColor: "bg-blue-50",
-    borderColor: "border-blue-500",
+    color: "from-[#2763e5] to-[#1a4db8]",
+    bgColor: "bg-white",
+    borderColor: "border-[#2763e5]",
     highlights: ["Real-time progress monitoring", "Performance predictions", "Intervention recommendations"]
   },
   {
     icon: BookOpen,
     title: "Intelligent Assignment Creation",
     description: "AI-generated assignments, quizzes, and projects tailored to your curriculum and student needs",
-    color: "from-green-500 to-green-600",
-    bgColor: "bg-green-50",
-    borderColor: "border-green-500",
+    color: "from-[#2763e5] to-[#1a4db8]",
+    bgColor: "bg-white",
+    borderColor: "border-[#2763e5]",
     highlights: ["Auto-generated rubrics", "Differentiation built-in", "Time-saving templates"]
   },
   {
     icon: Users,
     title: "Dual-Role Classroom",
     description: "Complete solution for both students and teachers with role-specific AI tools and insights",
-    color: "from-orange-500 to-orange-600",
-    bgColor: "bg-orange-50",
-    borderColor: "border-orange-500",
+    color: "from-[#2763e5] to-[#1a4db8]",
+    bgColor: "bg-white",
+    borderColor: "border-[#2763e5]",
     highlights: ["Student progress tracking", "Teacher analytics", "Seamless collaboration"]
   },
   {
     icon: Sparkles,
     title: "Personalized Recommendations",
     description: "AI suggests optimal classes, study methods, and learning resources based on individual patterns",
-    color: "from-pink-500 to-pink-600",
-    bgColor: "bg-pink-50",
-    borderColor: "border-pink-500",
+    color: "from-[#2763e5] to-[#1a4db8]",
+    bgColor: "bg-white",
+    borderColor: "border-[#2763e5]",
     highlights: ["Smart class matching", "Study optimization", "Resource curation"]
   },
   {
     icon: Award,
     title: "Achievement System",
     description: "Gamified learning with AI-powered milestones that keep students motivated and engaged",
-    color: "from-yellow-500 to-yellow-600",
-    bgColor: "bg-yellow-50",
-    borderColor: "border-yellow-500",
+    color: "from-[#2763e5] to-[#1a4db8]",
+    bgColor: "bg-white",
+    borderColor: "border-[#2763e5]",
     highlights: ["Adaptive challenges", "Progress celebrations", "Goal setting"]
   }
 ]
@@ -145,8 +145,8 @@ export function FeatureShowcase() {
               </div>
             </div>
             
-            <div className="text-center border-4 border-purple-500 bg-purple-50 p-4">
-              <div className="text-lg font-black mb-2 bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">Anux Classroom</div>
+            <div className="text-center border-4 border-[#2763e5] bg-white p-4">
+              <div className="text-lg font-black mb-2 bg-gradient-to-r from-[#2763e5] to-[#1a4db8] bg-clip-text text-transparent">Anux Classroom</div>
               <div className="space-y-2">
                 <div className="text-sm font-bold">AI-powered everything</div>
                 <div className="text-sm font-bold">Predictive analytics</div>
@@ -163,7 +163,7 @@ export function FeatureShowcase() {
           transition={{ duration: 0.5, delay: 0.7 }}
           className="text-center mt-16"
         >
-          <div className="border-4 border-foreground bg-gradient-to-r from-purple-500 to-blue-500 p-1">
+          <div className="border-4 border-foreground bg-gradient-to-r from-[#2763e5] to-[#1a4db8] p-1">
             <div className="bg-background p-8">
               <h3 className="text-3xl font-black mb-4">Ready to Transform Your Classroom?</h3>
               <p className="text-xl text-muted-foreground mb-6 max-w-2xl mx-auto">

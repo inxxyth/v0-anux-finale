@@ -25,15 +25,15 @@ export function ConversionCTA() {
           className="max-w-4xl mx-auto"
         >
           {/* Main CTA card */}
-          <div className={neoCard + " p-8 md:p-12 bg-gradient-to-br from-purple-50 to-blue-50"}>
+          <div className={neoCard + " p-8 md:p-12 bg-gradient-to-br from-white to-[#2763e5]/10"}>
             <div className="text-center mb-8">
-              <div className="inline-flex items-center gap-2 border-4 border-foreground bg-gradient-to-r from-purple-600 to-blue-600 px-4 py-2 shadow-[4px_4px_0px_0px_#000000] mb-6">
+              <div className="inline-flex items-center gap-2 border-4 border-foreground bg-gradient-to-r from-[#2763e5] to-[#1a4db8] px-4 py-2 shadow-[4px_4px_0px_0px_#000000] mb-6">
                 <Zap className="w-4 h-4 text-white" />
                 <span className="text-sm font-bold text-white">LIMITED TIME OFFER</span>
               </div>
               
               <h2 className="text-4xl font-black mb-4">
-                Start Your <span className="bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">AI Education Journey</span> Today
+                Start Your <span className="bg-gradient-to-r from-[#2763e5] to-[#1a4db8] bg-clip-text text-transparent">AI Education Journey</span> Today
               </h2>
               
               <p className="text-xl text-muted-foreground mb-8">
@@ -51,8 +51,8 @@ export function ConversionCTA() {
                   transition={{ duration: 0.5, delay: 0.2 + index * 0.1 }}
                   className="flex items-center gap-3"
                 >
-                  <div className="w-8 h-8 border-4 border-green-500 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                    <CheckCircle className="w-4 h-4 text-green-600" />
+                  <div className="w-8 h-8 border-4 border-[#2763e5] bg-white rounded-full flex items-center justify-center flex-shrink-0">
+                    <CheckCircle className="w-4 h-4 text-[#2763e5]" />
                   </div>
                   <span className="font-medium">{benefit}</span>
                 </motion.div>
@@ -64,7 +64,7 @@ export function ConversionCTA() {
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="h-16 px-8 text-lg font-bold border-4 border-foreground bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow-[8px_8px_0px_0px_#000000] hover:translate-x-[4px] hover:translate-y-[4px] hover:shadow-[4px_4px_0px_0px_#000000] transition-all flex items-center justify-center gap-2"
+                className="h-16 px-8 text-lg font-bold border-4 border-foreground bg-gradient-to-r from-[#2763e5] to-[#1a4db8] text-white shadow-[8px_8px_0px_0px_#000000] hover:translate-x-[4px] hover:translate-y-[4px] hover:shadow-[4px_4px_0px_0px_#000000] transition-all flex items-center justify-center gap-2"
               >
                 Start Free Trial
                 <ArrowRight className="w-5 h-5" />
@@ -84,24 +84,24 @@ export function ConversionCTA() {
             <div className="border-4 border-foreground bg-white p-6 shadow-[4px_4px_0px_0px_#000000]">
               <div className="flex items-center justify-center gap-8">
                 <div className="text-center">
-                  <div className="w-12 h-12 border-4 border-blue-500 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <Shield className="w-6 h-6 text-blue-600" />
+                  <div className="w-12 h-12 border-4 border-[#2763e5] bg-white rounded-full flex items-center justify-center mx-auto mb-2">
+                    <Shield className="w-6 h-6 text-[#2763e5]" />
                   </div>
                   <div className="text-sm font-bold">Secure</div>
                   <div className="text-xs text-muted-foreground">256-bit encryption</div>
                 </div>
                 
                 <div className="text-center">
-                  <div className="w-12 h-12 border-4 border-green-500 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <CheckCircle className="w-6 h-6 text-green-600" />
+                  <div className="w-12 h-12 border-4 border-[#2763e5] bg-white rounded-full flex items-center justify-center mx-auto mb-2">
+                    <CheckCircle className="w-6 h-6 text-[#2763e5]" />
                   </div>
                   <div className="text-sm font-bold">Verified</div>
                   <div className="text-xs text-muted-foreground">SOC 2 compliant</div>
                 </div>
                 
                 <div className="text-center">
-                  <div className="w-12 h-12 border-4 border-purple-500 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <Zap className="w-6 h-6 text-purple-600" />
+                  <div className="w-12 h-12 border-4 border-[#2763e5] bg-white rounded-full flex items-center justify-center mx-auto mb-2">
+                    <Zap className="w-6 h-6 text-[#2763e5]" />
                   </div>
                   <div className="text-sm font-bold">Fast</div>
                   <div className="text-xs text-muted-foreground">5-min setup</div>
