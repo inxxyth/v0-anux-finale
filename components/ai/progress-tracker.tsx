@@ -1,16 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { TrendingUp, Target, Brain, Clock, Award, AlertTriangle, CheckCircle, BarChart3 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from "@/lib/utils";
 import { useUserProfile } from '@/components/auth/role-middleware';
-
-// Exact neobrutalist design constants from existing codebase
-const neo = "border-[3px] border-foreground bg-background shadow-[4px_4px_0px_0px_#000000]"
-const neoSm = "border-2 border-foreground shadow-[3px_3px_0_0_#000000]"
-const neoCard = "border-[3px] border-foreground bg-background shadow-[6px_6px_0px_0px_#000000]"
-const neoBtn = "border-[3px] border-foreground font-bold shadow-[4px_4px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000000] transition-all"
+import { materialCard, materialButton, materialIcon, materialTypography, dashboardComponents } from '@/lib/material-design';
 
 interface ProgressData {
   overallProgress: number;
@@ -192,10 +188,10 @@ export function ProgressTracker() {
 
   if (isLoading) {
     return (
-      <div className={cn(neoCard, "p-6")}>
+      <div className={cn(materialCard.elevated, "p-6")}>
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 border-4 border-foreground border-t-transparent animate-spin"></div>
-          <span className="font-bold">AI is analyzing your progress...</span>
+          <div className="w-8 h-8 border-4 border-surface-4 border-t-transparent animate-spin rounded-full"></div>
+          <span className={cn(materialTypography.bodyMedium, "font-medium")}>AI is analyzing your progress...</span>
         </div>
       </div>
     );
@@ -207,182 +203,230 @@ export function ProgressTracker() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 border-4 border-foreground bg-blue-500 rounded flex items-center justify-center">
-          <BarChart3 className="w-5 h-5 text-white" />
+      {/* Header - Material Design */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="flex items-center gap-3"
+      >
+        <div className={cn(materialIcon.medium, "bg-primary text-white")}>
+          <BarChart3 className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="text-2xl font-black">AI Progress Tracker</h2>
-          <p className="text-muted-foreground">Intelligent analysis of your learning journey</p>
+          <h2 className={cn(materialTypography.headlineMedium)}>AI Progress Tracker</h2>
+          <p className={cn(materialTypography.bodyMedium, "text-muted-foreground")}>Intelligent analysis of your learning journey</p>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Overall Progress */}
-      <div className={cn(neoCard, "p-6")}>
+      {/* Overall Progress - Material Design */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.1 }}
+        className={cn(materialCard.elevated, "p-6")}
+      >
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-black">Overall Progress</h3>
+          <h3 className={cn(materialTypography.headlineSmall)}>Overall Progress</h3>
           <div className="flex items-center gap-2">
-            {progressData.weeklyTrend === 'improving' && <TrendingUp className="w-4 h-4 text-green-500" />}
-            {progressData.weeklyTrend === 'stable' && <Target className="w-4 h-4 text-blue-500" />}
-            {progressData.weeklyTrend === 'declining' && <AlertTriangle className="w-4 h-4 text-red-500" />}
-            <span className="text-sm font-medium capitalize">{progressData.weeklyTrend}</span>
+            {progressData.weeklyTrend === 'improving' && <TrendingUp className="w-4 h-4 text-success" />}
+            {progressData.weeklyTrend === 'stable' && <Target className="w-4 h-4 text-primary" />}
+            {progressData.weeklyTrend === 'declining' && <AlertTriangle className="w-4 h-4 text-error" />}
+            <span className={cn(materialTypography.bodySmall, "font-medium capitalize")}>{progressData.weeklyTrend}</span>
           </div>
         </div>
 
         <div className="mb-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-3xl font-black">{progressData.overallProgress}%</span>
-            <span className="text-sm text-muted-foreground">Complete</span>
+            <span className={cn(materialTypography.displayLarge, "font-medium")}>{progressData.overallProgress}%</span>
+            <span className={cn(materialTypography.bodySmall, "text-muted-foreground")}>Complete</span>
           </div>
-          <div className="w-full bg-background border-4 border-foreground h-6">
-            <div 
-              className="h-full bg-gradient-to-r from-blue-500 to-purple-500 border-r-4 border-foreground transition-all duration-500"
-              style={{ width: `${progressData.overallProgress}%` }}
-            ></div>
+          <div className="w-full bg-surface-3 h-6 rounded-full overflow-hidden">
+            <motion.div 
+              className="h-full bg-gradient-to-r from-primary to-purple-500 transition-all duration-500"
+              initial={{ width: 0 }}
+              animate={{ width: `${progressData.overallProgress}%` }}
+              transition={{ duration: 1, delay: 0.2 }}
+            ></motion.div>
           </div>
         </div>
 
         <div className="grid grid-cols-3 gap-4 text-center">
           <div>
-            <div className="text-lg font-bold">{progressData.predictiveAnalytics.estimatedCompletion}</div>
-            <div className="text-xs text-muted-foreground">Est. Completion</div>
+            <div className={cn(materialTypography.titleLarge, "font-medium")}>{progressData.predictiveAnalytics.estimatedCompletion}</div>
+            <div className={cn(materialTypography.bodySmall, "text-muted-foreground")}>Est. Completion</div>
           </div>
           <div>
-            <div className="text-lg font-bold">{progressData.predictiveAnalytics.successProbability}%</div>
-            <div className="text-xs text-muted-foreground">Success Rate</div>
+            <div className={cn(materialTypography.titleLarge, "font-medium")}>{progressData.predictiveAnalytics.successProbability}%</div>
+            <div className={cn(materialTypography.bodySmall, "text-muted-foreground")}>Success Rate</div>
           </div>
           <div>
-            <div className="text-lg font-bold">{progressData.subjectProgress.length}</div>
-            <div className="text-xs text-muted-foreground">Active Subjects</div>
+            <div className={cn(materialTypography.titleLarge, "font-medium")}>{progressData.subjectProgress.length}</div>
+            <div className={cn(materialTypography.bodySmall, "text-muted-foreground")}>Active Subjects</div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Subject Progress */}
-      <div className={cn(neoCard, "p-6")}>
-        <h3 className="font-black mb-4">Subject Performance</h3>
+      {/* Subject Progress - Material Design */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
+        className={cn(materialCard.elevated, "p-6")}
+      >
+        <h3 className={cn(materialTypography.headlineSmall, "mb-4")}>Subject Performance</h3>
         <div className="space-y-4">
           {progressData.subjectProgress.map((subject, index) => (
-            <div key={index} className="border-2 border-foreground bg-secondary/30 p-4">
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 + index * 0.1 }}
+              className="border-2 border-surface-4 bg-surface-2 p-4 rounded-lg"
+            >
               <div className="flex items-center justify-between mb-2">
-                <h4 className="font-bold">{subject.subject}</h4>
+                <h4 className={cn(materialTypography.titleMedium, "font-medium")}>{subject.subject}</h4>
                 <div className="flex items-center gap-2">
-                  {subject.trend === 'up' && <TrendingUp className="w-4 h-4 text-green-500" />}
-                  {subject.trend === 'stable' && <Target className="w-4 h-4 text-blue-500" />}
-                  {subject.trend === 'down' && <AlertTriangle className="w-4 h-4 text-red-500" />}
-                  <span className="text-sm font-bold">{subject.progress}%</span>
+                  {subject.trend === 'up' && <TrendingUp className="w-4 h-4 text-success" />}
+                  {subject.trend === 'stable' && <Target className="w-4 h-4 text-primary" />}
+                  {subject.trend === 'down' && <AlertTriangle className="w-4 h-4 text-error" />}
+                  <span className={cn(materialTypography.bodySmall, "font-medium")}>{subject.progress}%</span>
                 </div>
               </div>
-              <div className="w-full bg-background border-2 border-foreground h-3">
-                <div 
-                  className="h-full bg-primary border-r-2 border-foreground"
-                  style={{ width: `${subject.progress}%` }}
-                ></div>
+              <div className="w-full bg-surface-3 h-3 rounded-full overflow-hidden">
+                <motion.div 
+                  className="h-full bg-primary"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${subject.progress}%` }}
+                  transition={{ duration: 1, delay: 0.4 + index * 0.1 }}
+                ></motion.div>
               </div>
               <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
                 <Clock className="w-3 h-3" />
                 Last activity: {subject.lastActivity}
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
-      </div>
+      </motion.div>
 
-      {/* AI Insights */}
-      <div className={cn(neoCard, "p-6")}>
-        <h3 className="font-black mb-4 flex items-center gap-2">
-          <Brain className="w-5 h-5 text-purple-500" />
+      {/* AI Insights - Material Design */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.3 }}
+        className={cn(materialCard.elevated, "p-6")}
+      >
+        <h3 className={cn(materialTypography.headlineSmall, "mb-4 flex items-center gap-2")}>
+          <Brain className="w-5 h-5 text-primary" />
           AI Insights
         </h3>
         <div className="space-y-4">
           {progressData.aiInsights.map((insight, index) => (
-            <div key={index} className={cn(
-              "border-2 p-4",
-              insight.type === 'strength' && "border-green-200 bg-green-50",
-              insight.type === 'concern' && "border-red-200 bg-red-50",
-              insight.type === 'recommendation' && "border-blue-200 bg-blue-50"
-            )}>
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.4 + index * 0.1 }}
+              className={cn(
+                "border-2 p-4 rounded-lg",
+                insight.type === 'strength' && "border-success bg-success-50",
+                insight.type === 'concern' && "border-error bg-error-50",
+                insight.type === 'recommendation' && "border-primary bg-primary-50"
+              )}
+            >
               <div className="flex items-start gap-3">
-                {insight.type === 'strength' && <CheckCircle className="w-5 h-5 text-green-600 mt-1" />}
-                {insight.type === 'concern' && <AlertTriangle className="w-5 h-5 text-red-600 mt-1" />}
-                {insight.type === 'recommendation' && <Target className="w-5 h-5 text-blue-600 mt-1" />}
+                {insight.type === 'strength' && <CheckCircle className="w-5 h-5 text-success mt-1" />}
+                {insight.type === 'concern' && <AlertTriangle className="w-5 h-5 text-error mt-1" />}
+                {insight.type === 'recommendation' && <Target className="w-5 h-5 text-primary mt-1" />}
                 <div className="flex-1">
-                  <p className="text-sm font-medium mb-1 capitalize">{insight.type}</p>
-                  <p className="text-sm">{insight.message}</p>
+                  <p className={cn(materialTypography.labelMedium, "mb-1 capitalize")}>{insight.type}</p>
+                  <p className={cn(materialTypography.bodySmall)}>{insight.message}</p>
                   {insight.actionable && (
-                    <button className={cn(neoBtn, "mt-2 text-xs px-3 py-1")}>
+                    <button className={cn(materialButton.outlined, "mt-2 text-xs px-3 py-1")}>
                       Take Action
                     </button>
                   )}
                 </div>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
-      </div>
+      </motion.div>
 
-      {/* Learning Patterns */}
-      <div className={cn(neoCard, "p-6")}>
-        <h3 className="font-black mb-4">AI Learning Pattern Analysis</h3>
+      {/* Learning Patterns - Material Design */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.4 }}
+        className={cn(materialCard.elevated, "p-6")}
+      >
+        <h3 className={cn(materialTypography.headlineSmall, "mb-4")}>AI Learning Pattern Analysis</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="text-center">
-            <div className="w-12 h-12 border-4 border-foreground bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2">
-              <Clock className="w-6 h-6 text-purple-600" />
+            <div className={cn(materialIcon.large, "bg-primary-10 text-primary mx-auto mb-2")}>
+              <Clock className="w-6 h-6" />
             </div>
-            <div className="font-bold text-sm">Best Study Time</div>
-            <div className="text-xs text-muted-foreground">{progressData.learningPatterns.bestStudyTime}</div>
+            <div className={cn(materialTypography.labelMedium, "font-medium")}>Best Study Time</div>
+            <div className={cn(materialTypography.bodySmall, "text-muted-foreground")}>{progressData.learningPatterns.bestStudyTime}</div>
           </div>
           <div className="text-center">
-            <div className="w-12 h-12 border-4 border-foreground bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
-              <Target className="w-6 h-6 text-green-600" />
+            <div className={cn(materialIcon.large, "bg-success-10 text-success mx-auto mb-2")}>
+              <Target className="w-6 h-6" />
             </div>
-            <div className="font-bold text-sm">Optimal Difficulty</div>
-            <div className="text-xs text-muted-foreground">{progressData.learningPatterns.optimalDifficulty}</div>
+            <div className={cn(materialTypography.labelMedium, "font-medium")}>Optimal Difficulty</div>
+            <div className={cn(materialTypography.bodySmall, "text-muted-foreground")}>{progressData.learningPatterns.optimalDifficulty}</div>
           </div>
           <div className="text-center">
-            <div className="w-12 h-12 border-4 border-foreground bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
-              <Brain className="w-6 h-6 text-blue-600" />
+            <div className={cn(materialIcon.large, "bg-primary-10 text-primary mx-auto mb-2")}>
+              <Brain className="w-6 h-6" />
             </div>
-            <div className="font-bold text-sm">Learning Style</div>
-            <div className="text-xs text-muted-foreground">{progressData.learningPatterns.preferredLearningStyle}</div>
+            <div className={cn(materialTypography.labelMedium, "font-medium")}>Learning Style</div>
+            <div className={cn(materialTypography.bodySmall, "text-muted-foreground")}>{progressData.learningPatterns.preferredLearningStyle}</div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Predictive Analytics */}
-      <div className={cn(neoCard, "p-6")}>
-        <h3 className="font-black mb-4 flex items-center gap-2">
-          <Award className="w-5 h-5 text-yellow-500" />
+      {/* Predictive Analytics - Material Design */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.5 }}
+        className={cn(materialCard.elevated, "p-6")}
+      >
+        <h3 className={cn(materialTypography.headlineSmall, "mb-4 flex items-center gap-2")}>
+          <Award className="w-5 h-5 text-warning" />
           AI Predictive Analytics
         </h3>
-        <div className="border-2 border-yellow-200 bg-yellow-50 p-4">
+        <div className="border-l-4 border-warning bg-warning-50 p-4 rounded-r-lg">
           <div className="mb-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="font-bold">Success Probability</span>
-              <span className="font-black text-lg">{progressData.predictiveAnalytics.successProbability}%</span>
+              <span className={cn(materialTypography.labelMedium, "font-medium")}>Success Probability</span>
+              <span className={cn(materialTypography.titleLarge, "font-medium")}>{progressData.predictiveAnalytics.successProbability}%</span>
             </div>
-            <div className="w-full bg-background border-2 border-foreground h-4">
-              <div 
-                className="h-full bg-gradient-to-r from-yellow-400 to-yellow-600 border-r-2 border-foreground"
-                style={{ width: `${progressData.predictiveAnalytics.successProbability}%` }}
-              ></div>
+            <div className="w-full bg-surface-3 h-4 rounded-full overflow-hidden">
+              <motion.div 
+                className="h-full bg-gradient-to-r from-warning-400 to-warning-600"
+                initial={{ width: 0 }}
+                animate={{ width: `${progressData.predictiveAnalytics.successProbability}%` }}
+                transition={{ duration: 1, delay: 0.6 }}
+              ></motion.div>
             </div>
           </div>
           
           <div>
-            <h4 className="font-bold mb-2">AI Recommended Focus Areas:</h4>
-            <ul className="text-sm space-y-1">
+            <h4 className={cn(materialTypography.labelMedium, "mb-2")}>AI Recommended Focus Areas:</h4>
+            <ul className={cn(materialTypography.bodySmall, "space-y-1")}>
               {progressData.predictiveAnalytics.recommendedFocus.map((focus, index) => (
                 <li key={index} className="flex items-center gap-2">
-                  <Target className="w-3 h-3 text-yellow-600" />
+                  <Target className="w-3 h-3 text-warning" />
                   {focus}
                 </li>
               ))}
             </ul>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

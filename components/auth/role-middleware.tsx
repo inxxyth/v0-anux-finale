@@ -5,9 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Loader2 } from 'lucide-react';
 import { cn } from "@/lib/utils";
-
-// Exact neobrutalist design constants from existing codebase
-const neoCard = "border-[3px] border-foreground bg-background shadow-[6px_6px_0px_0px_#000000]"
+import { materialCard, materialTypography } from '@/lib/material-design';
 
 interface UserProfile {
   id: string;
@@ -118,11 +116,11 @@ export function RoleMiddleware({
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className={cn(neoCard, "p-8")}>
+      <div className="min-h-screen bg-surface-1 flex items-center justify-center">
+        <div className={cn(materialCard.elevated, "p-8")}>
           <div className="flex items-center gap-4">
-            <Loader2 className="w-8 h-8 animate-spin" />
-            <span className="font-bold text-lg">Setting up your experience...</span>
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <span className={cn(materialTypography.bodyLarge, "font-medium")}>Setting up your experience...</span>
           </div>
         </div>
       </div>

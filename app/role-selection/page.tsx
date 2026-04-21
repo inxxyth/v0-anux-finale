@@ -1,16 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { GraduationCap, User as UserIcon, Loader2, ChevronRight } from 'lucide-react';
 import { cn } from "@/lib/utils";
-
-// Exact neobrutalist design constants from existing codebase
-const neo = "border-[3px] border-foreground bg-background shadow-[4px_4px_0px_0px_#000000]"
-const neoSm = "border-2 border-foreground shadow-[3px_3px_0_0_#000000]"
-const neoCard = "border-[3px] border-foreground bg-background shadow-[6px_6px_0px_0px_#000000]"
-const neoBtn = "border-[3px] border-foreground font-bold shadow-[4px_4px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000000] transition-all"
+import { materialCard, materialButton, materialIcon, materialTypography, dashboardComponents } from '@/lib/material-design';
 
 type UserRole = 'student' | 'teacher';
 
@@ -125,11 +121,11 @@ export default function RoleSelectionPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className={cn(neoCard, "p-8")}>
+      <div className="min-h-screen bg-surface-1 flex items-center justify-center">
+        <div className={cn(materialCard.elevated, "p-8")}>
           <div className="flex items-center gap-4">
-            <Loader2 className="w-8 h-8 animate-spin" />
-            <span className="font-bold text-lg">Loading...</span>
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <span className={cn(materialTypography.bodyLarge, "font-medium")}>Loading...</span>
           </div>
         </div>
       </div>
@@ -137,38 +133,46 @@ export default function RoleSelectionPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background p-6">
+    <div className="min-h-screen bg-surface-1 p-6">
       {/* Background decoration */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#2563eb10_1px,transparent_1px),linear-gradient(to_bottom,#2563eb10_1px,transparent_1px)] bg-[size:24px_24px]" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--primary)_1px,transparent_1px),linear-gradient(to_bottom,var(--primary)_1px,transparent_1px)] bg-[size:24px_24px] opacity-5" />
       
       <div className="relative z-10 max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-12">
+        {/* Header - Material Design */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="text-center mb-12"
+        >
           <div className="flex justify-center mb-6">
-            <div className={cn(neoCard, "p-4")}>
-              <GraduationCap className="w-12 h-12 text-primary" />
+            <div className={cn(materialIcon.large, "bg-primary text-white")}>
+              <GraduationCap className="w-12 h-12" />
             </div>
           </div>
-          <h1 className="text-4xl md:text-5xl font-black mb-4">
+          <h1 className={cn(materialTypography.headlineLarge, "mb-4")}>
             Choose Your Role
           </h1>
-          <p className="text-xl text-muted-foreground font-semibold max-w-2xl mx-auto">
+          <p className={cn(materialTypography.bodyLarge, "text-muted-foreground max-w-2xl mx-auto")}>
             Which best describes you? This helps us personalize your Anux Learning experience.
           </p>
-        </div>
+        </motion.div>
 
-        {/* Role Selection Cards */}
+        {/* Role Selection Cards - Material Design */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
-          {roleOptions.map((role) => (
-            <div
+          {roleOptions.map((role, index) => (
+            <motion.div
               key={role.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: index * 0.1 }}
               onClick={() => setSelectedRole(role.id)}
               className={cn(
-                neoCard,
+                dashboardComponents.actionCard,
                 "p-8 cursor-pointer transition-all duration-300 group",
                 selectedRole === role.id
                   ? "ring-4 ring-primary ring-offset-4 bg-primary/5"
-                  : "hover:shadow-[8px_8px_0px_0px_#000000]"
+                  : "hover:shadow-lg"
               )}
             >
               <div className="flex items-center gap-6 mb-6">
@@ -180,42 +184,51 @@ export default function RoleSelectionPage() {
                   {role.icon}
                 </div>
                 <div>
-                  <h2 className="text-3xl font-black mb-2">{role.title}</h2>
-                  <p className="text-lg text-muted-foreground font-medium">
+                  <h2 className={cn(materialTypography.headlineSmall, "mb-2")}>{role.title}</h2>
+                  <p className={cn(materialTypography.bodyLarge, "text-muted-foreground")}>
                     {role.description}
                   </p>
                 </div>
               </div>
 
               <div className="space-y-3">
-                <h3 className="font-bold text-lg">What you'll get:</h3>
+                <h3 className={cn(materialTypography.titleMedium, "font-medium")}>What you'll get:</h3>
                 <ul className="space-y-2">
                   {role.features.map((feature, index) => (
                     <li key={index} className="flex items-center gap-3">
                       <div className="w-2 h-2 bg-primary rounded-full"></div>
-                      <span className="font-medium">{feature}</span>
+                      <span className={cn(materialTypography.bodyMedium, "font-medium")}>{feature}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
               {selectedRole === role.id && (
-                <div className="mt-6 flex items-center gap-2 text-primary font-bold">
+                <motion.div
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="mt-6 flex items-center gap-2 text-primary font-medium"
+                >
                   <span>Selected</span>
                   <ChevronRight className="w-5 h-5" />
-                </div>
+                </motion.div>
               )}
-            </div>
+            </motion.div>
           ))}
         </div>
 
-        {/* Continue Button */}
-        <div className="text-center">
+        {/* Continue Button - Material Design */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+          className="text-center"
+        >
           <button
             onClick={handleRoleSelection}
             disabled={!selectedRole || isLoading}
             className={cn(
-              neoBtn,
+              materialButton.contained,
               "px-8 py-4 text-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-3 mx-auto"
             )}
           >
@@ -233,18 +246,23 @@ export default function RoleSelectionPage() {
           </button>
           
           {!selectedRole && (
-            <p className="mt-4 text-muted-foreground font-medium">
+            <p className={cn(materialTypography.bodyMedium, "mt-4 text-muted-foreground")}>
               Please select a role to continue
             </p>
           )}
-        </div>
+        </motion.div>
 
-        {/* Footer info */}
-        <div className="text-center mt-16">
-          <p className="text-sm text-muted-foreground">
+        {/* Footer info - Material Design */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+          className="text-center mt-16"
+        >
+          <p className={cn(materialTypography.bodySmall, "text-muted-foreground")}>
             You can always change your role later in settings
           </p>
-        </div>
+        </motion.div>
       </div>
     </div>
   );

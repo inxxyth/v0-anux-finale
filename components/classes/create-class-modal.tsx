@@ -1,16 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { createClient } from '@/lib/supabase/client';
 import { Plus, X, Loader2, Copy, CheckCircle } from 'lucide-react';
 import { cn } from "@/lib/utils";
 import { toast } from 'sonner';
-
-// Exact neobrutalist design constants from existing codebase
-const neo = "border-[3px] border-foreground bg-background shadow-[4px_4px_0px_0px_#000000]"
-const neoSm = "border-2 border-foreground shadow-[3px_3px_0_0_#000000]"
-const neoCard = "border-[3px] border-foreground bg-background shadow-[6px_6px_0px_0px_#000000]"
-const neoBtn = "border-[3px] border-foreground font-bold shadow-[4px_4px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000000] transition-all"
+import { materialCard, materialButton, materialIcon, materialTypography, dashboardComponents } from '@/lib/material-design';
 
 interface CreateClassModalProps {
   isOpen: boolean;
@@ -121,81 +117,89 @@ export function CreateClassModal({ isOpen, onClose, onSuccess }: CreateClassModa
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div className={cn(neoCard, "w-full max-w-md bg-background")}>
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b-2 border-foreground">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className={cn(materialCard.elevated, "w-full max-w-md")}
+      >
+        {/* Header - Material Design */}
+        <div className="flex items-center justify-between p-6 border-b-2 border-surface-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 border-4 border-foreground bg-primary rounded flex items-center justify-center">
-              <Plus className="w-5 h-5 text-white" />
+            <div className={cn(materialIcon.medium, "bg-primary text-white")}>
+              <Plus className="w-5 h-5" />
             </div>
-            <h2 className="text-2xl font-black">Create Class</h2>
+            <h2 className={cn(materialTypography.headlineMedium)}>Create Class</h2>
           </div>
           <button
             onClick={handleClose}
-            className="p-2 border-2 border-foreground hover:bg-secondary transition-colors"
+            className="p-2 border-2 border-surface-4 hover:bg-surface-2 transition-colors rounded-lg"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Success State */}
+        {/* Success State - Material Design */}
         {createdClass ? (
-          <div className="p-6">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="p-6"
+          >
             <div className="text-center">
-              <div className="w-16 h-16 border-4 border-foreground bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <CheckCircle className="w-8 h-8 text-white" />
+              <div className={cn(materialIcon.large, "bg-success text-white mx-auto mb-4")}>
+                <CheckCircle className="w-8 h-8" />
               </div>
-              <h3 className="text-2xl font-black mb-2">Class Created!</h3>
-              <p className="text-muted-foreground mb-6">
+              <h3 className={cn(materialTypography.headlineMedium, "mb-2")}>Class Created!</h3>
+              <p className={cn(materialTypography.bodyMedium, "text-muted-foreground mb-6")}>
                 Your class "{createdClass.name}" has been created successfully.
               </p>
               
-              <div className={cn(neoSm, "p-4 bg-secondary/30 mb-6")}>
-                <div className="text-sm font-bold text-muted-foreground mb-2">Class Code</div>
+              <div className="border-2 border-surface-4 bg-surface-2 p-4 mb-6 rounded-lg">
+                <div className={cn(materialTypography.labelMedium, "mb-2 text-muted-foreground")}>Class Code</div>
                 <div className="flex items-center justify-center gap-3">
-                  <div className="text-2xl font-black font-mono">{createdClass.class_code}</div>
+                  <div className={cn(materialTypography.displaySmall, "font-mono")}>{createdClass.class_code}</div>
                   <button
                     onClick={copyClassCode}
-                    className={cn(neoBtn, "p-2 text-sm")}
+                    className={cn(materialButton.outlined, "p-2 text-sm")}
                   >
                     <Copy className="w-4 h-4" />
                   </button>
                 </div>
-                <p className="text-xs text-muted-foreground mt-2">
+                <p className={cn(materialTypography.bodySmall, "mt-2 text-muted-foreground")}>
                   Share this code with your students
                 </p>
               </div>
 
               <button
                 onClick={handleClose}
-                className={cn(neoBtn, "w-full")}
+                className={cn(materialButton.contained, "w-full")}
               >
                 Done
               </button>
             </div>
-          </div>
+          </motion.div>
         ) : (
-          /* Form */
+          /* Form - Material Design */
           <form onSubmit={handleSubmit} className="p-6">
             <div className="space-y-4">
               <div>
-                <label className="block font-bold mb-2">Class Name *</label>
+                <label className={cn(materialTypography.labelMedium, "block mb-2")}>Class Name *</label>
                 <input
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
                   placeholder="e.g., Advanced Mathematics"
-                  className={cn("w-full", neoSm, "p-3")}
+                  className="w-full border-2 border-surface-4 rounded-lg p-3 focus:border-primary focus:outline-none transition-colors"
                   required
                 />
               </div>
 
               <div>
-                <label className="block font-bold mb-2">Subject *</label>
+                <label className={cn(materialTypography.labelMedium, "block mb-2")}>Subject *</label>
                 <select
                   value={formData.subject}
                   onChange={(e) => setFormData(prev => ({ ...prev, subject: e.target.value }))}
-                  className={cn("w-full", neoSm, "p-3")}
+                  className="w-full border-2 border-surface-4 rounded-lg p-3 focus:border-primary focus:outline-none transition-colors"
                   required
                 >
                   <option value="">Select a subject</option>
@@ -206,33 +210,33 @@ export function CreateClassModal({ isOpen, onClose, onSuccess }: CreateClassModa
               </div>
 
               <div>
-                <label className="block font-bold mb-2">Description</label>
+                <label className={cn(materialTypography.labelMedium, "block mb-2")}>Description</label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                   placeholder="Describe what students will learn in this class..."
-                  className={cn("w-full", neoSm, "p-3")}
+                  className="w-full border-2 border-surface-4 rounded-lg p-3 focus:border-primary focus:outline-none transition-colors"
                   rows={3}
                 />
               </div>
 
               <div>
-                <label className="block font-bold mb-2">Maximum Students</label>
+                <label className={cn(materialTypography.labelMedium, "block mb-2")}>Maximum Students</label>
                 <input
                   type="number"
                   value={formData.maxStudents}
                   onChange={(e) => setFormData(prev => ({ ...prev, maxStudents: parseInt(e.target.value) || 50 }))}
                   min="1"
                   max="200"
-                  className={cn("w-full", neoSm, "p-3")}
+                  className="w-full border-2 border-surface-4 rounded-lg p-3 focus:border-primary focus:outline-none transition-colors"
                 />
-                <p className="text-sm text-muted-foreground mt-1">
+                <p className={cn(materialTypography.bodySmall, "mt-1 text-muted-foreground")}>
                   Maximum number of students who can join
                 </p>
               </div>
 
               {error && (
-                <div className="border-4 border-red-500 bg-red-50 p-3 text-red-700 font-bold">
+                <div className="border-2 border-error bg-error-50 p-3 text-error rounded-lg">
                   {error}
                 </div>
               )}
@@ -241,14 +245,14 @@ export function CreateClassModal({ isOpen, onClose, onSuccess }: CreateClassModa
                 <button
                   type="button"
                   onClick={handleClose}
-                  className={cn(neoBtn, "flex-1 bg-secondary")}
+                  className={cn(materialButton.outlined, "flex-1")}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className={cn(neoBtn, "flex-1 bg-primary text-primary-foreground disabled:opacity-50")}
+                  className={cn(materialButton.contained, "flex-1 disabled:opacity-50")}
                 >
                   {isLoading ? (
                     <>
@@ -264,14 +268,14 @@ export function CreateClassModal({ isOpen, onClose, onSuccess }: CreateClassModa
           </form>
         )}
 
-        {/* Footer Info */}
-        <div className="border-t-2 border-foreground p-4 bg-secondary/30">
+        {/* Footer Info - Material Design */}
+        <div className="border-t-2 border-surface-4 p-4 bg-surface-2">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <CheckCircle className="w-4 h-4" />
-            <span className="font-medium">A unique class code will be generated automatically</span>
+            <span className={cn(materialTypography.bodySmall, "font-medium")}>A unique class code will be generated automatically</span>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

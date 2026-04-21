@@ -1,16 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { Brain, TrendingUp, Users, Star, Clock, Target, Sparkles } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from "@/lib/utils";
 import { useUserProfile } from '@/components/auth/role-middleware';
-
-// Exact neobrutalist design constants from existing codebase
-const neo = "border-[3px] border-foreground bg-background shadow-[4px_4px_0px_0px_#000000]"
-const neoSm = "border-2 border-foreground shadow-[3px_3px_0_0_#000000]"
-const neoCard = "border-[3px] border-foreground bg-background shadow-[6px_6px_0px_0px_#000000]"
-const neoBtn = "border-[3px] border-foreground font-bold shadow-[4px_4px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000000] transition-all"
+import { materialCard, materialButton, materialIcon, materialTypography, dashboardComponents } from '@/lib/material-design';
 
 interface Recommendation {
   id: string;
@@ -206,10 +202,10 @@ export function ClassRecommendations() {
 
   if (isLoading) {
     return (
-      <div className={cn(neoCard, "p-6")}>
+      <div className={cn(materialCard.elevated, "p-6")}>
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 border-4 border-foreground border-t-transparent animate-spin"></div>
-          <span className="font-bold">AI is analyzing your learning profile...</span>
+          <div className="w-8 h-8 border-4 border-surface-4 border-t-transparent animate-spin rounded-full"></div>
+          <span className={cn(materialTypography.bodyMedium, "font-medium")}>AI is analyzing your learning profile...</span>
         </div>
       </div>
     );
@@ -217,10 +213,10 @@ export function ClassRecommendations() {
 
   if (error) {
     return (
-      <div className={cn(neoCard, "p-6 border-red-500")}>
-        <div className="flex items-center gap-3 text-red-600">
+      <div className={cn(materialCard.elevated, "p-6 border-2 border-error")}>
+        <div className="flex items-center gap-3 text-error">
           <Brain className="w-5 h-5" />
-          <span className="font-bold">AI recommendations temporarily unavailable</span>
+          <span className={cn(materialTypography.bodyMedium, "font-medium")}>AI recommendations temporarily unavailable</span>
         </div>
       </div>
     );
@@ -228,11 +224,11 @@ export function ClassRecommendations() {
 
   if (recommendations.length === 0) {
     return (
-      <div className={cn(neoCard, "p-6")}>
+      <div className={cn(materialCard.elevated, "p-6")}>
         <div className="text-center">
           <Sparkles className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-          <h3 className="font-black mb-2">No new recommendations</h3>
-          <p className="text-muted-foreground">Check back later for AI-powered class suggestions!</p>
+          <h3 className={cn(materialTypography.headlineSmall, "mb-2")}>No new recommendations</h3>
+          <p className={cn(materialTypography.bodyMedium, "text-muted-foreground")}>Check back later for AI-powered class suggestions!</p>
         </div>
       </div>
     );
@@ -240,51 +236,62 @@ export function ClassRecommendations() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 border-4 border-foreground bg-purple-500 rounded flex items-center justify-center">
-          <Brain className="w-5 h-5 text-white" />
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="flex items-center gap-3"
+      >
+        <div className={cn(materialIcon.medium, "bg-primary text-white")}>
+          <Brain className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="text-2xl font-black">AI-Powered Recommendations</h2>
-          <p className="text-muted-foreground">Personalized class suggestions based on your learning journey</p>
+          <h2 className={cn(materialTypography.headlineMedium)}>AI-Powered Recommendations</h2>
+          <p className={cn(materialTypography.bodyMedium, "text-muted-foreground")}>Personalized class suggestions based on your learning journey</p>
         </div>
-      </div>
+      </motion.div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {recommendations.map((rec) => (
-          <div key={rec.id} className={cn(neoCard, "p-6 group hover:shadow-[8px_8px_0px_0px_#000000] transition-all")}>
+        {recommendations.map((rec, index) => (
+          <motion.div
+            key={rec.id}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: index * 0.1 }}
+            className={cn(dashboardComponents.actionCard, "p-6 group hover:shadow-lg transition-all")}
+          >
             {/* AI Match Score */}
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-purple-500" />
-                <span className="text-sm font-bold text-purple-600">AI Match</span>
+                <Sparkles className="w-4 h-4 text-primary" />
+                <span className={cn(materialTypography.labelSmall, "font-medium text-primary")}>AI Match</span>
               </div>
               <div className="flex items-center gap-1">
-                <div className="w-16 h-2 bg-background border-2 border-foreground">
+                <div className="w-16 h-2 bg-surface-3 rounded-full">
                   <div 
-                    className="h-full bg-purple-500 border-r-2 border-foreground"
+                    className="h-full bg-primary rounded-full"
                     style={{ width: `${rec.matchScore}%` }}
                   ></div>
                 </div>
-                <span className="text-sm font-bold">{rec.matchScore}%</span>
+                <span className={cn(materialTypography.labelSmall, "font-medium")}>{rec.matchScore}%</span>
               </div>
             </div>
 
             {/* Class Info */}
-            <h3 className="font-black mb-2">{rec.className}</h3>
-            <p className="text-sm text-muted-foreground mb-4">{rec.description}</p>
+            <h3 className={cn(materialTypography.titleMedium, "font-medium mb-2")}>{rec.className}</h3>
+            <p className={cn(materialTypography.bodySmall, "text-muted-foreground mb-4")}>{rec.description}</p>
 
             {/* AI Insight */}
-            <div className="border-2 border-purple-200 bg-purple-50 p-3 mb-4">
-              <p className="text-xs font-medium text-purple-800">{rec.aiInsight}</p>
+            <div className="border-l-4 border-primary bg-primary-50 p-3 mb-4 rounded-r-lg">
+              <p className={cn(materialTypography.bodySmall, "font-medium")}>{rec.aiInsight}</p>
             </div>
 
             {/* Reasons */}
             <div className="space-y-2 mb-4">
               {rec.reasons.map((reason, index) => (
                 <div key={index} className="flex items-center gap-2 text-xs">
-                  <Target className="w-3 h-3 text-green-500" />
-                  <span>{reason}</span>
+                  <Target className="w-3 h-3 text-success" />
+                  <span className={cn(materialTypography.bodySmall)}>{reason}</span>
                 </div>
               ))}
             </div>
@@ -293,17 +300,17 @@ export function ClassRecommendations() {
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span className="flex items-center gap-1">
                 <Clock className="w-3 h-3" />
-                {rec.estimatedTime}
+                <span className={cn(materialTypography.bodySmall)}>{rec.estimatedTime}</span>
               </span>
               <span className="flex items-center gap-1">
                 <Users className="w-3 h-3" />
-                {rec.enrolledCount} enrolled
+                <span className={cn(materialTypography.bodySmall)}>{rec.enrolledCount} enrolled</span>
               </span>
-              <span className="border-2 border-foreground px-2 py-1 font-bold">
+              <span className={cn(materialTypography.labelSmall, "border border-surface-4 px-2 py-1 rounded")}>
                 {rec.difficulty}
               </span>
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
     </div>

@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { motion } from "framer-motion"
 import {
   Clock,
   FolderPlus,
@@ -47,12 +48,10 @@ import { previewLines, readingMinutesFromWords, stripHtml, wordCountFromHtml } f
 import type { NoteRow } from "@/lib/notes/types"
 import { NoteEditorRich, type SelectionPayload } from "@/components/notes/note-editor-rich"
 import { useNotesWorkspace } from "@/components/notes/use-notes-workspace"
+import { materialCard, materialButton, materialIcon, materialTypography, dashboardComponents } from '@/lib/material-design'
 
 type SortMode = "recent" | "alpha" | "subject"
 type ViewMode = "grid" | "list"
-
-const neo = "border-[3px] border-foreground bg-background shadow-[4px_4px_0px_0px_#000000]"
-const neoSm = "border-2 border-foreground shadow-[3px_3px_0_0_#000000]"
 
 export function NotesWorkspace() {
   const {
@@ -281,19 +280,19 @@ export function NotesWorkspace() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center gap-2 border-[3px] border-foreground bg-secondary p-8 shadow-[6px_6px_0_0_#000000]">
-        <Loader2 className="h-8 w-8 animate-spin" />
-        <span className="font-bold">Loading notes…</span>
+      <div className="flex min-h-[400px] items-center justify-center gap-2 border-2 border-surface-4 bg-surface-2 p-8 rounded-lg">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <span className={cn(materialTypography.bodyMedium, "font-medium")}>Loading notes…</span>
       </div>
     )
   }
 
   return (
     <div className="flex min-h-[calc(100vh-10rem)] flex-col gap-3 lg:flex-row">
-      {/* Left sidebar */}
-      <aside className={cn("flex w-full shrink-0 flex-col lg:w-[240px]", neo)}>
-        <div className="border-b-[3px] border-foreground p-3">
-          <p className="text-[10px] font-black uppercase tracking-wide text-muted-foreground">Library</p>
+      {/* Left sidebar - Material Design */}
+      <aside className={cn("flex w-full shrink-0 flex-col lg:w-[240px] border-2 border-surface-4 bg-surface-1 rounded-lg")}>
+        <div className="border-b-2 border-surface-4 p-3">
+          <p className={cn(materialTypography.labelSmall, "uppercase tracking-wide text-muted-foreground")}>Library</p>
           <div className="mt-2 space-y-1">
             {(
               [
@@ -310,10 +309,10 @@ export function NotesWorkspace() {
                   setActiveFolderId(null)
                 }}
                 className={cn(
-                  "flex w-full items-center justify-between border-2 border-transparent px-2 py-1.5 text-left text-sm font-bold transition-colors",
+                  "flex w-full items-center justify-between border-2 border-transparent px-2 py-1.5 text-left text-sm font-medium transition-colors rounded-lg",
                   sidebarFilter === row.filter && !activeFolderId
-                    ? "border-foreground bg-primary text-white shadow-[2px_2px_0_0_#000000]"
-                    : "hover:bg-secondary",
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "hover:bg-surface-2",
                 )}
               >
                 {row.label}
@@ -322,13 +321,13 @@ export function NotesWorkspace() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-b-[3px] border-foreground px-2 py-2">
-          <span className="text-[10px] font-black uppercase">Folders</span>
+        <div className="flex items-center justify-between border-b-2 border-surface-4 px-2 py-2">
+          <span className={cn(materialTypography.labelSmall, "uppercase")}>Folders</span>
           <Button
             type="button"
             size="sm"
             variant="outline"
-            className={cn("h-7 border-2 border-foreground px-2 text-xs font-bold", neoSm)}
+            className={cn("h-7 border-2 border-surface-4 px-2 text-xs font-medium")}
             onClick={() => setFolderDialogOpen(true)}
           >
             <FolderPlus className="mr-1 h-3 w-3" />
@@ -346,13 +345,13 @@ export function NotesWorkspace() {
                   setSidebarFilter("all")
                 }}
                 className={cn(
-                  "flex w-full items-center gap-2 border-2 px-2 py-1.5 text-left text-sm font-bold",
+                  "flex w-full items-center gap-2 border-2 px-2 py-1.5 text-left text-sm font-medium rounded-lg",
                   activeFolderId === f.id
-                    ? "border-foreground bg-secondary shadow-[2px_2px_0_0_#000000]"
-                    : "border-transparent hover:bg-secondary",
+                    ? "border-primary bg-primary-10"
+                    : "border-transparent hover:bg-surface-2",
                 )}
               >
-                <span className="h-3 w-3 shrink-0 rounded-full border border-foreground" style={{ background: f.color }} />
+                <span className="h-3 w-3 shrink-0 rounded-full border border-surface-4" style={{ background: f.color }} />
                 <span className="truncate">{f.name}</span>
                 <span className="ml-auto text-xs text-muted-foreground">{folderNoteCounts[f.id] || 0}</span>
               </button>
@@ -360,8 +359,8 @@ export function NotesWorkspace() {
           </div>
         </ScrollArea>
 
-        <div className="mt-auto border-t-[3px] border-foreground p-2">
-          <p className="mb-2 text-[10px] font-black uppercase text-muted-foreground">Tags</p>
+        <div className="mt-auto border-t-2 border-surface-4 p-2">
+          <p className={cn(materialTypography.labelSmall, "mb-2 uppercase text-muted-foreground")}>Tags</p>
           <div className="flex flex-wrap gap-1">
             {tagCloud.length === 0 && <span className="text-xs text-muted-foreground">No tags yet</span>}
             {tagCloud.map(([tag, count]) => (
@@ -370,8 +369,8 @@ export function NotesWorkspace() {
                 type="button"
                 onClick={() => setTagFilter(tagFilter === tag ? null : tag)}
                 className={cn(
-                  "border-2 px-1.5 py-0.5 text-[10px] font-bold",
-                  tagFilter === tag ? "border-foreground bg-primary text-white" : "border-foreground/30 bg-secondary",
+                  "border-2 px-1.5 py-0.5 text-[10px] font-medium rounded-full",
+                  tagFilter === tag ? "border-primary bg-primary text-primary-foreground" : "border-surface-4 bg-surface-2",
                 )}
               >
                 {tag}
@@ -382,28 +381,28 @@ export function NotesWorkspace() {
         </div>
       </aside>
 
-      {/* Center */}
-      <main className={cn("flex min-h-[320px] min-w-0 flex-1 flex-col", neo)}>
-        <div className="flex flex-wrap items-center gap-2 border-b-[3px] border-foreground p-2">
+      {/* Center - Material Design */}
+      <main className={cn("flex min-h-[320px] min-w-0 flex-1 flex-col border-2 border-surface-4 bg-surface-1 rounded-lg")}>
+        <div className="flex flex-wrap items-center gap-2 border-b-2 border-surface-4 p-2">
           <div className="relative min-w-[160px] flex-1">
             <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search notes…"
-              className={cn("h-10 border-[3px] border-foreground pl-8 font-medium shadow-[3px_3px_0_0_#000000]", neoSm)}
+              className="h-10 border-2 border-surface-4 pl-8 font-medium focus:border-primary"
             />
           </div>
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortMode)}
-            className="h-10 border-[3px] border-foreground bg-background px-2 text-sm font-bold shadow-[3px_3px_0_0_#000000]"
+            className="h-10 border-2 border-surface-4 bg-surface-1 px-2 text-sm font-medium focus:border-primary focus:outline-none rounded-lg"
           >
             <option value="recent">Recent</option>
             <option value="alpha">Alphabetical</option>
             <option value="subject">By subject</option>
           </select>
-          <div className="flex border-[3px] border-foreground shadow-[3px_3px_0_0_#000000]">
+          <div className="flex border-2 border-surface-4 rounded-lg overflow-hidden">
             <Button
               type="button"
               variant={view === "grid" ? "default" : "ghost"}
@@ -425,7 +424,7 @@ export function NotesWorkspace() {
           </div>
           <Button
             type="button"
-            className="border-[3px] border-foreground font-bold shadow-[4px_4px_0_0_#000000]"
+            className={cn(materialButton.contained)}
             onClick={handleNewNote}
           >
             <Plus className="mr-1 h-4 w-4" />
@@ -437,7 +436,7 @@ export function NotesWorkspace() {
           {filteredNotes.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <Tag className="mb-2 h-10 w-10 opacity-30" />
-              <p className="font-bold text-muted-foreground">No notes match.</p>
+              <p className={cn(materialTypography.bodyMedium, "text-muted-foreground")}>No notes match.</p>
             </div>
           ) : view === "grid" ? (
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
@@ -523,11 +522,10 @@ export function NotesWorkspace() {
         </ScrollArea>
       </main>
 
-      {/* Right editor — desktop */}
+      {/* Right editor — desktop - Material Design */}
       <aside
         className={cn(
-          "hidden w-full shrink-0 flex-col lg:flex lg:w-[360px]",
-          neo,
+          "hidden w-full shrink-0 flex-col lg:flex lg:w-[360px] border-2 border-surface-4 bg-surface-1 rounded-lg",
           !selected && "opacity-90",
         )}
       >
@@ -613,16 +611,16 @@ export function NotesWorkspace() {
       </Sheet>
 
       <Dialog open={folderDialogOpen} onOpenChange={setFolderDialogOpen}>
-        <DialogContent className="border-[4px] border-foreground shadow-[8px_8px_0_0_#000000]">
+        <DialogContent className={cn(materialCard.elevated, "border-2 border-surface-4")}>
           <DialogHeader>
-            <DialogTitle className="font-black">New folder</DialogTitle>
+            <DialogTitle className={cn(materialTypography.headlineSmall)}>New folder</DialogTitle>
           </DialogHeader>
           <div className="space-y-2">
-            <Label>Name</Label>
+            <Label className={cn(materialTypography.labelMedium)}>Name</Label>
             <Input
               value={newFolderName}
               onChange={(e) => setNewFolderName(e.target.value)}
-              className="border-[3px] border-foreground shadow-[3px_3px_0_0_#000000]"
+              className="border-2 border-surface-4 focus:border-primary"
             />
             <div className="flex flex-wrap gap-2 pt-2">
               {folderColorPresets.map((c) => (
@@ -630,8 +628,8 @@ export function NotesWorkspace() {
                   key={c}
                   type="button"
                   className={cn(
-                    "h-8 w-8 rounded-full border-2 border-foreground",
-                    newFolderColor === c && "ring-2 ring-offset-2 ring-foreground",
+                    "h-8 w-8 rounded-full border-2 border-surface-4",
+                    newFolderColor === c && "ring-2 ring-offset-2 ring-primary",
                   )}
                   style={{ background: c }}
                   onClick={() => setNewFolderColor(c)}
@@ -640,7 +638,7 @@ export function NotesWorkspace() {
             </div>
           </div>
           <DialogFooter>
-            <Button className={neo} onClick={handleCreateFolder}>
+            <Button className={cn(materialButton.contained)} onClick={handleCreateFolder}>
               Create
             </Button>
           </DialogFooter>
@@ -648,18 +646,18 @@ export function NotesWorkspace() {
       </Dialog>
 
       <Dialog open={!!renameId} onOpenChange={(o) => !o && setRenameId(null)}>
-        <DialogContent className="border-[4px] border-foreground shadow-[8px_8px_0_0_#000000]">
+        <DialogContent className={cn(materialCard.elevated, "border-2 border-surface-4")}>
           <DialogHeader>
-            <DialogTitle className="font-black">Rename note</DialogTitle>
+            <DialogTitle className={cn(materialTypography.headlineSmall)}>Rename note</DialogTitle>
           </DialogHeader>
           <Input
             value={renameValue}
             onChange={(e) => setRenameValue(e.target.value)}
-            className="border-[3px] border-foreground"
+            className="border-2 border-surface-4 focus:border-primary"
           />
           <DialogFooter>
             <Button
-              className={neo}
+              className={cn(materialButton.contained)}
               onClick={async () => {
                 if (renameId && renameValue.trim()) {
                   try {
@@ -711,7 +709,7 @@ function NoteCard({
           type="button"
           onClick={onOpen}
           className={cn(
-            "w-full border-[3px] border-foreground bg-secondary p-3 text-left shadow-[4px_4px_0_0_#000000] transition-transform hover:-translate-y-0.5",
+            "w-full border-2 border-surface-4 bg-surface-2 p-3 text-left rounded-lg transition-transform hover:-translate-y-0.5",
             selected && "ring-2 ring-primary",
             variant === "list" && "flex gap-3",
           )}
@@ -719,10 +717,10 @@ function NoteCard({
           {variant === "grid" ? (
             <>
               <div className="flex items-start justify-between gap-2">
-                <h3 className="line-clamp-2 font-black leading-tight">{note.title || "Untitled"}</h3>
+                <h3 className={cn(materialTypography.titleSmall, "leading-tight line-clamp-2")}>{note.title || "Untitled"}</h3>
                 <button
                   type="button"
-                  className="shrink-0 rounded border-2 border-transparent p-0.5 hover:border-foreground"
+                  className="shrink-0 rounded border-2 border-transparent p-0.5 hover:border-surface-4"
                   onClick={(e) => {
                     e.stopPropagation()
                     onStar()
@@ -734,10 +732,10 @@ function NoteCard({
                   />
                 </button>
               </div>
-              <p className="mt-2 line-clamp-2 text-xs font-medium text-muted-foreground">{prev || "No content"}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase text-muted-foreground">
+              <p className={cn(materialTypography.bodySmall, "mt-2 line-clamp-2 text-muted-foreground")}>{prev || "No content"}</p>
+              <div className={cn(materialTypography.labelSmall, "mt-2 flex flex-wrap items-center gap-2 uppercase text-muted-foreground")}>
                 {note.subject && (
-                  <span className="border border-foreground/40 bg-background px-1">{note.subject}</span>
+                  <span className="border border-surface-4 bg-surface-1 px-1 rounded">{note.subject}</span>
                 )}
                 <span>{format(new Date(note.updated_at), "MMM d")}</span>
                 <span>{wc} words</span>
@@ -747,12 +745,12 @@ function NoteCard({
             <>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="truncate font-black">{note.title || "Untitled"}</h3>
+                  <h3 className={cn(materialTypography.titleSmall, "truncate")}>{note.title || "Untitled"}</h3>
                   {note.is_starred && <Star className="h-4 w-4 shrink-0 fill-yellow-400 text-yellow-500" />}
                 </div>
-                <p className="line-clamp-2 text-sm font-medium text-muted-foreground">{prev}</p>
+                <p className={cn(materialTypography.bodySmall, "line-clamp-2 text-muted-foreground")}>{prev}</p>
               </div>
-              <div className="shrink-0 text-right text-[10px] font-bold text-muted-foreground">
+              <div className={cn(materialTypography.labelSmall, "shrink-0 text-right text-muted-foreground")}>
                 <div>{note.subject || "—"}</div>
                 <div>{format(new Date(note.updated_at), "MMM d")}</div>
                 <div>{wc} w</div>
@@ -862,24 +860,24 @@ function EditorChrome({
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
         <Sparkles className="h-10 w-10 opacity-30" />
-        <p className="font-bold text-muted-foreground">Select a note to edit</p>
+        <p className={cn(materialTypography.bodyMedium, "text-muted-foreground")}>Select a note to edit</p>
       </div>
     )
   }
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
-      <div className="flex items-center justify-between border-b-[3px] border-foreground px-2 py-2">
-        <span className="text-[10px] font-black uppercase text-muted-foreground">Editor</span>
+      <div className="flex items-center justify-between border-b-2 border-surface-4 px-2 py-2">
+        <span className={cn(materialTypography.labelSmall, "uppercase text-muted-foreground")}>Editor</span>
         <Button
           type="button"
           size="sm"
           variant="outline"
-          className={cn("h-8 border-2 border-foreground", neoSm)}
+          className="h-8 border-2 border-surface-4"
           onClick={() => setAiPanelOpen(!aiPanelOpen)}
         >
           {aiPanelOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
-          <span className="ml-1 hidden font-bold sm:inline">AI</span>
+          <span className={cn(materialTypography.labelSmall, "ml-1 hidden sm:inline")}>AI</span>
         </Button>
       </div>
 
@@ -891,12 +889,12 @@ function EditorChrome({
               setDraftTitle(e.target.value)
               scheduleSave()
             }}
-            className="mb-2 border-[3px] border-foreground text-xl font-black shadow-[3px_3px_0_0_#000000]"
+            className={cn(materialTypography.headlineSmall, "mb-2 border-2 border-surface-4 focus:border-primary")}
             placeholder="Title"
           />
           <div className="mb-2 flex flex-col gap-2 sm:flex-row">
             <div className="flex-1">
-              <Label className="text-[10px] font-black uppercase">Subject</Label>
+              <Label className={cn(materialTypography.labelSmall, "uppercase")}>Subject</Label>
               <Input
                 list="subject-suggestions"
                 value={draftSubject}
@@ -905,7 +903,7 @@ function EditorChrome({
                   scheduleSave()
                 }}
                 placeholder="e.g. Physics"
-                className="mt-1 border-[3px] border-foreground font-bold shadow-[3px_3px_0_0_#000000]"
+                className="mt-1 border-2 border-surface-4 font-medium focus:border-primary"
               />
               <datalist id="subject-suggestions">
                 {subjects.map((s) => (
@@ -914,7 +912,7 @@ function EditorChrome({
               </datalist>
             </div>
             <div className="flex-1">
-              <Label className="text-[10px] font-black uppercase">Tags (comma-separated)</Label>
+              <Label className={cn(materialTypography.labelSmall, "uppercase")}>Tags (comma-separated)</Label>
               <Input
                 value={draftTags}
                 onChange={(e) => {
@@ -922,7 +920,7 @@ function EditorChrome({
                   scheduleSave()
                 }}
                 placeholder="exam, chapter-4"
-                className="mt-1 border-[3px] border-foreground font-bold shadow-[3px_3px_0_0_#000000]"
+                className="mt-1 border-2 border-surface-4 font-medium focus:border-primary"
               />
             </div>
           </div>
@@ -937,7 +935,7 @@ function EditorChrome({
             className="min-h-[200px]"
           />
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t-2 border-foreground pt-2 text-xs font-bold text-muted-foreground">
+          <div className={cn(materialTypography.bodySmall, "mt-3 flex flex-wrap items-center justify-between gap-2 border-t-2 border-surface-4 pt-2 font-medium text-muted-foreground")}>
             <span>
               {words} words · ~{readMin} min read
             </span>
@@ -951,7 +949,7 @@ function EditorChrome({
 
           {selectionBar && (
             <div
-              className="pointer-events-auto fixed z-[200] flex max-w-[90vw] flex-wrap items-center gap-1 border-[3px] border-foreground bg-background p-1 shadow-[6px_6px_0_0_#000000]"
+              className="pointer-events-auto fixed z-[200] flex max-w-[90vw] flex-wrap items-center gap-1 border-2 border-surface-4 bg-surface-1 p-1 rounded-lg shadow-lg"
               style={{
                 top: selectionBar.y + window.scrollY - 44,
                 left: selectionBar.x,
@@ -965,7 +963,7 @@ function EditorChrome({
                   size="sm"
                   variant="secondary"
                   disabled={!!aiLoading}
-                  className="h-7 border-2 border-foreground px-2 text-[10px] font-black uppercase"
+                  className="h-7 border-2 border-surface-4 px-2 text-[10px] font-medium uppercase rounded"
                   onClick={() => runAi(a, selectionBar.text)}
                 >
                   {aiLoading === a ? <Loader2 className="h-3 w-3 animate-spin" /> : a.replace("_", " ")}
@@ -976,15 +974,15 @@ function EditorChrome({
         </div>
 
         {aiPanelOpen && (
-          <div className="flex w-full shrink-0 flex-col border-t-[3px] border-foreground bg-secondary lg:w-[44%] lg:border-l-[3px] lg:border-t-0">
+          <div className="flex w-full shrink-0 flex-col border-t-2 border-surface-4 bg-surface-2 lg:w-[44%] lg:border-l-2 lg:border-t-0">
             <ScrollArea className="h-[280px] lg:h-full">
               <div className="space-y-2 p-3">
-                <p className="text-[10px] font-black uppercase text-muted-foreground">AI tools</p>
+                <p className={cn(materialTypography.labelSmall, "uppercase text-muted-foreground")}>AI tools</p>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  className={cn("w-full justify-start border-[3px] border-foreground font-bold", neoSm)}
+                  className="w-full justify-start border-2 border-surface-4 font-medium"
                   disabled={!!aiLoading}
                   onClick={() => runAi("summarize")}
                 >
@@ -995,7 +993,7 @@ function EditorChrome({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className={cn("w-full justify-start border-[3px] border-foreground font-bold", neoSm)}
+                  className="w-full justify-start border-2 border-surface-4 font-medium"
                   disabled={!!aiLoading}
                   onClick={() => runAi("flashcards")}
                 >
@@ -1006,7 +1004,7 @@ function EditorChrome({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className={cn("w-full justify-start border-[3px] border-foreground font-bold", neoSm)}
+                  className="w-full justify-start border-2 border-surface-4 font-medium"
                   disabled={!!aiLoading}
                   onClick={() => runAi("gaps")}
                 >
@@ -1017,14 +1015,14 @@ function EditorChrome({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className={cn("w-full justify-start border-[3px] border-foreground font-bold", neoSm)}
+                  className="w-full justify-start border-2 border-surface-4 font-medium"
                   onClick={() => setConnectOpen(true)}
                 >
                   Connect to class
                 </Button>
 
                 {aiPanelText && (
-                  <div className="border-[3px] border-foreground bg-background p-2 text-sm font-medium shadow-[4px_4px_0_0_#000000]">
+                  <div className="border-2 border-surface-4 bg-surface-1 p-2 text-sm font-medium rounded-lg">
                     <pre className="whitespace-pre-wrap font-sans">{aiPanelText}</pre>
                   </div>
                 )}
@@ -1032,38 +1030,38 @@ function EditorChrome({
                 {flashcards.length > 0 && (
                   <div className="space-y-2">
                     <div
-                      className="relative min-h-[120px] cursor-pointer border-[3px] border-foreground bg-background p-4 shadow-[4px_4px_0_0_#000000]"
+                      className="relative min-h-[120px] cursor-pointer border-2 border-surface-4 bg-surface-1 p-4 rounded-lg"
                       onClick={() => setFlipped(!flipped)}
                     >
-                      <div className="font-bold">
+                      <div className="font-medium">
                         {!flipped ? (
                           <p className="text-sm">{flashcards[flipIdx]?.front}</p>
                         ) : (
                           <p className="text-sm text-muted-foreground">{flashcards[flipIdx]?.back}</p>
                         )}
                       </div>
-                      <p className="mt-2 text-[10px] font-bold text-muted-foreground">Tap to flip · {flipIdx + 1}/{flashcards.length}</p>
+                      <p className={cn(materialTypography.labelSmall, "mt-2 text-muted-foreground")}>Tap to flip · {flipIdx + 1}/{flashcards.length}</p>
                     </div>
                     <div className="flex gap-2">
                       <Button
                         type="button"
                         size="sm"
                         variant="outline"
-                        className="border-2 border-foreground"
+                        className="border-2 border-surface-4"
                         disabled={flipIdx <= 0}
                         onClick={(e) => {
                           e.stopPropagation()
                           setFlipIdx((i) => i - 1)
                           setFlipped(false)
                         }}
-                        >
+                      >
                         Prev
                       </Button>
                       <Button
                         type="button"
                         size="sm"
                         variant="outline"
-                        className="border-2 border-foreground"
+                        className="border-2 border-surface-4"
                         disabled={flipIdx >= flashcards.length - 1}
                         onClick={(e) => {
                           e.stopPropagation()
@@ -1083,21 +1081,21 @@ function EditorChrome({
       </div>
 
       <Dialog open={connectOpen} onOpenChange={setConnectOpen}>
-        <DialogContent className="border-[4px] border-foreground shadow-[8px_8px_0_0_#000000]">
+        <DialogContent className={cn(materialCard.elevated, "border-2 border-surface-4")}>
           <DialogHeader>
-            <DialogTitle className="font-black">Link to class</DialogTitle>
+            <DialogTitle className={cn(materialTypography.headlineSmall)}>Link to class</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-muted-foreground">Describe the class or assignment this note supports.</p>
+          <p className={cn(materialTypography.bodySmall, "text-muted-foreground")}>Describe the class or assignment this note supports.</p>
           <Input
             value={connectValue}
             onChange={(e) => setConnectValue(e.target.value)}
-            className="border-[3px] border-foreground"
+            className="border-2 border-surface-4 focus:border-primary"
             placeholder="e.g. AP Physics — Unit 4 lab"
           />
           <DialogFooter className="flex gap-2">
             <Button
               variant="outline"
-              className="border-[3px] border-foreground"
+              className="border-2 border-surface-4"
               onClick={async () => {
                 try {
                   await runAi("connect_class")
@@ -1111,7 +1109,7 @@ function EditorChrome({
               AI suggest link
             </Button>
             <Button
-              className={neo}
+              className={cn(materialButton.contained)}
               onClick={async () => {
                 try {
                   await updateNote(selectedId, { linked_class: connectValue.trim() || null })
