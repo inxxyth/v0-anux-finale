@@ -121,7 +121,7 @@ export default function RoleSelectionPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-surface-1 flex items-center justify-center">
+      <div className="min-h-screen bg-card flex items-center justify-center">
         <div className={cn(materialCard.elevated, "p-8")}>
           <div className="flex items-center gap-4">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -133,7 +133,7 @@ export default function RoleSelectionPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface-1 p-6">
+    <div className="min-h-screen bg-card p-6">
       {/* Background decoration */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--primary)_1px,transparent_1px),linear-gradient(to_bottom,var(--primary)_1px,transparent_1px)] bg-[size:24px_24px] opacity-5" />
       

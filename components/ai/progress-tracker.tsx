@@ -190,7 +190,7 @@ export function ProgressTracker() {
     return (
       <div className={cn(materialCard.elevated, "p-6")}>
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 border-4 border-surface-4 border-t-transparent animate-spin rounded-full"></div>
+          <div className="w-8 h-8 border-4 border-border border-t-transparent animate-spin rounded-full"></div>
           <span className={cn(materialTypography.bodyMedium, "font-medium")}>AI is analyzing your progress...</span>
         </div>
       </div>
@@ -241,7 +241,7 @@ export function ProgressTracker() {
             <span className={cn(materialTypography.displayLarge, "font-medium")}>{progressData.overallProgress}%</span>
             <span className={cn(materialTypography.bodySmall, "text-muted-foreground")}>Complete</span>
           </div>
-          <div className="w-full bg-surface-3 h-6 rounded-full overflow-hidden">
+          <div className="w-full bg-muted h-6 rounded-full overflow-hidden">
             <motion.div 
               className="h-full bg-gradient-to-r from-primary to-purple-500 transition-all duration-500"
               initial={{ width: 0 }}
@@ -282,7 +282,7 @@ export function ProgressTracker() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.3 + index * 0.1 }}
-              className="border-2 border-surface-4 bg-surface-2 p-4 rounded-lg"
+              className="border-2 border-border bg-secondary p-4 rounded-lg"
             >
               <div className="flex items-center justify-between mb-2">
                 <h4 className={cn(materialTypography.titleMedium, "font-medium")}>{subject.subject}</h4>
@@ -293,7 +293,7 @@ export function ProgressTracker() {
                   <span className={cn(materialTypography.bodySmall, "font-medium")}>{subject.progress}%</span>
                 </div>
               </div>
-              <div className="w-full bg-surface-3 h-3 rounded-full overflow-hidden">
+              <div className="w-full bg-muted h-3 rounded-full overflow-hidden">
                 <motion.div 
                   className="h-full bg-primary"
                   initial={{ width: 0 }}
@@ -332,7 +332,7 @@ export function ProgressTracker() {
                 "border-2 p-4 rounded-lg",
                 insight.type === 'strength' && "border-success bg-success-50",
                 insight.type === 'concern' && "border-error bg-error-50",
-                insight.type === 'recommendation' && "border-primary bg-primary-50"
+                insight.type === 'recommendation' && "border-primary bg-secondary"
               )}
             >
               <div className="flex items-start gap-3">
@@ -364,7 +364,7 @@ export function ProgressTracker() {
         <h3 className={cn(materialTypography.headlineSmall, "mb-4")}>AI Learning Pattern Analysis</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="text-center">
-            <div className={cn(materialIcon.large, "bg-primary-10 text-primary mx-auto mb-2")}>
+            <div className={cn(materialIcon.large, "bg-secondary text-primary mx-auto mb-2")}>
               <Clock className="w-6 h-6" />
             </div>
             <div className={cn(materialTypography.labelMedium, "font-medium")}>Best Study Time</div>
@@ -378,7 +378,7 @@ export function ProgressTracker() {
             <div className={cn(materialTypography.bodySmall, "text-muted-foreground")}>{progressData.learningPatterns.optimalDifficulty}</div>
           </div>
           <div className="text-center">
-            <div className={cn(materialIcon.large, "bg-primary-10 text-primary mx-auto mb-2")}>
+            <div className={cn(materialIcon.large, "bg-secondary text-primary mx-auto mb-2")}>
               <Brain className="w-6 h-6" />
             </div>
             <div className={cn(materialTypography.labelMedium, "font-medium")}>Learning Style</div>
@@ -404,7 +404,7 @@ export function ProgressTracker() {
               <span className={cn(materialTypography.labelMedium, "font-medium")}>Success Probability</span>
               <span className={cn(materialTypography.titleLarge, "font-medium")}>{progressData.predictiveAnalytics.successProbability}%</span>
             </div>
-            <div className="w-full bg-surface-3 h-4 rounded-full overflow-hidden">
+            <div className="w-full bg-muted h-4 rounded-full overflow-hidden">
               <motion.div 
                 className="h-full bg-gradient-to-r from-warning-400 to-warning-600"
                 initial={{ width: 0 }}

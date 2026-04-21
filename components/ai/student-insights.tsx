@@ -345,7 +345,7 @@ export function StudentInsights() {
                 </div>
               </div>
 
-              <div className="border-l-4 border-primary bg-primary-50 p-4 rounded-r-lg">
+              <div className="border-l-4 border-primary bg-secondary p-4 rounded-r-lg">
                 <h4 className={cn(materialTypography.labelMedium, "mb-2 flex items-center gap-2")}>
                   <Lightbulb className="w-4 h-4 text-primary" />
                   AI Insights
@@ -449,7 +449,7 @@ export function StudentInsights() {
                   )}
 
                   {/* AI Recommendations */}
-                  <div className="border-l-4 border-primary bg-primary-50 p-3 rounded-r-lg">
+                  <div className="border-l-4 border-primary bg-secondary p-3 rounded-r-lg">
                     <div className={cn(materialTypography.labelSmall, "mb-2 text-primary font-medium flex items-center gap-1")}>
                       <Brain className="w-3 h-3" />
                       AI Recommendations:

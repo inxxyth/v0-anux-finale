@@ -123,7 +123,7 @@ export function CreateClassModal({ isOpen, onClose, onSuccess }: CreateClassModa
         className={cn(materialCard.elevated, "w-full max-w-md")}
       >
         {/* Header - Material Design */}
-        <div className="flex items-center justify-between p-6 border-b-2 border-surface-4">
+        <div className="flex items-center justify-between p-6 border-b-2 border-border">
           <div className="flex items-center gap-3">
             <div className={cn(materialIcon.medium, "bg-primary text-white")}>
               <Plus className="w-5 h-5" />
@@ -132,7 +132,7 @@ export function CreateClassModal({ isOpen, onClose, onSuccess }: CreateClassModa
           </div>
           <button
             onClick={handleClose}
-            className="p-2 border-2 border-surface-4 hover:bg-surface-2 transition-colors rounded-lg"
+            className="p-2 border-2 border-border hover:bg-secondary transition-colors rounded-lg"
           >
             <X className="w-5 h-5" />
           </button>
@@ -154,7 +154,7 @@ export function CreateClassModal({ isOpen, onClose, onSuccess }: CreateClassModa
                 Your class "{createdClass.name}" has been created successfully.
               </p>
               
-              <div className="border-2 border-surface-4 bg-surface-2 p-4 mb-6 rounded-lg">
+              <div className="border-2 border-border bg-secondary p-4 mb-6 rounded-lg">
                 <div className={cn(materialTypography.labelMedium, "mb-2 text-muted-foreground")}>Class Code</div>
                 <div className="flex items-center justify-center gap-3">
                   <div className={cn(materialTypography.displaySmall, "font-mono")}>{createdClass.class_code}</div>
@@ -189,7 +189,7 @@ export function CreateClassModal({ isOpen, onClose, onSuccess }: CreateClassModa
                   value={formData.name}
                   onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
                   placeholder="e.g., Advanced Mathematics"
-                  className="w-full border-2 border-surface-4 rounded-lg p-3 focus:border-primary focus:outline-none transition-colors"
+                  className="w-full border-2 border-border rounded-lg p-3 focus:border-primary focus:outline-none transition-colors"
                   required
                 />
               </div>
@@ -199,7 +199,7 @@ export function CreateClassModal({ isOpen, onClose, onSuccess }: CreateClassModa
                 <select
                   value={formData.subject}
                   onChange={(e) => setFormData(prev => ({ ...prev, subject: e.target.value }))}
-                  className="w-full border-2 border-surface-4 rounded-lg p-3 focus:border-primary focus:outline-none transition-colors"
+                  className="w-full border-2 border-border rounded-lg p-3 focus:border-primary focus:outline-none transition-colors"
                   required
                 >
                   <option value="">Select a subject</option>
@@ -215,7 +215,7 @@ export function CreateClassModal({ isOpen, onClose, onSuccess }: CreateClassModa
                   value={formData.description}
                   onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                   placeholder="Describe what students will learn in this class..."
-                  className="w-full border-2 border-surface-4 rounded-lg p-3 focus:border-primary focus:outline-none transition-colors"
+                  className="w-full border-2 border-border rounded-lg p-3 focus:border-primary focus:outline-none transition-colors"
                   rows={3}
                 />
               </div>
@@ -228,7 +228,7 @@ export function CreateClassModal({ isOpen, onClose, onSuccess }: CreateClassModa
                   onChange={(e) => setFormData(prev => ({ ...prev, maxStudents: parseInt(e.target.value) || 50 }))}
                   min="1"
                   max="200"
-                  className="w-full border-2 border-surface-4 rounded-lg p-3 focus:border-primary focus:outline-none transition-colors"
+                  className="w-full border-2 border-border rounded-lg p-3 focus:border-primary focus:outline-none transition-colors"
                 />
                 <p className={cn(materialTypography.bodySmall, "mt-1 text-muted-foreground")}>
                   Maximum number of students who can join
@@ -269,7 +269,7 @@ export function CreateClassModal({ isOpen, onClose, onSuccess }: CreateClassModa
         )}
 
         {/* Footer Info - Material Design */}
-        <div className="border-t-2 border-surface-4 p-4 bg-surface-2">
+        <div className="border-t-2 border-border p-4 bg-secondary">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <CheckCircle className="w-4 h-4" />
             <span className={cn(materialTypography.bodySmall, "font-medium")}>A unique class code will be generated automatically</span>

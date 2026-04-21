@@ -5,29 +5,29 @@
 
 // Card Variants - Material Design 3 Style
 export const materialCard = {
-  elevated: "rounded-xl bg-surface-1 shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)]",
-  outlined: "rounded-xl bg-surface-1 border border-surface-4",
-  filled: "rounded-xl bg-surface-2",
+  elevated: "rounded-xl bg-card shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)]",
+  outlined: "rounded-xl bg-card border border-border",
+  filled: "rounded-xl bg-secondary",
   hover: "hover:shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_2px_6px_2px_rgba(60,64,67,0.04)] transition-shadow duration-200",
 }
 
 // Button Variants - Material Design 3 Style
 export const materialButton = {
-  contained: "rounded-lg bg-primary text-white px-6 py-3 font-medium hover:bg-primary-600 active:bg-primary-700 shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)] hover:shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_2px_6px_2px_rgba(60,64,67,0.04)] transition-all duration-200",
+  contained: "rounded-lg bg-primary text-primary-foreground px-6 py-3 font-medium hover:opacity-90 active:opacity-80 shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)] hover:shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_2px_6px_2px_rgba(60,64,67,0.04)] transition-all duration-200",
   
-  outlined: "rounded-lg border-2 border-primary text-primary px-6 py-3 font-medium hover:bg-primary-50 active:bg-primary-100 transition-all duration-200",
+  outlined: "rounded-lg border-2 border-primary text-primary px-6 py-3 font-medium hover:bg-secondary active:bg-muted transition-all duration-200",
   
-  text: "rounded-lg text-primary px-4 py-2 font-medium hover:bg-primary-50 active:bg-primary-100 transition-all duration-200",
+  text: "rounded-lg text-primary px-4 py-2 font-medium hover:bg-secondary active:bg-muted transition-all duration-200",
   
-  tonal: "rounded-lg bg-primary-100 text-primary-700 px-6 py-3 font-medium hover:bg-primary-200 active:bg-primary-300 transition-all duration-200",
+  tonal: "rounded-lg bg-secondary text-primary px-6 py-3 font-medium hover:bg-muted active:bg-muted-foreground/10 transition-all duration-200",
 }
 
 // Icon Containers - Material Design 3 Style
 export const materialIcon = {
-  small: "w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center",
-  medium: "w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center",
-  large: "w-14 h-14 rounded-full bg-primary-100 flex items-center justify-center",
-  contained: "w-12 h-12 rounded-full bg-primary flex items-center justify-center",
+  small: "w-10 h-10 rounded-full bg-secondary flex items-center justify-center",
+  medium: "w-12 h-12 rounded-full bg-secondary flex items-center justify-center",
+  large: "w-14 h-14 rounded-full bg-secondary flex items-center justify-center",
+  contained: "w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center",
 }
 
 // Surface Elevations - Material Design 3
@@ -53,10 +53,10 @@ export const materialShape = {
 
 // Status Colors - Material Design 3
 export const materialStatus = {
-  error: "text-error bg-red-50",
-  warning: "text-warning bg-amber-50",
-  success: "text-success bg-green-50",
-  info: "text-info bg-blue-50",
+  error: "text-destructive bg-destructive/10",
+  warning: "text-foreground bg-amber-50",
+  success: "text-foreground bg-green-50",
+  info: "text-foreground bg-blue-50",
 }
 
 // Typography - Material Design 3 Scale
@@ -85,41 +85,41 @@ export const materialTypography = {
 // Combined Components for Landing Page
 export const landingComponents = {
   // Hero section
-  heroCard: "rounded-2xl bg-white shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_2px_6px_2px_rgba(60,64,67,0.04)]",
-  heroBadge: "rounded-full bg-primary text-white px-4 py-2 text-sm font-medium shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)]",
+  heroCard: "rounded-2xl bg-card shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_2px_6px_2px_rgba(60,64,67,0.04)]",
+  heroBadge: "rounded-full bg-primary text-primary-foreground px-4 py-2 text-sm font-medium shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)]",
   
   // Feature cards
-  featureCard: "rounded-xl bg-white shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)] hover:shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_2px_6px_2px_rgba(60,64,67,0.04)] transition-shadow duration-200",
-  featureIcon: "w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center",
+  featureCard: "rounded-xl bg-card shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)] hover:shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_2px_6px_2px_rgba(60,64,67,0.04)] transition-shadow duration-200",
+  featureIcon: "w-12 h-12 rounded-full bg-secondary flex items-center justify-center",
   
   // Stats
-  statCard: "rounded-xl bg-surface-1 shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)] p-6",
+  statCard: "rounded-xl bg-card shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)] p-6",
   statNumber: "text-3xl font-medium text-primary",
   
   // Testimonials
-  testimonialCard: "rounded-xl bg-surface-1 shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)] p-6",
+  testimonialCard: "rounded-xl bg-card shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)] p-6",
   
   // CTA Section
-  ctaCard: "rounded-2xl bg-gradient-to-br from-primary to-primary-600 text-white shadow-[0px_4px_4px_0px_rgba(60,64,67,0.08),0px_8px_12px_6px_rgba(60,64,67,0.04)]",
+  ctaCard: "rounded-2xl bg-primary text-primary-foreground shadow-[0px_4px_4px_0px_rgba(60,64,67,0.08),0px_8px_12px_6px_rgba(60,64,67,0.04)]",
   
   // Trust badges
-  trustBadge: "w-14 h-14 rounded-full bg-surface-2 flex items-center justify-center shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)]",
+  trustBadge: "w-14 h-14 rounded-full bg-secondary flex items-center justify-center shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)]",
 }
 
 // Dashboard Components
 export const dashboardComponents = {
   // Stats cards
-  statCard: "rounded-xl bg-white shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)] p-6",
-  statIcon: "w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center",
+  statCard: "rounded-xl bg-card shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)] p-6",
+  statIcon: "w-12 h-12 rounded-full bg-secondary flex items-center justify-center",
   
   // Quick actions
-  actionCard: "rounded-xl bg-white shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)] hover:shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_2px_6px_2px_rgba(60,64,67,0.04)] transition-shadow duration-200 p-6",
+  actionCard: "rounded-xl bg-card shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)] hover:shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_2px_6px_2px_rgba(60,64,67,0.04)] transition-shadow duration-200 p-6",
   
   // Activity items
-  activityItem: "rounded-lg bg-surface-2 p-3 hover:bg-surface-3 transition-colors duration-200",
+  activityItem: "rounded-lg bg-secondary p-3 hover:bg-muted transition-colors duration-200",
   
   // Navigation
   navItem: "rounded-lg px-4 py-2 font-medium transition-colors duration-200",
-  navItemActive: "bg-primary-100 text-primary",
-  navItemInactive: "text-surface-foreground hover:bg-surface-2",
+  navItemActive: "bg-secondary text-primary",
+  navItemInactive: "text-foreground hover:bg-secondary",
 }

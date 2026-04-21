@@ -267,7 +267,7 @@ export function ClassRecommendations() {
                 <span className={cn(materialTypography.labelSmall, "font-medium text-primary")}>AI Match</span>
               </div>
               <div className="flex items-center gap-1">
-                <div className="w-16 h-2 bg-surface-3 rounded-full">
+                <div className="w-16 h-2 bg-muted rounded-full">
                   <div 
                     className="h-full bg-primary rounded-full"
                     style={{ width: `${rec.matchScore}%` }}
@@ -282,7 +282,7 @@ export function ClassRecommendations() {
             <p className={cn(materialTypography.bodySmall, "text-muted-foreground mb-4")}>{rec.description}</p>
 
             {/* AI Insight */}
-            <div className="border-l-4 border-primary bg-primary-50 p-3 mb-4 rounded-r-lg">
+            <div className="border-l-4 border-primary bg-secondary p-3 mb-4 rounded-r-lg">
               <p className={cn(materialTypography.bodySmall, "font-medium")}>{rec.aiInsight}</p>
             </div>
 
