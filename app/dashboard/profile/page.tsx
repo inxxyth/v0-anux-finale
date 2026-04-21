@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { createClient } from '../../../lib/supabase/client';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
+import { materialCard, materialButton, materialIcon, materialTypography, dashboardComponents } from '@/lib/material-design';
+import { cn } from '@/lib/utils';
 
 interface ProfileData {
   name: string;
@@ -137,49 +139,49 @@ const Profile = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-background p-6">
       <div className="max-w-6xl mx-auto space-y-6">
         
         {/* SECTION 1 - Academic Identity */}
-        <div className="bg-white border-4 border-black rounded-none p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+        <div className={cn(materialCard.elevated, "p-8")}>
           <div className="flex items-start gap-6">
-            <div className="w-24 h-24 bg-blue-600 border-4 border-black rounded-none flex items-center justify-center text-white text-3xl font-bold">
+            <div className={cn(materialIcon.large, "bg-primary text-primary-foreground")}>
               {getInitials(profileData.name)}
             </div>
             <div className="flex-1">
-              <h1 className="text-3xl font-bold">{profileData.name}</h1>
+              <h1 className={cn(materialTypography.headlineLarge)}>{profileData.name}</h1>
               <div className="flex gap-3 mt-2">
-                <span className="bg-green-400 border-2 border-black px-3 py-1 font-semibold">{profileData.curriculum}</span>
-                <span className="bg-yellow-400 border-2 border-black px-3 py-1 font-semibold">{profileData.grade}</span>
+                <span className="bg-secondary border-2 border-border px-3 py-1 font-medium">{profileData.curriculum}</span>
+                <span className="bg-secondary border-2 border-border px-3 py-1 font-medium">{profileData.grade}</span>
               </div>
             </div>
-            <button className="bg-blue-600 text-white border-4 border-black px-6 py-3 font-bold hover:bg-blue-700 transition-colors">
+            <button className={cn(materialButton.contained)}>
               Edit Profile
             </button>
           </div>
           
-          <div className="mt-6 bg-purple-100 border-4 border-black p-6">
-            <h2 className="text-xl font-bold mb-2">Learning Archetype</h2>
-            <h3 className="text-2xl font-bold mb-2">{profileData.learningArchetype} {getArchetypeEmoji(profileData.learningArchetype)}</h3>
-            <p className="text-gray-700">{profileData.archetypeDescription}</p>
+          <div className="mt-6 bg-secondary border-2 border-border p-6 rounded-lg">
+            <h2 className={cn(materialTypography.headlineSmall, "mb-2")}>Learning Archetype</h2>
+            <h3 className={cn(materialTypography.titleLarge, "mb-2")}>{profileData.learningArchetype} {getArchetypeEmoji(profileData.learningArchetype)}</h3>
+            <p className={cn(materialTypography.bodyMedium, "text-muted-foreground")}>{profileData.archetypeDescription}</p>
           </div>
         </div>
 
         {/* SECTION 2 - Learning Styles */}
-        <div className="bg-white border-4 border-black rounded-none p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+        <div className={cn(materialCard.elevated, "p-8")}>
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold">How You Learn</h2>
+            <h2 className={cn(materialTypography.headlineSmall)}>How You Learn</h2>
             {!editingLearningStyles ? (
               <button 
                 onClick={() => setEditingLearningStyles(true)}
-                className="bg-green-600 text-white border-4 border-black px-4 py-2 font-bold hover:bg-green-700 transition-colors"
+                className={cn(materialButton.contained)}
               >
                 Update
               </button>
             ) : (
               <button 
                 onClick={() => setEditingLearningStyles(false)}
-                className="bg-red-600 text-white border-4 border-black px-4 py-2 font-bold hover:bg-red-700 transition-colors"
+                className={cn(materialButton.contained)}
               >
                 Done
               </button>
@@ -190,12 +192,12 @@ const Profile = () => {
             {Object.entries(profileData.learningStyles).map(([style, value]) => (
               <div key={style} className="space-y-2">
                 <div className="flex justify-between">
-                  <span className="font-semibold capitalize">{style.replace(/([A-Z])/g, ' $1').trim()}</span>
-                  <span className="font-bold">{value}%</span>
+                  <span className={cn(materialTypography.labelMedium, "capitalize")}>{style.replace(/([A-Z])/g, ' $1').trim()}</span>
+                  <span className={cn(materialTypography.labelMedium)}>{value}%</span>
                 </div>
-                <div className="w-full bg-gray-200 border-2 border-black h-8">
+                <div className="w-full bg-muted border-2 border-border h-8 rounded-lg">
                   <div 
-                    className="bg-blue-600 h-full border-r-2 border-black transition-all duration-300"
+                    className="bg-primary h-full border-r-2 border-border transition-all duration-300"
                     style={{ width: `${value}%` }}
                   />
                 </div>
@@ -220,14 +222,14 @@ const Profile = () => {
         </div>
 
         {/* SECTION 3 - Academic Fingerprint */}
-        <div className="bg-white border-4 border-black rounded-none p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
-          <h2 className="text-2xl font-bold mb-6">Your Academic Fingerprint</h2>
+        <div className={cn(materialCard.elevated, "p-8")}>
+          <h2 className={cn(materialTypography.headlineSmall, "mb-6")}>Your Academic Fingerprint</h2>
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart data={radarData}>
-                <PolarGrid stroke="black" strokeWidth={2} />
-                <PolarAngleAxis dataKey="subject" tick={{ fill: 'black' }} />
-                <PolarRadiusAxis angle={90} domain={[0, 100]} tick={{ fill: 'black' }} />
+                <PolarGrid stroke="border" strokeWidth={2} />
+                <PolarAngleAxis dataKey="subject" tick={{ fill: 'foreground' }} />
+                <PolarRadiusAxis angle={90} domain={[0, 100]} tick={{ fill: 'foreground' }} />
                 <Radar 
                   name="Profile" 
                   dataKey="value" 
@@ -239,16 +241,16 @@ const Profile = () => {
               </RadarChart>
             </ResponsiveContainer>
           </div>
-          <p className="text-center text-gray-600 mt-4">Based on your last 30 days of activity</p>
+          <p className={cn(materialTypography.bodySmall, "text-center text-muted-foreground mt-4")}>Based on your last 30 days of activity</p>
         </div>
 
         {/* SECTION 4 - Subject Profile */}
-        <div className="bg-white border-4 border-black rounded-none p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+        <div className={cn(materialCard.elevated, "p-8")}>
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold">Subject Profile</h2>
+            <h2 className={cn(materialTypography.headlineSmall)}>Subject Profile</h2>
             <button 
               onClick={() => setEditingSubjects(!editingSubjects)}
-              className="bg-green-600 text-white border-4 border-black px-4 py-2 font-bold hover:bg-green-700 transition-colors"
+              className={cn(materialButton.contained)}
             >
               Edit
             </button>
@@ -256,28 +258,28 @@ const Profile = () => {
           
           <div className="space-y-6">
             <div>
-              <h3 className="font-bold mb-3">Favorite Subjects</h3>
+              <h3 className={cn(materialTypography.titleMedium, "mb-3")}>Favorite Subjects</h3>
               <div className="flex flex-wrap gap-2">
                 {profileData.favoriteSubjects.map(subject => (
-                  <span key={subject} className="bg-green-400 border-2 border-black px-3 py-1 font-semibold">{subject}</span>
+                  <span key={subject} className="bg-secondary border-2 border-border px-3 py-1 font-medium">{subject}</span>
                 ))}
               </div>
             </div>
             
             <div>
-              <h3 className="font-bold mb-3">Subjects I Find Challenging</h3>
+              <h3 className={cn(materialTypography.titleMedium, "mb-3")}>Subjects I Find Challenging</h3>
               <div className="flex flex-wrap gap-2">
                 {profileData.challengingSubjects.map(subject => (
-                  <span key={subject} className="bg-red-400 border-2 border-black px-3 py-1 font-semibold">{subject}</span>
+                  <span key={subject} className="bg-destructive/10 border-2 border-border px-3 py-1 font-medium text-destructive">{subject}</span>
                 ))}
               </div>
             </div>
             
             <div>
-              <h3 className="font-bold mb-3">Most Studied</h3>
+              <h3 className={cn(materialTypography.titleMedium, "mb-3")}>Most Studied</h3>
               <div className="flex flex-wrap gap-2">
                 {profileData.mostStudied.map(subject => (
-                  <span key={subject} className="bg-blue-400 border-2 border-black px-3 py-1 font-semibold">{subject}</span>
+                  <span key={subject} className="bg-secondary border-2 border-border px-3 py-1 font-medium">{subject}</span>
                 ))}
               </div>
             </div>
@@ -285,44 +287,44 @@ const Profile = () => {
         </div>
 
         {/* SECTION 5 - Learning Stats */}
-        <div className="bg-white border-4 border-black rounded-none p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
-          <h2 className="text-2xl font-bold mb-6">Learning Stats</h2>
+        <div className={cn(materialCard.elevated, "p-8")}>
+          <h2 className={cn(materialTypography.headlineSmall, "mb-6")}>Learning Stats</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-blue-100 border-4 border-black p-4 text-center">
-              <div className="text-3xl font-bold">{profileData.totalStudyHours}</div>
-              <div className="text-sm font-semibold">Total Study Hours</div>
+            <div className={cn(dashboardComponents.statCard)}>
+              <div className={cn(materialTypography.displayLarge, "font-medium text-primary")}>{profileData.totalStudyHours}</div>
+              <div className={cn(materialTypography.labelSmall, "text-muted-foreground")}>Total Study Hours</div>
             </div>
-            <div className="bg-green-100 border-4 border-black p-4 text-center">
-              <div className="text-3xl font-bold">{profileData.aiConversations}</div>
-              <div className="text-sm font-semibold">AI Conversations</div>
+            <div className={cn(dashboardComponents.statCard)}>
+              <div className={cn(materialTypography.displayLarge, "font-medium text-primary")}>{profileData.aiConversations}</div>
+              <div className={cn(materialTypography.labelSmall, "text-muted-foreground")}>AI Conversations</div>
             </div>
-            <div className="bg-purple-100 border-4 border-black p-4 text-center">
-              <div className="text-3xl font-bold">{profileData.notesCreated}</div>
-              <div className="text-sm font-semibold">Notes Created</div>
+            <div className={cn(dashboardComponents.statCard)}>
+              <div className={cn(materialTypography.displayLarge, "font-medium text-primary")}>{profileData.notesCreated}</div>
+              <div className={cn(materialTypography.labelSmall, "text-muted-foreground")}>Notes Created</div>
             </div>
-            <div className="bg-yellow-100 border-4 border-black p-4 text-center">
-              <div className="text-3xl font-bold">{profileData.classesJoined}</div>
-              <div className="text-sm font-semibold">Classes Joined</div>
+            <div className={cn(dashboardComponents.statCard)}>
+              <div className={cn(materialTypography.displayLarge, "font-medium text-primary")}>{profileData.classesJoined}</div>
+              <div className={cn(materialTypography.labelSmall, "text-muted-foreground")}>Classes Joined</div>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4 mt-4">
-            <div className="bg-orange-100 border-4 border-black p-4 text-center">
-              <div className="text-3xl font-bold">{profileData.currentStreak}</div>
-              <div className="text-sm font-semibold">Current Streak</div>
+            <div className={cn(dashboardComponents.statCard)}>
+              <div className={cn(materialTypography.displayLarge, "font-medium text-primary")}>{profileData.currentStreak}</div>
+              <div className={cn(materialTypography.labelSmall, "text-muted-foreground")}>Current Streak</div>
             </div>
-            <div className="bg-pink-100 border-4 border-black p-4 text-center">
-              <div className="text-3xl font-bold">{profileData.longestStreak}</div>
-              <div className="text-sm font-semibold">Longest Streak</div>
+            <div className={cn(dashboardComponents.statCard)}>
+              <div className={cn(materialTypography.displayLarge, "font-medium text-primary")}>{profileData.longestStreak}</div>
+              <div className={cn(materialTypography.labelSmall, "text-muted-foreground")}>Longest Streak</div>
             </div>
           </div>
         </div>
 
         {/* SECTION 6 - AI Personalization Settings */}
-        <div className="bg-white border-4 border-black rounded-none p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
-          <h2 className="text-2xl font-bold mb-6">AI Personalization Settings</h2>
+        <div className={cn(materialCard.elevated, "p-8")}>
+          <h2 className={cn(materialTypography.headlineSmall, "mb-6")}>AI Personalization Settings</h2>
           <div className="space-y-4">
-            <label className="flex items-center justify-between p-3 bg-gray-50 border-2 border-black">
-              <span className="font-semibold">Let AI adapt to my focus span</span>
+            <label className="flex items-center justify-between p-3 bg-secondary border-2 border-border rounded-lg">
+              <span className={cn(materialTypography.labelMedium)}>Adapt AI to focus span</span>
               <input
                 type="checkbox"
                 checked={profileData.aiSettings.adaptFocusSpan}
@@ -336,8 +338,8 @@ const Profile = () => {
               />
             </label>
             
-            <label className="flex items-center justify-between p-3 bg-gray-50 border-2 border-black">
-              <span className="font-semibold">Use my curriculum in AI responses</span>
+            <label className="flex items-center justify-between p-3 bg-secondary border-2 border-border rounded-lg">
+              <span className={cn(materialTypography.labelMedium)}>Use curriculum in AI responses</span>
               <input
                 type="checkbox"
                 checked={profileData.aiSettings.useCurriculum}
@@ -351,8 +353,8 @@ const Profile = () => {
               />
             </label>
             
-            <label className="flex items-center justify-between p-3 bg-gray-50 border-2 border-black">
-              <span className="font-semibold">Track my learning patterns</span>
+            <label className="flex items-center justify-between p-3 bg-secondary border-2 border-border rounded-lg">
+              <span className={cn(materialTypography.labelMedium)}>Track learning patterns</span>
               <input
                 type="checkbox"
                 checked={profileData.aiSettings.trackPatterns}
@@ -366,9 +368,9 @@ const Profile = () => {
               />
             </label>
             
-            <div className="p-3 bg-gray-50 border-2 border-black">
-              <label className="block font-semibold mb-3">
-                How much do you want AI to challenge you? ({profileData.aiSettings.challengeLevel})
+            <div className="p-3 bg-secondary border-2 border-border rounded-lg">
+              <label className={cn(materialTypography.labelMedium, "block mb-3")}>
+                Challenge level ({profileData.aiSettings.challengeLevel})
               </label>
               <input
                 type="range"
@@ -389,41 +391,41 @@ const Profile = () => {
               </div>
             </div>
             
-            <button className="w-full bg-red-600 text-white border-4 border-black px-4 py-3 font-bold hover:bg-red-700 transition-colors">
+            <button className={cn(materialButton.contained, "w-full bg-destructive hover:bg-destructive/90")}>
               Reset Learning Profile
             </button>
           </div>
         </div>
 
         {/* SECTION 7 - Account Settings */}
-        <div className="bg-white border-4 border-black rounded-none shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+        <div className={cn(materialCard.elevated)}>
           <button
             onClick={() => setShowAccountSettings(!showAccountSettings)}
-            className="w-full p-6 text-left flex justify-between items-center font-bold text-xl"
+            className="w-full p-6 text-left flex justify-between items-center font-medium text-xl"
           >
             Account Settings
             <span className="text-2xl">{showAccountSettings ? '×' : '+'}</span>
           </button>
           
           {showAccountSettings && (
-            <div className="p-6 border-t-4 border-black space-y-4">
-              <div className="p-3 bg-gray-50 border-2 border-black">
-                <label className="block font-semibold mb-2">Name</label>
+            <div className="p-6 border-t-2 border-border space-y-4">
+              <div className="p-3 bg-secondary border-2 border-border rounded-lg">
+                <label className={cn(materialTypography.labelMedium, "block mb-2")}>Name</label>
                 <input
                   type="text"
                   value={profileData.name}
                   onChange={(e) => updateProfile({ name: e.target.value })}
-                  className="w-full p-2 border-2 border-black"
+                  className="w-full p-2 border-2 border-border rounded-lg"
                 />
               </div>
               
-              <button className="w-full bg-blue-600 text-white border-4 border-black px-4 py-3 font-bold hover:bg-blue-700 transition-colors">
+              <button className={cn(materialButton.contained, "w-full")}>
                 Change Password
               </button>
               
-              <div className="p-4 bg-red-100 border-4 border-black">
-                <h3 className="font-bold mb-2">Danger Zone</h3>
-                <button className="bg-red-600 text-white border-4 border-black px-4 py-2 font-bold hover:bg-red-700 transition-colors">
+              <div className="p-4 bg-destructive/10 border-2 border-destructive rounded-lg">
+                <h3 className={cn(materialTypography.titleMedium, "mb-2")}>Danger Zone</h3>
+                <button className={cn(materialButton.contained, "bg-destructive hover:bg-destructive/90")}>
                   Delete Account
                 </button>
               </div>
@@ -432,7 +434,7 @@ const Profile = () => {
         </div>
         
         {saving && (
-          <div className="fixed bottom-4 right-4 bg-green-600 text-white border-4 border-black px-4 py-2 font-bold">
+          <div className="fixed bottom-4 right-4 bg-destructive text-destructive-foreground border-2 border-border px-4 py-2 font-medium rounded-lg">
             Saving...
           </div>
         )}

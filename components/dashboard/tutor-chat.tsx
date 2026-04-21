@@ -62,7 +62,7 @@ function IntelligenceWidget({
 
   return (
     <aside className={cn("sticky top-4 z-10 flex w-full flex-col gap-3 p-4 lg:max-w-sm", materialCard.elevated)}>
-      <div className="flex items-center gap-2 border-b border-surface-4 pb-2">
+      <div className="flex items-center gap-2 border-b border-border pb-2">
         <div className={cn(materialIcon.medium, "bg-primary text-white")}>
           <Brain className="h-5 w-5" />
         </div>
@@ -72,7 +72,7 @@ function IntelligenceWidget({
         </div>
       </div>
 
-      <div className={cn("space-y-2 p-3 bg-surface-2 rounded-lg")}>
+      <div className={cn("space-y-2 p-3 bg-secondary rounded-lg")}>
         <p className={cn(materialTypography.labelSmall, "uppercase text-muted-foreground")}>Knowledge source</p>
         <p className={cn(materialTypography.bodySmall, "leading-snug text-muted-foreground")}>
           Top excerpts from your syllabus index (vector search). Updates each message you send.
@@ -91,7 +91,7 @@ function IntelligenceWidget({
         )}
       </div>
 
-      <div className={cn("space-y-1 p-3 bg-surface-2 rounded-lg")}>
+      <div className={cn("space-y-1 p-3 bg-secondary rounded-lg")}>
         <p className={cn(materialTypography.labelSmall, "uppercase text-muted-foreground")}>Learning style</p>
         <p className={cn(materialTypography.bodyMedium, "font-medium leading-snug")}>{style}</p>
         <p className={cn(materialTypography.bodySmall, "text-muted-foreground")}>Mastery estimate: {mastery}</p>
@@ -143,14 +143,14 @@ export function TutorChatWorkspace({
 
       <div className="lg:order-2 lg:min-w-0 lg:flex-1">
         <div className={cn("flex min-h-[70vh] flex-col", materialCard.elevated)}>
-          <div className="border-b border-surface-4 px-4 py-3">
+          <div className="border-b border-border px-4 py-3">
             <h2 className={cn(materialTypography.headlineSmall)}>AI Tutor</h2>
             <p className={cn(materialTypography.bodySmall, "text-muted-foreground")}>Streaming tutor · Material Design ANUX</p>
           </div>
 
           <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-4" style={{ maxHeight: "min(70vh, 720px)" }}>
             {messages.length === 0 && (
-              <div className={cn("border-2 border-dashed border-surface-4 p-4 text-center text-sm font-medium text-muted-foreground rounded-lg")}>
+              <div className={cn("border-2 border-dashed border-border p-4 text-center text-sm font-medium text-muted-foreground rounded-lg")}>
                 Ask anything about your syllabus. Quick actions below seed the conversation.
               </div>
             )}
@@ -163,7 +163,7 @@ export function TutorChatWorkspace({
                   key={m.id}
                   className={cn(
                     "max-w-[95%] p-3 rounded-lg",
-                    isUser ? "ml-auto bg-primary text-primary-foreground" : "mr-auto bg-surface-2",
+                    isUser ? "ml-auto bg-primary text-primary-foreground" : "mr-auto bg-secondary",
                   )}
                 >
                   {isUser ? (
@@ -175,7 +175,7 @@ export function TutorChatWorkspace({
               )
             })}
             {busy && (
-              <div className="mr-auto bg-surface-2 px-3 py-2 text-sm font-medium rounded-lg">
+              <div className="mr-auto bg-secondary px-3 py-2 text-sm font-medium rounded-lg">
                 Thinking…
               </div>
             )}
@@ -187,7 +187,7 @@ export function TutorChatWorkspace({
             </div>
           )}
 
-          <div className="border-t border-surface-4 p-3">
+          <div className="border-t border-border p-3">
             <div className="mb-2 flex flex-wrap gap-2">
               {QUICK_ACTIONS.map((a) => (
                 <Button
@@ -214,7 +214,7 @@ export function TutorChatWorkspace({
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="What are you stuck on?"
                   disabled={busy}
-                  className="border-2 border-surface-4 rounded-lg focus:border-primary focus:outline-none transition-colors"
+                  className="border-2 border-border rounded-lg focus:border-primary focus:outline-none transition-colors"
                 />
               </div>
               <div className="flex gap-2">

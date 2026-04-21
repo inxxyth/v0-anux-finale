@@ -4,6 +4,7 @@ import { TutorChatWorkspace, type TutorKnowledgePreview } from "@/components/das
 import { createClient } from "@/lib/supabase/server"
 import { getStudentIntelligenceProfile } from "@/lib/student-intelligence"
 import { searchSyllabusChunksForUser } from "@/lib/syllabus/search"
+import { materialTypography } from "@/lib/material-design"
 
 function toPreview(matches: Awaited<ReturnType<typeof searchSyllabusChunksForUser>>): TutorKnowledgePreview {
   return matches.map((m) => ({
@@ -30,8 +31,8 @@ export default async function TutorPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-black">Intelligence Tutor</h1>
-        <p className="text-sm font-medium text-muted-foreground">
+        <h1 className={materialTypography.headlineLarge}>Intelligence Tutor</h1>
+        <p className={materialTypography.bodyMedium + " text-muted-foreground"}>
           Your profile and live syllabus retrieval shape every system prompt.
         </p>
       </div>
