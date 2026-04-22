@@ -4,6 +4,7 @@ import { Header } from "@/components/marketing/header"
 import { HeroNew } from "@/components/marketing/hero-new"
 import { SocialProof } from "@/components/marketing/social-proof"
 import { FeatureShowcase } from "@/components/marketing/feature-showcase"
+import { Pricing } from "@/components/marketing/pricing"
 import { ConversionCTA } from "@/components/marketing/conversion-cta"
 import { Footer } from "@/components/marketing/footer"
 import { useEffect, useState } from "react"
@@ -37,6 +38,7 @@ export default function HomePage() {
       <HeroNew />
       <SocialProof />
       <FeatureShowcase />
+      <Pricing />
       <ConversionCTA />
       <Footer />
     </main>

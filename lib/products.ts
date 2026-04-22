@@ -9,17 +9,32 @@ export interface Plan {
 
 export const PLANS: Plan[] = [
   {
+    id: "free",
+    name: "Free",
+    description: "Get started with AI-powered learning basics",
+    priceInCents: 0,
+    interval: "month",
+    features: [
+      "AI Tutor (5 messages/day)",
+      "Basic Study Planner",
+      "Up to 50 Notes",
+      "Progress tracking",
+      "Mobile access",
+    ],
+  },
+  {
     id: "student",
     name: "Student",
     description: "Perfect for students looking to enhance their learning",
     priceInCents: 999,
     interval: "month",
     features: [
+      "Everything in Free",
+      "Unlimited AI Tutor",
+      "Full Study Planner",
+      "Unlimited Notes",
       "Access to all courses",
-      "AI Tutor (coming soon)",
-      "Study Planner",
-      "Progress tracking",
-      "Mobile access",
+      "Priority support",
     ],
   },
   {
@@ -31,10 +46,10 @@ export const PLANS: Plan[] = [
     features: [
       "Everything in Student",
       "Create unlimited classes",
-      "Quiz Generator (coming soon)",
+      "Quiz Generator",
       "Analytics dashboard",
-      "Priority support",
       "Custom branding",
+      "Priority support",
     ],
   },
 ]
