@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { BookOpen, Plus, FileText, Calendar, Users, Star, TrendingUp, Clock, Award, UserPlus, Settings } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { BookOpen, Plus, Users, UserPlus, Loader2 } from 'lucide-react';
 import { createClient } from '../../../lib/supabase/client';
 import { cn } from "@/lib/utils";
 import { JoinClassModal } from '@/components/classes/join-class-modal';
 import { CreateClassModal } from '@/components/classes/create-class-modal';
 import { useUserProfile } from '@/components/auth/role-middleware';
+import { materialCard, materialButton, materialIcon, materialTypography, dashboardComponents } from '@/lib/material-design';
 
 interface ClassData {
   id: string;
@@ -133,128 +135,175 @@ const Classes = () => {
 
   if (profileLoading || isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="border-[3px] border-foreground bg-background shadow-[6px_6px_0px_0px_#000000] p-8">
+      <div className="min-h-screen bg-surface-1 flex items-center justify-center">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className={cn(materialCard.elevated, "p-8")}
+        >
           <div className="flex items-center gap-4">
-            <div className="w-8 h-8 border-4 border-foreground border-t-transparent animate-spin"></div>
-            <span className="font-bold text-lg">Loading classes...</span>
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <span className={cn(materialTypography.bodyLarge, "text-foreground")}>Loading classes...</span>
           </div>
-        </div>
+        </motion.div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background p-6">
+    <div className="min-h-screen bg-surface-1 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* Header */}
-        <div className="border-[3px] border-foreground bg-background shadow-[6px_6px_0px_0px_#000000] p-6">
-          <div className="flex items-center justify-between">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className={cn(materialCard.elevated, "p-6")}
+        >
+          <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
-              <h1 className="text-3xl font-black">
+              <h1 className={cn(materialTypography.headlineLarge, "text-foreground")}>
                 {profile?.user_role === 'teacher' ? 'My Classes' : 'My Classes'}
               </h1>
-              <p className="text-muted-foreground">
+              <p className={cn(materialTypography.bodyLarge, "text-muted-foreground mt-1")}>
                 {profile?.user_role === 'teacher' 
                   ? 'Manage your courses, students, and teaching materials' 
                   : 'View your enrolled courses and join new classes'
                 }
               </p>
             </div>
-            <div className="flex gap-4">
+            <div className="flex gap-3">
               {profile?.user_role === 'student' ? (
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={() => setShowJoinModal(true)}
-                  className="border-[3px] border-foreground bg-primary text-primary-foreground font-bold shadow-[4px_4px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000000] transition-all flex items-center gap-2 px-6 py-2"
+                  className={cn(materialButton.contained, "flex items-center gap-2")}
                 >
                   <UserPlus className="w-4 h-4" />
                   Join Class
-                </button>
+                </motion.button>
               ) : (
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={() => setShowCreateModal(true)}
-                  className="border-[3px] border-foreground bg-primary text-primary-foreground font-bold shadow-[4px_4px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000000] transition-all flex items-center gap-2 px-6 py-2"
+                  className={cn(materialButton.contained, "flex items-center gap-2")}
                 >
                   <Plus className="w-4 h-4" />
                   Create Class
-                </button>
+                </motion.button>
               )}
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Classes Content */}
         {classes.length === 0 ? (
-          <div className="border-[3px] border-foreground bg-background shadow-[6px_6px_0px_0px_#000000] p-12 text-center">
-            <div className="w-16 h-16 border-4 border-foreground bg-secondary rounded-full flex items-center justify-center mx-auto mb-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className={cn(materialCard.elevated, "p-12 text-center")}
+          >
+            <div className={cn(materialIcon.large, "bg-secondary mx-auto mb-6")}>
               <BookOpen className="w-8 h-8 text-muted-foreground" />
             </div>
-            <h2 className="text-2xl font-black mb-4">
+            <h2 className={cn(materialTypography.headlineMedium, "mb-4 text-foreground")}>
               {profile?.user_role === 'student' ? 'No classes yet' : 'No classes created'}
             </h2>
-            <p className="text-muted-foreground mb-6">
+            <p className={cn(materialTypography.bodyLarge, "text-muted-foreground mb-6")}>
               {profile?.user_role === 'student' 
                 ? 'Join your first class using a class code from your teacher'
                 : 'Create your first class to get started'
               }
             </p>
             {profile?.user_role === 'student' ? (
-              <button
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => setShowJoinModal(true)}
-                className="border-[3px] border-foreground bg-primary text-primary-foreground font-bold shadow-[4px_4px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000000] transition-all"
+                className={cn(materialButton.contained)}
               >
                 Join Your First Class
-              </button>
+              </motion.button>
             ) : (
-              <button
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => setShowCreateModal(true)}
-                className="border-[3px] border-foreground bg-primary text-primary-foreground font-bold shadow-[4px_4px_0px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000000] transition-all"
+                className={cn(materialButton.contained)}
               >
                 Create Your First Class
-              </button>
+              </motion.button>
             )}
-          </div>
+          </motion.div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {classes.map((classData) => (
-              <div
+            {classes.map((classData, index) => (
+              <motion.div
                 key={classData.id}
-                className="border-[3px] border-foreground bg-background shadow-[6px_6px_0px_0px_#000000] p-6 hover:shadow-[8px_8px_0px_0px_#000000] transition-all cursor-pointer"
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+                whileHover={{ 
+                  y: -4,
+                  transition: { duration: 0.2 }
+                }}
+                className={cn(
+                  materialCard.elevated,
+                  materialCard.hover,
+                  "p-6 cursor-pointer"
+                )}
               >
                 <div className="flex items-start justify-between mb-4">
-                  <div className="w-12 h-12 border-4 border-foreground rounded flex items-center justify-center" style={{ backgroundColor: classData.color }}>
+                  <div 
+                    className={cn(materialIcon.medium, "rounded-xl")} 
+                    style={{ backgroundColor: classData.color }}
+                  >
                     <BookOpen className="w-6 h-6 text-white" />
                   </div>
                   {classData.class_code && (
-                    <span className="border-2 border-foreground bg-secondary px-2 py-1 text-xs font-bold">
+                    <span className="rounded-lg bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground">
                       {classData.class_code}
                     </span>
                   )}
                 </div>
                 
-                <h3 className="text-xl font-black mb-2">{classData.name}</h3>
-                <p className="text-muted-foreground text-sm mb-4">{classData.description}</p>
+                <h3 className={cn(materialTypography.titleLarge, "mb-2 text-foreground")}>{classData.name}</h3>
+                <p className={cn(materialTypography.bodyMedium, "text-muted-foreground mb-4")}>{classData.description}</p>
                 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="font-semibold">Teacher:</span>
-                    <span>{classData.teacher}</span>
+                    <span className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Teacher:</span>
+                    <span className={cn(materialTypography.bodyMedium)}>{classData.teacher}</span>
                   </div>
                   {classData.students !== undefined && (
                     <div className="flex items-center justify-between text-sm">
-                      <span className="font-semibold">Students:</span>
-                      <span>{classData.students}{classData.max_students ? `/${classData.max_students}` : ''}</span>
+                      <span className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Students:</span>
+                      <span className={cn(materialTypography.bodyMedium)}>
+                        <Users className="w-3 h-3 inline mr-1" />
+                        {classData.students}{classData.max_students ? `/${classData.max_students}` : ''}
+                      </span>
                     </div>
                   )}
                   {classData.progress !== undefined && (
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="font-semibold">Progress:</span>
-                      <span className="font-bold">{classData.progress}%</span>
+                    <div className="mt-3">
+                      <div className="flex items-center justify-between text-sm mb-1">
+                        <span className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Progress:</span>
+                        <span className={cn(materialTypography.labelMedium, "text-primary")}>{classData.progress}%</span>
+                      </div>
+                      <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                        <div 
+                          className="h-full bg-primary rounded-full transition-all duration-500"
+                          style={{ width: `${classData.progress}%` }}
+                        />
+                      </div>
                     </div>
                   )}
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         )}
