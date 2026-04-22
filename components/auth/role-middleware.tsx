@@ -13,6 +13,7 @@ interface UserProfile {
   full_name: string | null;
   user_role: 'student' | 'teacher';
   role_selected: boolean;
+  onboarding_completed?: boolean;
 }
 
 interface RoleMiddlewareProps {
@@ -49,7 +50,7 @@ export function RoleMiddleware({
         // Get user profile with role information
         const { data: profileData, error: profileError } = await supabase
           .from('profiles')
-          .select('id, email, full_name, user_role, role_selected')
+          .select('id, email, full_name, user_role, role_selected, onboarding_completed')
           .eq('id', user.id)
           .single();
 
@@ -102,6 +103,15 @@ export function RoleMiddleware({
       return;
     }
 
+    // Check if onboarding is required but not completed (only after role is selected)
+    if (profile.role_selected && !profile.onboarding_completed) {
+      // Skip onboarding check for onboarding page itself
+      if (pathname !== '/onboarding') {
+        router.push('/onboarding');
+        return;
+      }
+    }
+
     // Check if user has required role for this route
     if (allowedRoles && !allowedRoles.includes(profile.user_role)) {
       // Redirect to appropriate dashboard based on role
@@ -148,7 +158,7 @@ export function useUserProfile() {
 
       const { data: profileData } = await supabase
         .from('profiles')
-        .select('id, email, full_name, user_role, role_selected')
+        .select('id, email, full_name, user_role, role_selected, onboarding_completed')
         .eq('id', user.id)
         .single();
 

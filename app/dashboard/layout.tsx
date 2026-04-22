@@ -47,7 +47,7 @@ export default async function DashboardLayout({
           </main>
         </div>
 
-        <MobileBottomNav />
+        <MobileBottomNav profile={profile} />
         <CommandPalette />
       </div>
     </RoleMiddleware>
