@@ -6,7 +6,6 @@ import { Brain, FileText, Target, TrendingUp, Users, Clock, Zap, Lightbulb, Chec
 import { createClient } from '@/lib/supabase/client';
 import { cn } from "@/lib/utils";
 import { useUserProfile } from '@/components/auth/role-middleware';
-import { useUserClasses } from '@/lib/hooks/use-user-data';
 import { toast } from 'sonner';
 import { materialCard, materialButton, materialIcon, materialTypography, dashboardComponents } from '@/lib/material-design';
 
@@ -36,21 +35,38 @@ interface AIAssignmentSuggestion {
 
 export function AssignmentCreator() {
   const { profile } = useUserProfile();
-  const { data: classes, isLoading: classesLoading } = useUserClasses();
   const [templates, setTemplates] = useState<AssignmentTemplate[]>([]);
   const [aiSuggestion, setAiSuggestion] = useState<AIAssignmentSuggestion | null>(null);
   const [selectedClass, setSelectedClass] = useState<string>('');
   const [topic, setTopic] = useState('');
   const [assignmentType, setAssignmentType] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [classes, setClasses] = useState<any[]>([]);
 
   useEffect(() => {
     if (profile?.user_role === 'teacher') {
+      fetchClasses();
       generateTemplates();
     }
   }, [profile]);
 
-  
+  const fetchClasses = async () => {
+    if (!profile) return;
+
+    try {
+      const supabase = createClient();
+      const { data } = await supabase
+        .from('classes')
+        .select('id, name, subject')
+        .eq('teacher_id', profile.id)
+        .eq('is_active', true);
+
+      setClasses(data || []);
+    } catch (error) {
+      console.error('Error fetching classes:', error);
+    }
+  };
+
   const generateTemplates = () => {
     const aiTemplates: AssignmentTemplate[] = [
       {
@@ -256,13 +272,11 @@ export function AssignmentCreator() {
             <select
               value={selectedClass}
               onChange={(e) => setSelectedClass(e.target.value)}
-              className="w-full p-3 border border-border rounded-lg"
+              className="w-full border-2 border-surface-4 rounded-lg p-3 focus:border-primary focus:outline-none transition-colors"
             >
-              <option value="">Select a class</option>
-              {classes && classes.map((cls) => (
-                <option key={cls.id} value={cls.id}>
-                  {cls.name} - {cls.subject}
-                </option>
+              <option value="">Choose a class...</option>
+              {classes.map(cls => (
+                <option key={cls.id} value={cls.id}>{cls.name} - {cls.subject}</option>
               ))}
             </select>
           </div>

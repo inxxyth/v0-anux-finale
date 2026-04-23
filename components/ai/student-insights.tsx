@@ -6,7 +6,6 @@ import { Brain, Users, TrendingUp, AlertTriangle, Target, Clock, Award, Eye, Lig
 import { createClient } from '@/lib/supabase/client';
 import { cn } from "@/lib/utils";
 import { useUserProfile } from '@/components/auth/role-middleware';
-import { useUserClasses, useUserGrades, useUserAnalytics } from '@/lib/hooks/use-user-data';
 import { materialCard, materialButton, materialIcon, materialTypography, dashboardComponents } from '@/lib/material-design';
 
 interface StudentInsight {
@@ -34,13 +33,17 @@ interface ClassAnalytics {
 
 export function StudentInsights() {
   const { profile } = useUserProfile();
-  const { data: classes, isLoading: classesLoading } = useUserClasses();
-  const { data: grades } = useUserGrades();
-  const { data: analytics } = useUserAnalytics();
   const [selectedClass, setSelectedClass] = useState<string>('');
   const [studentInsights, setStudentInsights] = useState<StudentInsight[]>([]);
   const [classAnalytics, setClassAnalytics] = useState<ClassAnalytics | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [classes, setClasses] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (profile?.user_role === 'teacher') {
+      fetchClasses();
+    }
+  }, [profile]);
 
   useEffect(() => {
     if (selectedClass && profile?.user_role === 'teacher') {
@@ -48,7 +51,26 @@ export function StudentInsights() {
     }
   }, [selectedClass, profile]);
 
-  
+  const fetchClasses = async () => {
+    if (!profile) return;
+
+    try {
+      const supabase = createClient();
+      const { data } = await supabase
+        .from('classes')
+        .select('id, name, subject, current_students')
+        .eq('teacher_id', profile.id)
+        .eq('is_active', true);
+
+      setClasses(data || []);
+      if (data && data.length > 0) {
+        setSelectedClass(data[0].id);
+      }
+    } catch (error) {
+      console.error('Error fetching classes:', error);
+    }
+  };
+
   const fetchStudentInsights = async () => {
     if (!selectedClass || !profile) return;
 

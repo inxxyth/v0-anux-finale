@@ -6,7 +6,6 @@ import { BarChart3, Users, TrendingUp, BookOpen, Calendar, Award, Clock, Target 
 import { createClient } from '@/lib/supabase/client';
 import { cn } from "@/lib/utils";
 import { useUserProfile } from '@/components/auth/role-middleware';
-import { useUserClasses, useUserAnalytics, useUserGrades, useUserAssignments } from '@/lib/hooks/use-user-data';
 import { materialCard, materialIcon, materialTypography, dashboardComponents } from '@/lib/material-design';
 
 interface AnalyticsData {
@@ -29,106 +28,81 @@ interface AnalyticsData {
 
 export default function AnalyticsPage() {
   const { profile, isLoading: profileLoading } = useUserProfile();
-  const { data: classes, isLoading: classesLoading } = useUserClasses();
-  const { data: analytics, isLoading: analyticsLoading } = useUserAnalytics();
-  const { data: grades, isLoading: gradesLoading } = useUserGrades();
-  const { data: assignments, isLoading: assignmentsLoading } = useUserAssignments();
+  const [analytics, setAnalytics] = useState<AnalyticsData>({
+    totalClasses: 0,
+    totalStudents: 0,
+    averageProgress: 0,
+    completionRate: 0,
+    recentActivity: [],
+    classPerformance: []
+  });
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (!profileLoading && profile?.user_role !== 'teacher') {
+    if (!profileLoading && profile?.user_role === 'teacher') {
+      fetchAnalytics();
+    } else if (!profileLoading && profile?.user_role !== 'teacher') {
       // Redirect non-teachers away from analytics
       window.location.href = '/dashboard';
     }
   }, [profile, profileLoading]);
 
-  const isLoading = profileLoading || classesLoading || analyticsLoading || gradesLoading || assignmentsLoading;
+  const fetchAnalytics = async () => {
+    if (!profile) return;
 
-  // Process real analytics data for teachers
-  const processTeacherAnalytics = (): AnalyticsData => {
-    if (!classes || !profile) {
-      return {
-        totalClasses: 0,
-        totalStudents: 0,
-        averageProgress: 0,
-        completionRate: 0,
-        recentActivity: [],
-        classPerformance: []
-      };
+    setIsLoading(true);
+    try {
+      const supabase = createClient();
+
+      // Fetch teacher's classes and their analytics
+      const { data: classes } = await supabase
+        .from('classes')
+        .select('*')
+        .eq('teacher_id', profile.id)
+        .eq('is_active', true);
+
+      if (classes) {
+        // Calculate basic metrics
+        const totalClasses = classes.length;
+        const totalStudents = classes.reduce((sum, cls) => sum + (cls.current_students || 0), 0);
+        
+        // Mock analytics data for now
+        setAnalytics({
+          totalClasses,
+          totalStudents,
+          averageProgress: 72,
+          completionRate: 85,
+          recentActivity: [
+            {
+              type: 'student_joined',
+              message: 'John Doe joined Advanced Mathematics',
+              timestamp: '2 hours ago'
+            },
+            {
+              type: 'assignment_completed',
+              message: '5 students completed Chapter 3 Quiz',
+              timestamp: '4 hours ago'
+            },
+            {
+              type: 'class_created',
+              message: 'Physics Fundamentals was created',
+              timestamp: '1 day ago'
+            }
+          ],
+          classPerformance: classes.map(cls => ({
+            className: cls.name,
+            students: cls.current_students || 0,
+            avgProgress: Math.floor(Math.random() * 30) + 60,
+            completionRate: Math.floor(Math.random() * 20) + 75
+          }))
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching analytics:', error);
+    } finally {
+      setIsLoading(false);
     }
-
-    // Calculate total students across all classes
-    const totalStudents = classes.reduce((sum, cls) => sum + cls.current_students, 0);
-
-    // Calculate class performance data
-    const classPerformance = classes.map(cls => {
-      const classAssignments = assignments?.filter(a => a.class_id === cls.id) || [];
-      const classGrades = grades?.filter(g => 
-        classAssignments.some(a => a.id === g.assignment_id)
-      ) || [];
-      
-      // Calculate average progress based on grades
-      const avgProgress = classGrades.length > 0 ? 
-        classGrades.reduce((sum, g) => sum + g.percentage, 0) / classGrades.length : 0;
-      
-      // Calculate completion rate based on graded assignments
-      const completionRate = classAssignments.length > 0 ? 
-        (classGrades.filter(g => g.status === 'graded').length / classAssignments.length) * 100 : 0;
-
-      return {
-        className: cls.name,
-        students: cls.current_students,
-        avgProgress: Math.round(avgProgress),
-        completionRate: Math.round(completionRate)
-      };
-    });
-
-    // Calculate overall averages
-    const averageProgress = classPerformance.length > 0 ?
-      classPerformance.reduce((sum, cp) => sum + cp.avgProgress, 0) / classPerformance.length : 0;
-    
-    const completionRate = classPerformance.length > 0 ?
-      classPerformance.reduce((sum, cp) => sum + cp.completionRate, 0) / classPerformance.length : 0;
-
-    // Generate recent activity based on real data
-    const recentActivity = [
-      ...(assignments?.slice(-2).map(a => ({
-        type: 'assignment_created' as const,
-        message: `New assignment "${a.title}" created`,
-        timestamp: getTimeAgo(new Date(a.created_at))
-      })) || []),
-      ...(grades?.slice(-2).map(g => ({
-        type: 'assignment_completed' as const,
-        message: `Student completed ${g.assignments?.title || 'assignment'}`,
-        timestamp: getTimeAgo(new Date(g.created_at))
-      })) || []),
-      ...(classes?.slice(-1).map(c => ({
-        type: 'class_created' as const,
-        message: `Class "${c.name}" created`,
-        timestamp: getTimeAgo(new Date(c.created_at))
-      })) || [])
-    ].slice(0, 5);
-
-    return {
-      totalClasses: classes.length,
-      totalStudents,
-      averageProgress: Math.round(averageProgress),
-      completionRate: Math.round(completionRate),
-      recentActivity,
-      classPerformance
-    };
   };
-
-  const analyticsData = processTeacherAnalytics();
-
-  function getTimeAgo(date: Date): string {
-    const now = new Date();
-    const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-    
-    if (diffInSeconds < 60) return 'Just now';
-    if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} minutes ago`;
-    if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} hours ago`;
-    return `${Math.floor(diffInSeconds / 86400)} days ago`;
-  }
 
   if (profileLoading || isLoading) {
     return (
@@ -176,10 +150,10 @@ export default function AnalyticsPage() {
         {/* Key Metrics - Material Design */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {[
-            { icon: BookOpen, value: analyticsData.totalClasses, label: "Total Classes", sublabel: "Active classes", color: "bg-primary" },
-            { icon: Users, value: analyticsData.totalStudents, label: "Total Students", sublabel: "Across all classes", color: "bg-success" },
-            { icon: TrendingUp, value: `${analyticsData.averageProgress}%`, label: "Average Progress", sublabel: "Student completion", color: "bg-purple-500" },
-            { icon: Target, value: `${analyticsData.completionRate}%`, label: "Completion Rate", sublabel: "Assignment completion", color: "bg-amber-500" }
+            { icon: BookOpen, value: analytics.totalClasses, label: "Total Classes", sublabel: "Active classes", color: "bg-primary" },
+            { icon: Users, value: analytics.totalStudents, label: "Total Students", sublabel: "Across all classes", color: "bg-success" },
+            { icon: TrendingUp, value: `${analytics.averageProgress}%`, label: "Average Progress", sublabel: "Student completion", color: "bg-purple-500" },
+            { icon: Target, value: `${analytics.completionRate}%`, label: "Completion Rate", sublabel: "Assignment completion", color: "bg-amber-500" }
           ].map((metric, index) => (
             <motion.div
               key={metric.label}
@@ -209,7 +183,7 @@ export default function AnalyticsPage() {
         >
           <h2 className={cn(materialTypography.headlineMedium, "mb-6")}>Recent Activity</h2>
           <div className="space-y-4">
-            {analyticsData.recentActivity.map((activity, index) => (
+            {analytics.recentActivity.map((activity, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, x: -10 }}
@@ -245,7 +219,7 @@ export default function AnalyticsPage() {
         >
           <h2 className={cn(materialTypography.headlineMedium, "mb-6")}>Class Performance</h2>
           <div className="space-y-4">
-            {analyticsData.classPerformance.map((classPerf, index) => (
+            {analytics.classPerformance.map((classPerf, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 10 }}

@@ -5,7 +5,6 @@ import { motion } from 'framer-motion';
 import { createClient } from '../../../lib/supabase/client';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { cn } from '@/lib/utils';
-import { useUserGrades, useUserAnalytics, useUserAssignments } from '@/lib/hooks/use-user-data';
 import { materialCard, materialButton, materialIcon, materialTypography, dashboardComponents } from '@/lib/material-design';
 
 interface Assignment {
@@ -14,7 +13,7 @@ interface Assignment {
   className: string;
   dueDate: string;
   score?: number;
-  status: 'graded' | 'pending' | 'missing' | 'excused';
+  status: 'graded' | 'pending' | 'missing';
 }
 
 interface SubjectData {
@@ -36,132 +35,97 @@ interface GradesData {
 }
 
 const Grades = () => {
-  const { data: grades, isLoading: gradesLoading } = useUserGrades();
-  const { data: analytics, isLoading: analyticsLoading } = useUserAnalytics();
-  const { data: assignments, isLoading: assignmentsLoading } = useUserAssignments();
+  const [gradesData, setGradesData] = useState<GradesData>({
+    gpa: 3.7,
+    subjects: [
+      {
+        name: 'Mathematics',
+        average: 92,
+        trend: 'up',
+        trendValue: 5,
+        teacher: 'Ms. Johnson',
+        color: '#3B82F6',
+        assignments: [
+          { id: '1', name: 'Calculus Quiz', className: 'Mathematics', dueDate: '2024-04-15', score: 88, status: 'graded' },
+          { id: '2', name: 'Algebra Test', className: 'Mathematics', dueDate: '2024-04-10', score: 95, status: 'graded' },
+          { id: '3', name: 'Geometry Project', className: 'Mathematics', dueDate: '2024-04-20', score: undefined, status: 'pending' }
+        ],
+        history: [
+          { date: 'Jan', score: 85 },
+          { date: 'Feb', score: 88 },
+          { date: 'Mar', score: 92 }
+        ]
+      },
+      {
+        name: 'Physics',
+        average: 78,
+        trend: 'down',
+        trendValue: -3,
+        teacher: 'Dr. Smith',
+        color: '#10B981',
+        assignments: [
+          { id: '4', name: 'Mechanics Lab', className: 'Physics', dueDate: '2024-04-12', score: 82, status: 'graded' },
+          { id: '5', name: 'Waves Quiz', className: 'Physics', dueDate: '2024-04-08', score: 75, status: 'graded' },
+          { id: '6', name: 'Optics Test', className: 'Physics', dueDate: '2024-04-18', score: undefined, status: 'pending' }
+        ],
+        history: [
+          { date: 'Jan', score: 82 },
+          { date: 'Feb', score: 80 },
+          { date: 'Mar', score: 78 }
+        ]
+      },
+      {
+        name: 'Literature',
+        average: 85,
+        trend: 'stable',
+        trendValue: 0,
+        teacher: 'Ms. Davis',
+        color: '#8B5CF6',
+        assignments: [
+          { id: '7', name: 'Essay Assignment', className: 'Literature', dueDate: '2024-04-14', score: 87, status: 'graded' },
+          { id: '8', name: 'Poetry Analysis', className: 'Literature', dueDate: '2024-04-09', score: 83, status: 'graded' },
+          { id: '9', name: 'Book Report', className: 'Literature', dueDate: '2024-04-22', score: undefined, status: 'pending' }
+        ],
+        history: [
+          { date: 'Jan', score: 84 },
+          { date: 'Feb', score: 86 },
+          { date: 'Mar', score: 85 }
+        ]
+      },
+      {
+        name: 'Chemistry',
+        average: 88,
+        trend: 'up',
+        trendValue: 7,
+        teacher: 'Dr. Brown',
+        color: '#EF4444',
+        assignments: [
+          { id: '10', name: 'Organic Chemistry Quiz', className: 'Chemistry', dueDate: '2024-04-13', score: 91, status: 'graded' },
+          { id: '11', name: 'Lab Report', className: 'Chemistry', dueDate: '2024-04-07', score: 85, status: 'graded' },
+          { id: '12', name: 'Final Exam', className: 'Chemistry', dueDate: '2024-04-25', score: undefined, status: 'pending' }
+        ],
+        history: [
+          { date: 'Jan', score: 80 },
+          { date: 'Feb', score: 84 },
+          { date: 'Mar', score: 88 }
+        ]
+      }
+    ],
+    overallProgress: [
+      { date: 'Jan', score: 82 },
+      { date: 'Feb', score: 84 },
+      { date: 'Mar', score: 86 }
+    ],
+    aiInsights: [
+      'Your strongest subject is Mathematics with 92% average',
+      'You tend to perform better earlier in the week',
+      'Your Physics scores improve when you use the AI tutor beforehand',
+      'Recommended: Spend more time on Physics before upcoming exam'
+    ]
+  });
+
   const [selectedSubject, setSelectedSubject] = useState<SubjectData | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'assignments' | 'progress'>('overview');
-
-  // Process real grades data
-  const processGradesData = (): GradesData => {
-    if (!grades || grades.length === 0) {
-      return {
-        gpa: 0,
-        subjects: [],
-        overallProgress: [],
-        aiInsights: ["No grades available yet. Complete some assignments to see your progress!"]
-      };
-    }
-
-    // Group grades by subject
-    const subjectGroups = grades.reduce((acc, grade) => {
-      const subject = grade.assignments?.classes?.subject || 'Unknown';
-      if (!acc[subject]) {
-        acc[subject] = [];
-      }
-      acc[subject].push(grade);
-      return acc;
-    }, {} as Record<string, typeof grades>);
-
-    // Calculate subject data
-    const subjects: SubjectData[] = Object.entries(subjectGroups).map(([subjectName, subjectGrades], index) => {
-      const average = subjectGrades.reduce((sum, g) => sum + g.percentage, 0) / subjectGrades.length;
-      
-      // Calculate trend (simple comparison of recent vs older grades)
-      const sortedGrades = subjectGrades.sort((a, b) => 
-        new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-      );
-      const recentGrades = sortedGrades.slice(-3);
-      const olderGrades = sortedGrades.slice(0, -3);
-      const recentAvg = recentGrades.reduce((sum, g) => sum + g.percentage, 0) / recentGrades.length;
-      const olderAvg = olderGrades.length > 0 ? 
-        olderGrades.reduce((sum, g) => sum + g.percentage, 0) / olderGrades.length : recentAvg;
-      
-      const trendValue = recentAvg - olderAvg;
-      let trend: 'up' | 'down' | 'stable' = 'stable';
-      if (trendValue > 2) trend = 'up';
-      else if (trendValue < -2) trend = 'down';
-
-      // Create assignment data
-      const assignmentsData: Assignment[] = subjectGrades.map(g => ({
-        id: g.id,
-        name: g.assignments?.title || 'Assignment',
-        className: subjectName,
-        dueDate: g.assignments?.due_date || '',
-        score: g.score,
-        status: g.status
-      }));
-
-      // Create history data
-      const history = sortedGrades.map(g => ({
-        date: new Date(g.created_at).toISOString().split('T')[0],
-        score: g.percentage
-      }));
-
-      const colors = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
-      
-      return {
-        name: subjectName,
-        average: Math.round(average),
-        trend,
-        trendValue: Math.round(trendValue),
-        teacher: 'Teacher', // Would need to fetch from assignments
-        color: colors[index % colors.length],
-        assignments: assignmentsData,
-        history
-      };
-    });
-
-    // Calculate overall GPA (assuming 4.0 scale)
-    const totalPercentage = subjects.reduce((sum, s) => sum + s.average, 0);
-    const averagePercentage = subjects.length > 0 ? totalPercentage / subjects.length : 0;
-    const gpa = (averagePercentage / 100) * 4.0;
-
-    // Create overall progress
-    const allGradesSorted = grades.sort((a, b) => 
-      new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-    );
-    
-    const overallProgress = allGradesSorted.reduce((acc, grade, index) => {
-      if (index % 3 === 0) { // Sample every 3rd grade for progress chart
-        const runningAverage = grades.slice(0, index + 1)
-          .reduce((sum, g) => sum + g.percentage, 0) / (index + 1);
-        acc.push({
-          date: new Date(grade.created_at).toISOString().split('T')[0],
-          score: Math.round(runningAverage)
-        });
-      }
-      return acc;
-    }, [] as { date: string; score: number }[]);
-
-    // Generate AI insights based on real data
-    const aiInsights = [
-      averagePercentage > 90 ? "Excellent work! You're performing at an outstanding level." :
-      averagePercentage > 80 ? "Great job! Your performance is consistently strong." :
-      averagePercentage > 70 ? "Good progress! Keep working to improve further." :
-      "There's room for improvement. Consider reaching out for help.",
-      
-      subjects.some(s => s.trend === 'up') ? 
-        `Your performance in ${subjects.filter(s => s.trend === 'up').map(s => s.name).join(' and ')} is improving!` :
-        "Focus on consistent practice to see improvement trends.",
-      
-      subjects.some(s => s.trend === 'down') ? 
-        `Consider extra help for ${subjects.filter(s => s.trend === 'down').map(s => s.name).join(' and ')}.` :
-        "Maintain your current study habits.",
-      
-      `You have ${subjects.filter(s => s.assignments.some(a => a.status === 'pending')).length} subjects with pending assignments.`
-    ];
-
-    return {
-      gpa: Math.round(gpa * 100) / 100,
-      subjects,
-      overallProgress,
-      aiInsights
-    };
-  };
-
-  const gradesData = processGradesData();
-  const isLoading = gradesLoading || analyticsLoading || assignmentsLoading;
   const [filters, setFilters] = useState({
     class: 'all',
     status: 'all',
