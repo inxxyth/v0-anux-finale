@@ -6,6 +6,7 @@ import { Toaster } from "sonner"
 import "./globals.css"
 
 import { Montserrat } from "next/font/google"
+import { QueryClientProviderWrapper } from "@/components/providers/query-client-provider"
 
 const _montserrat = Montserrat({
   subsets: ["latin"],
@@ -62,21 +63,23 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`font-sans antialiased ${_montserrat.className}`}>
-        {children}
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            classNames: {
-              toast: "border-4 border-foreground shadow-[4px_4px_0px_0px_#000000] font-bold rounded-none",
-              title: "font-black",
-              description: "font-medium text-muted-foreground",
-              success: "bg-green-50",
-              error: "bg-destructive/10",
-              info: "bg-secondary",
-            },
-          }}
-        />
-        <Analytics />
+        <QueryClientProviderWrapper>
+          {children}
+          <Toaster
+            position="top-right"
+            toastOptions={{
+              classNames: {
+                toast: "border-4 border-foreground shadow-[4px_4px_0px_0px_#000000] font-bold rounded-none",
+                title: "font-black",
+                description: "font-medium text-muted-foreground",
+                success: "bg-green-50",
+                error: "bg-destructive/10",
+                info: "bg-secondary",
+              },
+            }}
+          />
+          <Analytics />
+        </QueryClientProviderWrapper>
       </body>
     </html>
   )

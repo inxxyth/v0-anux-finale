@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 import { JoinClassModal } from '@/components/classes/join-class-modal';
 import { CreateClassModal } from '@/components/classes/create-class-modal';
 import { useUserProfile } from '@/components/auth/role-middleware';
+import { useUserClasses, useUserAssignments, useUserGrades } from '@/lib/hooks/use-user-data';
+import { EmptyClasses, LoadingState } from '@/components/ui/empty-states';
 import { materialCard, materialButton, materialIcon, materialTypography, dashboardComponents } from '@/lib/material-design';
 
 interface ClassData {
@@ -31,121 +33,103 @@ interface ClassData {
 
 const Classes = () => {
   const { profile, isLoading: profileLoading } = useUserProfile();
-  const [classes, setClasses] = useState<ClassData[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: classesData, isLoading: classesLoading, refetch: refetchClasses } = useUserClasses();
+  const { data: assignments } = useUserAssignments();
+  const { data: grades } = useUserGrades();
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [refreshKey, setRefreshKey] = useState(0);
 
-  useEffect(() => {
-    if (!profileLoading && profile) {
-      fetchClasses();
-    }
-  }, [profile, profileLoading, refreshKey]);
+  // Process classes data to calculate real metrics
+  const classes = classesData?.map(cls => {
+    const classAssignments = assignments?.filter(a => a.class_id === cls.id) || [];
+    const classGrades = grades?.filter(g => 
+      classAssignments.some(a => a.id === g.assignment_id)
+    ) || [];
+    
+    // Calculate real progress based on completed assignments
+    const totalAssignments = classAssignments.length;
+    const completedAssignments = classGrades.filter(g => g.status === 'graded').length;
+    const progress = totalAssignments > 0 ? (completedAssignments / totalAssignments) * 100 : 0;
+    
+    // Calculate materials count (notes for this class)
+    const materialsCount = 0; // Would need to fetch from notes table
+    
+    // Find next upcoming class time (placeholder for now)
+    const nextClass = 'Scheduled'; // Would need schedule data
+    
+    return {
+      id: cls.id.toString(),
+      name: cls.name,
+      subject: cls.subject,
+      teacher: profile?.user_role === 'teacher' ? profile.full_name || 'You' : 'Teacher',
+      description: cls.description || '',
+      class_code: cls.class_code,
+      color: profile?.user_role === 'teacher' ? '#10B981' : '#3B82F6',
+      progress: Math.round(progress),
+      totalAssignments,
+      completedAssignments,
+      nextClass,
+      materials: materialsCount,
+      students: cls.current_students,
+      max_students: cls.max_students,
+      is_active: cls.is_active,
+      created_at: cls.created_at,
+    };
+  }) || [];
 
-  const fetchClasses = async () => {
-    if (!profile) return;
-
-    setIsLoading(true);
-    try {
-      const supabase = createClient();
-
-      if (profile.user_role === 'student') {
-        // Fetch classes the student is enrolled in
-        const { data: enrollments } = await supabase
-          .from('student_classes')
-          .select(`
-            class_id,
-            joined_at,
-            classes (
-              id,
-              name,
-              subject,
-              description,
-              class_code,
-              is_active,
-              current_students,
-              max_students,
-              created_at,
-              profiles!classes_teacher_id_fkey (
-                full_name
-              )
-            )
-          `)
-          .eq('student_id', profile.id)
-          .eq('is_active', true);
-
-        if (enrollments) {
-          const transformedClasses = enrollments.map((enrollment: any) => ({
-            id: enrollment.classes.id,
-            name: enrollment.classes.name,
-            subject: enrollment.classes.subject,
-            teacher: enrollment.classes.profiles?.full_name || 'Unknown Teacher',
-            description: enrollment.classes.description,
-            class_code: enrollment.classes.class_code,
-            color: '#3B82F6',
-            progress: Math.floor(Math.random() * 40) + 60,
-            totalAssignments: Math.floor(Math.random() * 5) + 8,
-            completedAssignments: Math.floor(Math.random() * 4) + 4,
-            nextClass: 'Today, 2:00 PM',
-            materials: Math.floor(Math.random() * 10) + 15,
-            students: enrollment.classes.current_students,
-            max_students: enrollment.classes.max_students,
-            is_active: enrollment.classes.is_active,
-            created_at: enrollment.classes.created_at,
-          }));
-          setClasses(transformedClasses);
-        }
-      } else if (profile.user_role === 'teacher') {
-        // Fetch classes the teacher created
-        const { data: teacherClasses } = await supabase
-          .from('classes')
-          .select('*')
-          .eq('teacher_id', profile.id)
-          .eq('is_active', true);
-
-        if (teacherClasses) {
-          const transformedClasses = teacherClasses.map((cls: any) => ({
-            id: cls.id,
-            name: cls.name,
-            subject: cls.subject,
-            teacher: profile.full_name || 'You',
-            description: cls.description,
-            class_code: cls.class_code,
-            color: '#10B981',
-            students: cls.current_students,
-            max_students: cls.max_students,
-            is_active: cls.is_active,
-            created_at: cls.created_at,
-          }));
-          setClasses(transformedClasses);
-        }
-      }
-    } catch (error) {
-      console.error('Error fetching classes:', error);
-      setClasses([]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const isLoading = profileLoading || classesLoading;
 
   const handleJoinSuccess = () => {
-    setRefreshKey(prev => prev + 1);
+    refetchClasses();
   };
 
   if (profileLoading || isLoading) {
     return (
       <div className="min-h-screen bg-surface-1 flex items-center justify-center">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className={cn(materialCard.elevated, "p-8")}
-        >
-          <div className="flex items-center gap-4">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-            <span className={cn(materialTypography.bodyLarge, "text-foreground")}>Loading classes...</span>
-          </div>
-        </motion.div>
+        <LoadingState message="Loading classes..." />
+      </div>
+    );
+  }
+
+  // Handle empty state for no classes
+  if (!classes || classes.length === 0) {
+    return (
+      <div className="min-h-screen bg-surface-1 p-6">
+        <div className="max-w-7xl mx-auto space-y-6">
+          {/* Header */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className={cn(materialCard.elevated, "p-6")}
+          >
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div>
+                <h1 className={cn(materialTypography.headlineLarge, "text-foreground")}>
+                  {profile?.user_role === 'teacher' ? 'My Classes' : 'My Classes'}
+                </h1>
+                <p className={cn(materialTypography.bodyLarge, "text-muted-foreground mt-1")}>
+                  {profile?.user_role === 'teacher' 
+                    ? 'Manage your courses, students, and teaching materials' 
+                    : 'View your enrolled courses and join new classes'
+                  }
+                </p>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Empty State */}
+          <EmptyClasses
+            role={profile?.user_role as 'student' | 'teacher'}
+            onAction={() => {
+              if (profile?.user_role === 'student') {
+                setShowJoinModal(true);
+              } else {
+                setShowCreateModal(true);
+              }
+            }}
+          />
+        </div>
       </div>
     );
   }

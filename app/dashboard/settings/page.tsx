@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { createClient } from '../../../lib/supabase/client';
 import { cn } from "@/lib/utils";
+import { useUserProfile } from '@/components/auth/role-middleware';
 import { materialCard, materialButton, materialTypography, dashboardComponents } from '@/lib/material-design';
 import { 
   User, 
@@ -72,6 +73,7 @@ interface SettingsData {
 }
 
 const Settings = () => {
+  const { profile, isLoading: profileLoading, refetch: refetchProfile } = useUserProfile();
   const [activeTab, setActiveTab] = useState<'profile' | 'notifications' | 'appearance' | 'privacy' | 'study' | 'account'>('profile');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -79,14 +81,32 @@ const Settings = () => {
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
+  // Update settings when profile loads
+  useEffect(() => {
+    if (profile) {
+      setSettings(prev => ({
+        ...prev,
+        profile: {
+          fullName: profile.full_name || '',
+          email: profile.email || '',
+          avatar: '', // avatar_url not in UserProfile interface yet
+          bio: '',
+          location: '',
+          website: ''
+        }
+      }));
+    }
+  }, [profile]);
+
+  // Initialize settings with default values
   const [settings, setSettings] = useState<SettingsData>({
     profile: {
-      fullName: 'Alex Johnson',
-      email: 'alex.johnson@example.com',
+      fullName: '',
+      email: '',
       avatar: '',
-      bio: 'Passionate learner exploring mathematics and physics',
-      location: 'San Francisco, CA',
-      website: 'https://alexjohnson.dev'
+      bio: '',
+      location: '',
+      website: ''
     },
     notifications: {
       email: true,
@@ -129,40 +149,36 @@ const Settings = () => {
 
   const supabase = createClient();
 
-  useEffect(() => {
-    const fetchUserData = async () => {
-      setLoading(true);
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          setSettings(prev => ({
-            ...prev,
-            profile: {
-              ...prev.profile,
-              email: user.email || '',
-              fullName: user.user_metadata?.full_name || prev.profile.fullName
-            }
-          }));
-        }
-      } catch (error) {
-        console.error('Error fetching user data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUserData();
-  }, []);
-
   const saveSettings = async (section: keyof SettingsData) => {
     setSaving(true);
     setMessage(null);
 
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      if (section === 'profile' && profile) {
+        // Save real profile data to database
+        const { error } = await supabase
+          .from('profiles')
+          .update({
+            full_name: settings.profile.fullName,
+            avatar_url: settings.profile.avatar
+            // Note: bio, location, website would need to be added to profiles table
+          })
+          .eq('id', profile.id);
+
+        if (error) {
+          throw error;
+        }
+
+        // Refetch profile to update cache
+        await refetchProfile();
+      } else {
+        // For other sections, simulate API call (would need separate tables)
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+
       setMessage({ type: 'success', text: 'Settings saved successfully' });
     } catch (error) {
+      console.error('Error saving settings:', error);
       setMessage({ type: 'error', text: 'Failed to save settings' });
     } finally {
       setSaving(false);
