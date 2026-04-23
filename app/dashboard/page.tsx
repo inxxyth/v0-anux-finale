@@ -16,45 +16,76 @@ import {
   CheckCircle,
   AlertCircle,
   BarChart3,
-  Users,
   FileText,
   Sparkles
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
-import { createClient } from "@/lib/supabase/client";
-import { useUserProfile } from '@/components/auth/role-middleware';
 import { ClassRecommendations } from '@/components/ai/class-recommendations';
 import { ProgressTracker } from '@/components/ai/progress-tracker';
 import { dashboardComponents, materialCard, materialButton, materialIcon, materialTypography } from '@/lib/material-design';
+import { 
+  useProfile, 
+  useStudentDashboardStats, 
+  useTeacherDashboardStats,
+  useActivityLog,
+  useUpcomingAssignments,
+  useUserStreak
+} from '@/lib/hooks/use-data';
+import { format, formatDistanceToNow, isPast, isTomorrow, isWithinInterval, addDays } from 'date-fns';
 
 const Dashboard = () => {
-  const [loading, setLoading] = useState(true);
-  const [userName, setUserName] = useState('Student');
   const [timeOfDay, setTimeOfDay] = useState('');
-  const [animatedNumbers, setAnimatedNumbers] = useState({
-    classes: 0,
-    tasks: 0,
-    hours: 0,
-    conversations: 0
-  });
+  
+  // Fetch real data using hooks
+  const { data: profile, isLoading: profileLoading } = useProfile();
+  const { data: studentStats, isLoading: studentStatsLoading } = useStudentDashboardStats();
+  const { data: teacherStats, isLoading: teacherStatsLoading } = useTeacherDashboardStats();
+  const { data: activities, isLoading: activitiesLoading } = useActivityLog(5);
+  const { data: upcomingAssignments, isLoading: assignmentsLoading } = useUpcomingAssignments(5);
+  const { data: userStreak } = useUserStreak();
+
+  const isTeacher = profile?.user_role === 'teacher';
+  const stats = isTeacher ? teacherStats : studentStats;
+  const statsLoading = isTeacher ? teacherStatsLoading : studentStatsLoading;
+  const loading = profileLoading || statsLoading;
 
   useEffect(() => {
-    // Set time-based greeting
     const hour = new Date().getHours();
     if (hour < 12) setTimeOfDay('Good morning');
     else if (hour < 18) setTimeOfDay('Good afternoon');
     else setTimeOfDay('Good evening');
-
-    // Simulate data loading
-    const timer = setTimeout(() => {
-      setLoading(false);
-      setAnimatedNumbers({ classes: 5, tasks: 3, hours: 12, conversations: 8 });
-    }, 1000);
-
-    return () => clearTimeout(timer);
   }, []);
 
-  const quickActions = [
+  const quickActions = isTeacher ? [
+    {
+      title: "Create Assignment",
+      description: "Set new tasks for students",
+      icon: FileText,
+      color: "bg-purple-500",
+      href: "/dashboard/classes"
+    },
+    {
+      title: "Grade Submissions",
+      description: "Review student work",
+      icon: CheckCircle,
+      color: "bg-blue-500",
+      href: "/dashboard/grades"
+    },
+    {
+      title: "View Classes",
+      description: "Manage your courses",
+      icon: BookOpen,
+      color: "bg-green-500",
+      href: "/dashboard/classes"
+    },
+    {
+      title: "Analytics",
+      description: "Track class performance",
+      icon: BarChart3,
+      color: "bg-yellow-500",
+      href: "/dashboard/analytics"
+    }
+  ] : [
     {
       title: "Start AI Tutor",
       description: "Get personalized help",
@@ -85,18 +116,38 @@ const Dashboard = () => {
     }
   ];
 
-  const recentActivities = [
-    { id: 1, title: "Completed Math Assignment", type: "success", time: "2 hours ago", icon: CheckCircle },
-    { id: 2, title: "Physics Quiz Due Tomorrow", type: "warning", time: "1 day ago", icon: AlertCircle },
-    { id: 3, title: "AI Tutor Session Completed", type: "success", time: "3 days ago", icon: Brain },
-    { id: 4, title: "New Study Material Available", type: "info", time: "1 week ago", icon: BookOpen }
-  ];
+  // Format activity for display
+  const formatActivity = (activity: { action_type: string; title: string; created_at: string }) => {
+    const typeMap: Record<string, { icon: typeof CheckCircle; type: 'success' | 'warning' | 'info' }> = {
+      'assignment_completed': { icon: CheckCircle, type: 'success' },
+      'grade_received': { icon: Award, type: 'success' },
+      'class_joined': { icon: BookOpen, type: 'info' },
+      'study_session': { icon: Clock, type: 'success' },
+      'ai_chat': { icon: Brain, type: 'info' },
+      'note_created': { icon: FileText, type: 'info' },
+    };
+    
+    return typeMap[activity.action_type] || { icon: AlertCircle, type: 'info' as const };
+  };
 
-  const upcomingDeadlines = [
-    { title: "Calculus Problem Set", due: "Tomorrow", priority: "high", class: "Mathematics" },
-    { title: "Physics Lab Report", due: "In 3 days", priority: "medium", class: "Physics" },
-    { title: "Literature Essay", due: "Next week", priority: "low", class: "English" }
-  ];
+  // Get priority based on due date
+  const getDeadlinePriority = (dueDate: string) => {
+    const due = new Date(dueDate);
+    const now = new Date();
+    
+    if (isPast(due)) return 'overdue';
+    if (isTomorrow(due)) return 'high';
+    if (isWithinInterval(due, { start: now, end: addDays(now, 3) })) return 'medium';
+    return 'low';
+  };
+
+  // Format due date for display
+  const formatDueDate = (dueDate: string) => {
+    const due = new Date(dueDate);
+    if (isPast(due)) return 'Overdue';
+    if (isTomorrow(due)) return 'Tomorrow';
+    return formatDistanceToNow(due, { addSuffix: true });
+  };
 
   if (loading) {
     return (
@@ -111,11 +162,88 @@ const Dashboard = () => {
     );
   }
 
+  const userName = profile?.full_name?.split(' ')[0] || 'User';
+  const currentStreak = userStreak?.current_streak || 0;
+  const weeklyProgress = userStreak?.weekly_goal_percentage || 0;
+
+  // Student stats display
+  const studentStatCards = [
+    { 
+      icon: BookOpen, 
+      value: studentStats?.total_classes || 0, 
+      label: "Active Classes", 
+      badge: studentStats?.total_classes ? `${studentStats.total_classes} enrolled` : "Join a class",
+      color: "bg-primary", 
+      progress: 75 
+    },
+    { 
+      icon: AlertCircle, 
+      value: studentStats?.upcoming_assignments || 0, 
+      label: "Tasks Due", 
+      badge: studentStats?.upcoming_assignments ? "Upcoming" : "All done!",
+      color: "bg-error", 
+      subtext: `${studentStats?.upcoming_assignments || 0} assignments pending` 
+    },
+    { 
+      icon: Clock, 
+      value: `${Math.round(studentStats?.study_hours_this_week || 0)}h`, 
+      label: "Study Time This Week", 
+      badge: "+Active",
+      color: "bg-success", 
+      dots: Math.min(Math.round((studentStats?.study_hours_this_week || 0) / 3), 5) 
+    },
+    { 
+      icon: Award, 
+      value: studentStats?.average_grade ? `${studentStats.average_grade}%` : 'N/A', 
+      label: "Average Grade", 
+      badge: studentStats?.average_grade && studentStats.average_grade >= 90 ? "Excellent" : "Good",
+      color: "bg-purple-500", 
+      subtext: "Keep up the great work!" 
+    }
+  ];
+
+  // Teacher stats display
+  const teacherStatCards = [
+    { 
+      icon: BookOpen, 
+      value: teacherStats?.total_classes || 0, 
+      label: "Active Classes", 
+      badge: "Teaching",
+      color: "bg-primary", 
+      progress: 100 
+    },
+    { 
+      icon: AlertCircle, 
+      value: teacherStats?.pending_grades || 0, 
+      label: "Pending Grades", 
+      badge: teacherStats?.pending_grades ? "Action needed" : "All graded!",
+      color: "bg-error", 
+      subtext: "Submissions to review" 
+    },
+    { 
+      icon: Target, 
+      value: teacherStats?.total_students || 0, 
+      label: "Total Students", 
+      badge: "Enrolled",
+      color: "bg-success", 
+    },
+    { 
+      icon: FileText, 
+      value: teacherStats?.active_assignments || 0, 
+      label: "Active Assignments", 
+      badge: "Open",
+      color: "bg-purple-500", 
+      subtext: "Currently assigned" 
+    }
+  ];
+
+  const statCards = isTeacher ? teacherStatCards : studentStatCards;
+
   return (
     <div className="min-h-screen bg-surface-1 p-6">
       <div className="max-w-7xl mx-auto space-y-8">
         
-        {/* Enhanced Header with Personalization - Material Design */}
+        {/* Enhanced Header with Personalization */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -133,17 +261,33 @@ const Dashboard = () => {
                   <Sparkles className="inline-block w-8 h-8 text-primary ml-2" />
                 </h1>
                 <p className={cn(materialTypography.bodyLarge, "text-muted-foreground")}>
-                  Ready to crush your learning goals today? 
+                  {isTeacher 
+                    ? "Ready to inspire your students today?" 
+                    : "Ready to crush your learning goals today?"}
                 </p>
                 <div className="flex items-center gap-4 mt-4">
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-success rounded-full" />
-                    <span className="font-medium text-sm">3 day streak! Keep it up!</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Target className="w-4 h-4 text-primary" />
-                    <span className="font-medium text-sm">85% weekly goal completed</span>
-                  </div>
+                  {!isTeacher && (
+                    <>
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 bg-success rounded-full" />
+                        <span className="font-medium text-sm">
+                          {currentStreak > 0 ? `${currentStreak} day streak! Keep it up!` : 'Start your streak today!'}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Target className="w-4 h-4 text-primary" />
+                        <span className="font-medium text-sm">{Math.round(weeklyProgress)}% weekly goal completed</span>
+                      </div>
+                    </>
+                  )}
+                  {isTeacher && (
+                    <div className="flex items-center gap-2">
+                      <Target className="w-4 h-4 text-primary" />
+                      <span className="font-medium text-sm">
+                        {teacherStats?.total_students || 0} students across {teacherStats?.total_classes || 0} classes
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
               
@@ -151,8 +295,12 @@ const Dashboard = () => {
                 <div className={cn(materialCard.outlined, "p-4 bg-primary-50")}>
                   <div className="text-center">
                     <TrendingUp className="w-8 h-8 mx-auto mb-2 text-primary" />
-                    <div className={cn(materialTypography.displayMedium, "text-primary")}>+23%</div>
-                    <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Productivity this week</div>
+                    <div className={cn(materialTypography.displayMedium, "text-primary")}>
+                      {isTeacher ? `${teacherStats?.total_students || 0}` : `${Math.round(weeklyProgress)}%`}
+                    </div>
+                    <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>
+                      {isTeacher ? 'Active Students' : 'Weekly Progress'}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -160,14 +308,9 @@ const Dashboard = () => {
           </div>
         </motion.div>
 
-        {/* Enhanced Stats Cards with Animations - Material Design */}
+        {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[
-            { icon: BookOpen, value: animatedNumbers.classes, label: "Active Classes", badge: "+2 new", color: "bg-primary", progress: 75 },
-            { icon: AlertCircle, value: animatedNumbers.tasks, label: "Tasks Due", badge: "Urgent", color: "bg-error", subtext: "1 overdue, 2 this week" },
-            { icon: Clock, value: `${animatedNumbers.hours}h`, label: "Study Time Today", badge: "+4h", color: "bg-success", dots: 4 },
-            { icon: Brain, value: animatedNumbers.conversations, label: "AI Chats", badge: "New", color: "bg-purple-500", subtext: "2 new insights" }
-          ].map((stat, index) => (
+          {statCards.map((stat, index) => (
             <motion.div
               key={stat.label}
               initial={{ opacity: 0, y: 20 }}
@@ -179,7 +322,13 @@ const Dashboard = () => {
                 <div className={cn(materialIcon.medium, stat.color, "text-white")}>
                   <stat.icon className="w-6 h-6" />
                 </div>
-                <div className={cn("text-xs font-medium px-2 py-1 rounded-full", stat.color === "bg-primary" ? "bg-primary-100 text-primary-700" : stat.color === "bg-error" ? "bg-red-100 text-red-700" : stat.color === "bg-success" ? "bg-green-100 text-green-700" : "bg-purple-100 text-purple-700")}>
+                <div className={cn(
+                  "text-xs font-medium px-2 py-1 rounded-full", 
+                  stat.color === "bg-primary" ? "bg-primary-100 text-primary-700" : 
+                  stat.color === "bg-error" ? "bg-red-100 text-red-700" : 
+                  stat.color === "bg-success" ? "bg-green-100 text-green-700" : 
+                  "bg-purple-100 text-purple-700"
+                )}>
                   {stat.badge}
                 </div>
               </div>
@@ -200,17 +349,19 @@ const Dashboard = () => {
               )}
               {stat.dots !== undefined && (
                 <div className="mt-3 flex items-center gap-1">
-                  {[...Array(stat.dots)].map((_, i) => (
+                  {[...Array(Math.max(stat.dots, 0))].map((_, i) => (
                     <div key={i} className="h-2 w-2 bg-success rounded-full" />
                   ))}
-                  <div className="h-2 w-2 bg-surface-3 rounded-full" />
+                  {stat.dots < 5 && [...Array(5 - stat.dots)].map((_, i) => (
+                    <div key={i} className="h-2 w-2 bg-surface-3 rounded-full" />
+                  ))}
                 </div>
               )}
             </motion.div>
           ))}
         </div>
 
-        {/* Quick Actions Grid - Material Design */}
+        {/* Quick Actions and Recent Activity Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -256,7 +407,7 @@ const Dashboard = () => {
             </div>
           </motion.div>
 
-          {/* Recent Activity - Material Design */}
+          {/* Recent Activity */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -268,87 +419,124 @@ const Dashboard = () => {
             </h2>
             <div className={cn(materialCard.elevated, "p-6")}>
               <div className="space-y-4">
-                {recentActivities.map((activity, index) => {
-                  const Icon = activity.icon;
-                  return (
-                    <motion.div
-                      key={activity.id}
-                      initial={{ opacity: 0, x: 10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.4, delay: 0.4 + index * 0.1 }}
-                      className={cn(
-                        dashboardComponents.activityItem,
-                        "flex items-center gap-4"
-                      )}
-                    >
-                      <div className={cn(
-                        "w-10 h-10 rounded-full flex items-center justify-center",
-                        activity.type === 'success' ? 'bg-green-100 text-success' :
-                        activity.type === 'warning' ? 'bg-amber-100 text-warning' :
-                        'bg-blue-100 text-primary'
-                      )}>
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <div className="flex-1">
-                        <p className={cn(materialTypography.bodyMedium, "font-medium")}>{activity.title}</p>
-                        <p className={cn(materialTypography.bodySmall, "text-muted-foreground")}>{activity.time}</p>
-                      </div>
-                    </motion.div>
-                  );
-                })}
+                {activitiesLoading ? (
+                  <div className="text-center py-4">
+                    <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto"></div>
+                  </div>
+                ) : activities && activities.length > 0 ? (
+                  activities.map((activity, index) => {
+                    const { icon: Icon, type } = formatActivity(activity);
+                    return (
+                      <motion.div
+                        key={activity.id}
+                        initial={{ opacity: 0, x: 10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.4, delay: 0.4 + index * 0.1 }}
+                        className={cn(
+                          dashboardComponents.activityItem,
+                          "flex items-center gap-4"
+                        )}
+                      >
+                        <div className={cn(
+                          "w-10 h-10 rounded-full flex items-center justify-center",
+                          type === 'success' ? 'bg-green-100 text-success' :
+                          type === 'warning' ? 'bg-amber-100 text-warning' :
+                          'bg-blue-100 text-primary'
+                        )}>
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <div className="flex-1">
+                          <p className={cn(materialTypography.bodyMedium, "font-medium")}>{activity.title}</p>
+                          <p className={cn(materialTypography.bodySmall, "text-muted-foreground")}>
+                            {formatDistanceToNow(new Date(activity.created_at), { addSuffix: true })}
+                          </p>
+                        </div>
+                      </motion.div>
+                    );
+                  })
+                ) : (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <Clock className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                    <p>No recent activity yet</p>
+                    <p className="text-sm mt-1">Your activities will appear here</p>
+                  </div>
+                )}
               </div>
             </div>
           </motion.div>
         </div>
 
-        {/* Upcoming Deadlines - Material Design */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.5 }}
-        >
-          <h2 className={cn(materialTypography.headlineMedium, "mb-6 flex items-center gap-2")}>
-            <Calendar className="w-6 h-6 text-primary" />
-            Upcoming Deadlines
-          </h2>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {upcomingDeadlines.map((deadline, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                whileHover={{ y: -4 }}
-                transition={{ duration: 0.4, delay: 0.6 + index * 0.1 }}
-                className={cn(dashboardComponents.statCard, "group")}
-              >
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h3 className={cn(materialTypography.titleLarge, "font-medium")}>{deadline.title}</h3>
-                    <p className={cn(materialTypography.bodySmall, "text-muted-foreground")}>{deadline.class}</p>
-                  </div>
-                  <div className={cn(
-                    "text-xs font-medium px-2 py-1 rounded-full",
-                    deadline.priority === 'high' ? 'bg-red-100 text-error' :
-                    deadline.priority === 'medium' ? 'bg-amber-100 text-warning' :
-                    'bg-green-100 text-success'
-                  )}>
-                    {deadline.priority.toUpperCase()}
-                  </div>
+        {/* Upcoming Deadlines (for students) */}
+        {!isTeacher && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.5 }}
+          >
+            <h2 className={cn(materialTypography.headlineMedium, "mb-6 flex items-center gap-2")}>
+              <Calendar className="w-6 h-6 text-primary" />
+              Upcoming Deadlines
+            </h2>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {assignmentsLoading ? (
+                <div className="col-span-3 text-center py-8">
+                  <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto"></div>
                 </div>
-                <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                  <AlertCircle className="w-4 h-4" />
-                  {deadline.due}
+              ) : upcomingAssignments && upcomingAssignments.length > 0 ? (
+                upcomingAssignments.slice(0, 3).map((assignment, index) => {
+                  const priority = getDeadlinePriority(assignment.due_date);
+                  return (
+                    <motion.div
+                      key={assignment.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      whileHover={{ y: -4 }}
+                      transition={{ duration: 0.4, delay: 0.6 + index * 0.1 }}
+                      className={cn(dashboardComponents.statCard, "group")}
+                    >
+                      <div className="flex items-start justify-between mb-4">
+                        <div>
+                          <h3 className={cn(materialTypography.titleLarge, "font-medium")}>{assignment.title}</h3>
+                          <p className={cn(materialTypography.bodySmall, "text-muted-foreground")}>
+                            {assignment.class?.name || 'Unknown Class'}
+                          </p>
+                        </div>
+                        <div className={cn(
+                          "text-xs font-medium px-2 py-1 rounded-full",
+                          priority === 'overdue' ? 'bg-red-200 text-red-800' :
+                          priority === 'high' ? 'bg-red-100 text-error' :
+                          priority === 'medium' ? 'bg-amber-100 text-warning' :
+                          'bg-green-100 text-success'
+                        )}>
+                          {priority.toUpperCase()}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                        <AlertCircle className="w-4 h-4" />
+                        {formatDueDate(assignment.due_date)}
+                      </div>
+                      <a 
+                        href={`/dashboard/classes`}
+                        className={cn(materialButton.contained, "w-full mt-4 text-sm flex items-center justify-center gap-2")}
+                      >
+                        View Assignment
+                        <Play className="w-3 h-3" />
+                      </a>
+                    </motion.div>
+                  );
+                })
+              ) : (
+                <div className="col-span-3 text-center py-8">
+                  <Calendar className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-50" />
+                  <p className="text-muted-foreground">No upcoming deadlines</p>
+                  <p className="text-sm text-muted-foreground mt-1">You&apos;re all caught up!</p>
                 </div>
-                <button className={cn(materialButton.contained, "w-full mt-4 text-sm flex items-center justify-center gap-2")}>
-                  Start Now
-                  <Play className="w-3 h-3" />
-                </button>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
+              )}
+            </div>
+          </motion.div>
+        )}
 
-        {/* Progress Overview - Material Design */}
+        {/* Progress Overview */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -357,47 +545,88 @@ const Dashboard = () => {
         >
           <h2 className={cn(materialTypography.headlineMedium, "mb-6 flex items-center gap-2")}>
             <BarChart3 className="w-6 h-6 text-primary" />
-            Your Progress This Week
+            {isTeacher ? 'Class Overview' : 'Your Progress This Week'}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="text-center">
-              <div className={cn(materialTypography.displayLarge, "text-primary mb-2")}>87%</div>
-              <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Study Goal</div>
-              <div className="mt-2 h-3 bg-surface-3 rounded-full overflow-hidden">
-                <motion.div 
-                  initial={{ width: 0 }}
-                  animate={{ width: '87%' }}
-                  transition={{ duration: 1, delay: 0.8 }}
-                  className="h-full bg-primary rounded-full"
-                />
-              </div>
-            </div>
-            <div className="text-center">
-              <div className={cn(materialTypography.displayLarge, "text-primary mb-2")}>12</div>
-              <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Tasks Completed</div>
-              <div className="mt-2 flex items-center justify-center gap-1">
-                {[...Array(12)].map((_, i) => (
-                  <CheckCircle key={i} className="w-4 h-4 text-success" />
-                ))}
-              </div>
-            </div>
-            <div className="text-center">
-              <div className={cn(materialTypography.displayLarge, "text-primary mb-2")}>4.8</div>
-              <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Avg. Performance</div>
-              <div className="mt-2 flex items-center justify-center gap-1">
-                {[...Array(5)].map((_, i) => (
-                  <Award key={i} className={cn("w-4 h-4", i < 4 ? "text-warning" : "text-surface-3")} />
-                ))}
-              </div>
-            </div>
+            {isTeacher ? (
+              <>
+                <div className="text-center">
+                  <div className={cn(materialTypography.displayLarge, "text-primary mb-2")}>
+                    {teacherStats?.total_classes || 0}
+                  </div>
+                  <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Active Classes</div>
+                </div>
+                <div className="text-center">
+                  <div className={cn(materialTypography.displayLarge, "text-primary mb-2")}>
+                    {teacherStats?.total_students || 0}
+                  </div>
+                  <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Total Students</div>
+                </div>
+                <div className="text-center">
+                  <div className={cn(materialTypography.displayLarge, "text-primary mb-2")}>
+                    {teacherStats?.pending_grades || 0}
+                  </div>
+                  <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Pending Grades</div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="text-center">
+                  <div className={cn(materialTypography.displayLarge, "text-primary mb-2")}>
+                    {Math.round(weeklyProgress)}%
+                  </div>
+                  <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Study Goal</div>
+                  <div className="mt-2 h-3 bg-surface-3 rounded-full overflow-hidden">
+                    <motion.div 
+                      initial={{ width: 0 }}
+                      animate={{ width: `${weeklyProgress}%` }}
+                      transition={{ duration: 1, delay: 0.8 }}
+                      className="h-full bg-primary rounded-full"
+                    />
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className={cn(materialTypography.displayLarge, "text-primary mb-2")}>
+                    {currentStreak}
+                  </div>
+                  <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Day Streak</div>
+                  <div className="mt-2 flex items-center justify-center gap-1">
+                    {[...Array(Math.min(currentStreak, 7))].map((_, i) => (
+                      <CheckCircle key={i} className="w-4 h-4 text-success" />
+                    ))}
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className={cn(materialTypography.displayLarge, "text-primary mb-2")}>
+                    {studentStats?.average_grade || 'N/A'}
+                  </div>
+                  <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Avg. Grade</div>
+                  <div className="mt-2 flex items-center justify-center gap-1">
+                    {[...Array(5)].map((_, i) => (
+                      <Award 
+                        key={i} 
+                        className={cn(
+                          "w-4 h-4", 
+                          studentStats?.average_grade && i < Math.floor((studentStats.average_grade / 100) * 5) 
+                            ? "text-warning" 
+                            : "text-surface-3"
+                        )} 
+                      />
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </motion.div>
 
         {/* AI Features for Students */}
-        <div className="space-y-6">
-          <ClassRecommendations />
-          <ProgressTracker />
-        </div>
+        {!isTeacher && (
+          <div className="space-y-6">
+            <ClassRecommendations />
+            <ProgressTracker />
+          </div>
+        )}
       </div>
     </div>
   );

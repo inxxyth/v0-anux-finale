@@ -1,139 +1,32 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { BookOpen, Plus, Users, UserPlus, Loader2 } from 'lucide-react';
-import { createClient } from '../../../lib/supabase/client';
 import { cn } from "@/lib/utils";
 import { JoinClassModal } from '@/components/classes/join-class-modal';
 import { CreateClassModal } from '@/components/classes/create-class-modal';
-import { useUserProfile } from '@/components/auth/role-middleware';
-import { materialCard, materialButton, materialIcon, materialTypography, dashboardComponents } from '@/lib/material-design';
-
-interface ClassData {
-  id: string;
-  name: string;
-  subject: string;
-  teacher?: string;
-  description: string;
-  class_code?: string;
-  color?: string;
-  progress?: number;
-  totalAssignments?: number;
-  completedAssignments?: number;
-  nextClass?: string;
-  materials?: number;
-  students?: number;
-  max_students?: number;
-  is_active?: boolean;
-  created_at?: string;
-}
+import { materialCard, materialButton, materialIcon, materialTypography } from '@/lib/material-design';
+import { useProfile, useClasses } from '@/lib/hooks/use-data';
+import { useQueryClient } from '@tanstack/react-query';
 
 const Classes = () => {
-  const { profile, isLoading: profileLoading } = useUserProfile();
-  const [classes, setClasses] = useState<ClassData[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const { data: profile, isLoading: profileLoading } = useProfile();
+  const { data: classes, isLoading: classesLoading } = useClasses();
+  
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [refreshKey, setRefreshKey] = useState(0);
 
-  useEffect(() => {
-    if (!profileLoading && profile) {
-      fetchClasses();
-    }
-  }, [profile, profileLoading, refreshKey]);
+  const isLoading = profileLoading || classesLoading;
 
-  const fetchClasses = async () => {
-    if (!profile) return;
-
-    setIsLoading(true);
-    try {
-      const supabase = createClient();
-
-      if (profile.user_role === 'student') {
-        // Fetch classes the student is enrolled in
-        const { data: enrollments } = await supabase
-          .from('student_classes')
-          .select(`
-            class_id,
-            joined_at,
-            classes (
-              id,
-              name,
-              subject,
-              description,
-              class_code,
-              is_active,
-              current_students,
-              max_students,
-              created_at,
-              profiles!classes_teacher_id_fkey (
-                full_name
-              )
-            )
-          `)
-          .eq('student_id', profile.id)
-          .eq('is_active', true);
-
-        if (enrollments) {
-          const transformedClasses = enrollments.map((enrollment: any) => ({
-            id: enrollment.classes.id,
-            name: enrollment.classes.name,
-            subject: enrollment.classes.subject,
-            teacher: enrollment.classes.profiles?.full_name || 'Unknown Teacher',
-            description: enrollment.classes.description,
-            class_code: enrollment.classes.class_code,
-            color: '#3B82F6',
-            progress: Math.floor(Math.random() * 40) + 60,
-            totalAssignments: Math.floor(Math.random() * 5) + 8,
-            completedAssignments: Math.floor(Math.random() * 4) + 4,
-            nextClass: 'Today, 2:00 PM',
-            materials: Math.floor(Math.random() * 10) + 15,
-            students: enrollment.classes.current_students,
-            max_students: enrollment.classes.max_students,
-            is_active: enrollment.classes.is_active,
-            created_at: enrollment.classes.created_at,
-          }));
-          setClasses(transformedClasses);
-        }
-      } else if (profile.user_role === 'teacher') {
-        // Fetch classes the teacher created
-        const { data: teacherClasses } = await supabase
-          .from('classes')
-          .select('*')
-          .eq('teacher_id', profile.id)
-          .eq('is_active', true);
-
-        if (teacherClasses) {
-          const transformedClasses = teacherClasses.map((cls: any) => ({
-            id: cls.id,
-            name: cls.name,
-            subject: cls.subject,
-            teacher: profile.full_name || 'You',
-            description: cls.description,
-            class_code: cls.class_code,
-            color: '#10B981',
-            students: cls.current_students,
-            max_students: cls.max_students,
-            is_active: cls.is_active,
-            created_at: cls.created_at,
-          }));
-          setClasses(transformedClasses);
-        }
-      }
-    } catch (error) {
-      console.error('Error fetching classes:', error);
-      setClasses([]);
-    } finally {
-      setIsLoading(false);
-    }
+  const handleSuccess = () => {
+    // Invalidate and refetch classes
+    queryClient.invalidateQueries({ queryKey: ["classes"] });
+    queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
   };
 
-  const handleJoinSuccess = () => {
-    setRefreshKey(prev => prev + 1);
-  };
-
-  if (profileLoading || isLoading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-surface-1 flex items-center justify-center">
         <motion.div
@@ -150,6 +43,26 @@ const Classes = () => {
     );
   }
 
+  const isTeacher = profile?.user_role === 'teacher';
+
+  // Generate colors based on subject
+  const getSubjectColor = (subject: string) => {
+    const colorMap: Record<string, string> = {
+      'Mathematics': '#3B82F6',
+      'Physics': '#8B5CF6',
+      'Chemistry': '#10B981',
+      'Biology': '#22C55E',
+      'Computer Science': '#6366F1',
+      'English': '#F59E0B',
+      'History': '#EF4444',
+      'Geography': '#14B8A6',
+      'Art': '#EC4899',
+      'Music': '#A855F7',
+      'Physical Education': '#F97316',
+    };
+    return colorMap[subject] || '#6B7280';
+  };
+
   return (
     <div className="min-h-screen bg-surface-1 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
@@ -164,17 +77,17 @@ const Classes = () => {
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
               <h1 className={cn(materialTypography.headlineLarge, "text-foreground")}>
-                {profile?.user_role === 'teacher' ? 'My Classes' : 'My Classes'}
+                My Classes
               </h1>
               <p className={cn(materialTypography.bodyLarge, "text-muted-foreground mt-1")}>
-                {profile?.user_role === 'teacher' 
+                {isTeacher 
                   ? 'Manage your courses, students, and teaching materials' 
                   : 'View your enrolled courses and join new classes'
                 }
               </p>
             </div>
             <div className="flex gap-3">
-              {profile?.user_role === 'student' ? (
+              {!isTeacher ? (
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
@@ -200,7 +113,7 @@ const Classes = () => {
         </motion.div>
 
         {/* Classes Content */}
-        {classes.length === 0 ? (
+        {!classes || classes.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -211,15 +124,15 @@ const Classes = () => {
               <BookOpen className="w-8 h-8 text-muted-foreground" />
             </div>
             <h2 className={cn(materialTypography.headlineMedium, "mb-4 text-foreground")}>
-              {profile?.user_role === 'student' ? 'No classes yet' : 'No classes created'}
+              {isTeacher ? 'No classes created' : 'No classes yet'}
             </h2>
             <p className={cn(materialTypography.bodyLarge, "text-muted-foreground mb-6")}>
-              {profile?.user_role === 'student' 
-                ? 'Join your first class using a class code from your teacher'
-                : 'Create your first class to get started'
+              {isTeacher 
+                ? 'Create your first class to get started'
+                : 'Join your first class using a class code from your teacher'
               }
             </p>
-            {profile?.user_role === 'student' ? (
+            {!isTeacher ? (
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
@@ -242,8 +155,9 @@ const Classes = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {classes.map((classData, index) => (
-              <motion.div
+              <motion.a
                 key={classData.id}
+                href={`/dashboard/classes/${classData.id}`}
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -254,56 +168,51 @@ const Classes = () => {
                 className={cn(
                   materialCard.elevated,
                   materialCard.hover,
-                  "p-6 cursor-pointer"
+                  "p-6 cursor-pointer block"
                 )}
               >
                 <div className="flex items-start justify-between mb-4">
                   <div 
                     className={cn(materialIcon.medium, "rounded-xl")} 
-                    style={{ backgroundColor: classData.color }}
+                    style={{ backgroundColor: getSubjectColor(classData.subject) }}
                   >
                     <BookOpen className="w-6 h-6 text-white" />
                   </div>
                   {classData.class_code && (
-                    <span className="rounded-lg bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground">
+                    <span className="rounded-lg bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground font-mono">
                       {classData.class_code}
                     </span>
                   )}
                 </div>
                 
                 <h3 className={cn(materialTypography.titleLarge, "mb-2 text-foreground")}>{classData.name}</h3>
-                <p className={cn(materialTypography.bodyMedium, "text-muted-foreground mb-4")}>{classData.description}</p>
+                <p className={cn(materialTypography.bodyMedium, "text-muted-foreground mb-4 line-clamp-2")}>
+                  {classData.description || `${classData.subject} course`}
+                </p>
                 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
-                    <span className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Teacher:</span>
-                    <span className={cn(materialTypography.bodyMedium)}>{classData.teacher}</span>
+                    <span className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Subject:</span>
+                    <span className={cn(materialTypography.bodyMedium)}>{classData.subject}</span>
                   </div>
-                  {classData.students !== undefined && (
+                  <div className="flex items-center justify-between text-sm">
+                    <span className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Students:</span>
+                    <span className={cn(materialTypography.bodyMedium)}>
+                      <Users className="w-3 h-3 inline mr-1" />
+                      {classData.current_students}{classData.max_students ? `/${classData.max_students}` : ''}
+                    </span>
+                  </div>
+                  {classData.is_active && (
                     <div className="flex items-center justify-between text-sm">
-                      <span className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Students:</span>
-                      <span className={cn(materialTypography.bodyMedium)}>
-                        <Users className="w-3 h-3 inline mr-1" />
-                        {classData.students}{classData.max_students ? `/${classData.max_students}` : ''}
+                      <span className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Status:</span>
+                      <span className="inline-flex items-center gap-1 text-green-600 font-medium">
+                        <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                        Active
                       </span>
                     </div>
                   )}
-                  {classData.progress !== undefined && (
-                    <div className="mt-3">
-                      <div className="flex items-center justify-between text-sm mb-1">
-                        <span className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Progress:</span>
-                        <span className={cn(materialTypography.labelMedium, "text-primary")}>{classData.progress}%</span>
-                      </div>
-                      <div className="h-2 bg-secondary rounded-full overflow-hidden">
-                        <div 
-                          className="h-full bg-primary rounded-full transition-all duration-500"
-                          style={{ width: `${classData.progress}%` }}
-                        />
-                      </div>
-                    </div>
-                  )}
                 </div>
-              </motion.div>
+              </motion.a>
             ))}
           </div>
         )}
@@ -312,14 +221,14 @@ const Classes = () => {
         <JoinClassModal
           isOpen={showJoinModal}
           onClose={() => setShowJoinModal(false)}
-          onSuccess={handleJoinSuccess}
+          onSuccess={handleSuccess}
         />
 
         {/* Create Class Modal */}
         <CreateClassModal
           isOpen={showCreateModal}
           onClose={() => setShowCreateModal(false)}
-          onSuccess={handleJoinSuccess}
+          onSuccess={handleSuccess}
         />
       </div>
     </div>

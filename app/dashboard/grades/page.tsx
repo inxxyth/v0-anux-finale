@@ -1,142 +1,169 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { createClient } from '../../../lib/supabase/client';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { cn } from '@/lib/utils';
-import { materialCard, materialButton, materialIcon, materialTypography, dashboardComponents } from '@/lib/material-design';
-
-interface Assignment {
-  id: string;
-  name: string;
-  className: string;
-  dueDate: string;
-  score?: number;
-  status: 'graded' | 'pending' | 'missing';
-}
-
-interface SubjectData {
-  name: string;
-  average: number;
-  trend: 'up' | 'down' | 'stable';
-  trendValue: number;
-  teacher: string;
-  color: string;
-  assignments: Assignment[];
-  history: { date: string; score: number }[];
-}
-
-interface GradesData {
-  gpa: number;
-  subjects: SubjectData[];
-  overallProgress: { date: string; score: number }[];
-  aiInsights: string[];
-}
+import { Loader2, BookOpen, Award, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { materialCard, materialButton, materialIcon, materialTypography } from '@/lib/material-design';
+import { useProfile, useGrades, useClasses, useGradeDistribution, useSubjectPerformance } from '@/lib/hooks/use-data';
+import { format } from 'date-fns';
+import type { Grade } from '@/lib/types/database';
 
 const Grades = () => {
-  const [gradesData, setGradesData] = useState<GradesData>({
-    gpa: 3.7,
-    subjects: [
-      {
-        name: 'Mathematics',
-        average: 92,
-        trend: 'up',
-        trendValue: 5,
-        teacher: 'Ms. Johnson',
-        color: '#3B82F6',
-        assignments: [
-          { id: '1', name: 'Calculus Quiz', className: 'Mathematics', dueDate: '2024-04-15', score: 88, status: 'graded' },
-          { id: '2', name: 'Algebra Test', className: 'Mathematics', dueDate: '2024-04-10', score: 95, status: 'graded' },
-          { id: '3', name: 'Geometry Project', className: 'Mathematics', dueDate: '2024-04-20', score: undefined, status: 'pending' }
-        ],
-        history: [
-          { date: 'Jan', score: 85 },
-          { date: 'Feb', score: 88 },
-          { date: 'Mar', score: 92 }
-        ]
-      },
-      {
-        name: 'Physics',
-        average: 78,
-        trend: 'down',
-        trendValue: -3,
-        teacher: 'Dr. Smith',
-        color: '#10B981',
-        assignments: [
-          { id: '4', name: 'Mechanics Lab', className: 'Physics', dueDate: '2024-04-12', score: 82, status: 'graded' },
-          { id: '5', name: 'Waves Quiz', className: 'Physics', dueDate: '2024-04-08', score: 75, status: 'graded' },
-          { id: '6', name: 'Optics Test', className: 'Physics', dueDate: '2024-04-18', score: undefined, status: 'pending' }
-        ],
-        history: [
-          { date: 'Jan', score: 82 },
-          { date: 'Feb', score: 80 },
-          { date: 'Mar', score: 78 }
-        ]
-      },
-      {
-        name: 'Literature',
-        average: 85,
-        trend: 'stable',
-        trendValue: 0,
-        teacher: 'Ms. Davis',
-        color: '#8B5CF6',
-        assignments: [
-          { id: '7', name: 'Essay Assignment', className: 'Literature', dueDate: '2024-04-14', score: 87, status: 'graded' },
-          { id: '8', name: 'Poetry Analysis', className: 'Literature', dueDate: '2024-04-09', score: 83, status: 'graded' },
-          { id: '9', name: 'Book Report', className: 'Literature', dueDate: '2024-04-22', score: undefined, status: 'pending' }
-        ],
-        history: [
-          { date: 'Jan', score: 84 },
-          { date: 'Feb', score: 86 },
-          { date: 'Mar', score: 85 }
-        ]
-      },
-      {
-        name: 'Chemistry',
-        average: 88,
-        trend: 'up',
-        trendValue: 7,
-        teacher: 'Dr. Brown',
-        color: '#EF4444',
-        assignments: [
-          { id: '10', name: 'Organic Chemistry Quiz', className: 'Chemistry', dueDate: '2024-04-13', score: 91, status: 'graded' },
-          { id: '11', name: 'Lab Report', className: 'Chemistry', dueDate: '2024-04-07', score: 85, status: 'graded' },
-          { id: '12', name: 'Final Exam', className: 'Chemistry', dueDate: '2024-04-25', score: undefined, status: 'pending' }
-        ],
-        history: [
-          { date: 'Jan', score: 80 },
-          { date: 'Feb', score: 84 },
-          { date: 'Mar', score: 88 }
-        ]
-      }
-    ],
-    overallProgress: [
-      { date: 'Jan', score: 82 },
-      { date: 'Feb', score: 84 },
-      { date: 'Mar', score: 86 }
-    ],
-    aiInsights: [
-      'Your strongest subject is Mathematics with 92% average',
-      'You tend to perform better earlier in the week',
-      'Your Physics scores improve when you use the AI tutor beforehand',
-      'Recommended: Spend more time on Physics before upcoming exam'
-    ]
-  });
-
-  const [selectedSubject, setSelectedSubject] = useState<SubjectData | null>(null);
+  const { data: profile, isLoading: profileLoading } = useProfile();
+  const { data: grades, isLoading: gradesLoading } = useGrades();
+  const { data: classes, isLoading: classesLoading } = useClasses();
+  const { data: gradeDistribution } = useGradeDistribution();
+  const { data: subjectPerformance } = useSubjectPerformance();
+  
+  const [selectedClass, setSelectedClass] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'assignments' | 'progress'>('overview');
   const [filters, setFilters] = useState({
     class: 'all',
     status: 'all',
-    dateRange: 'all'
   });
   const [sortConfig, setSortConfig] = useState({
     key: 'dueDate',
     direction: 'asc' as 'asc' | 'desc'
   });
 
-  const supabase = createClient();
+  const isLoading = profileLoading || gradesLoading || classesLoading;
+
+  // Calculate overall GPA/average
+  const overallAverage = useMemo(() => {
+    if (!grades || grades.length === 0) return 0;
+    const gradedItems = grades.filter(g => g.status === 'graded' && g.score !== null);
+    if (gradedItems.length === 0) return 0;
+    const sum = gradedItems.reduce((acc, g) => acc + (g.score || 0), 0);
+    return Math.round((sum / gradedItems.length) * 10) / 10;
+  }, [grades]);
+
+  // Group grades by subject/class for display
+  const gradesBySubject = useMemo(() => {
+    if (!grades) return [];
+    
+    const grouped: Record<string, {
+      className: string;
+      subject: string;
+      grades: Grade[];
+      average: number;
+      trend: 'up' | 'down' | 'stable';
+      trendValue: number;
+      color: string;
+    }> = {};
+
+    grades.forEach(grade => {
+      const className = grade.assignment?.class?.name || 'Unknown';
+      const subject = grade.assignment?.class?.subject || 'Unknown';
+      
+      if (!grouped[className]) {
+        grouped[className] = {
+          className,
+          subject,
+          grades: [],
+          average: 0,
+          trend: 'stable',
+          trendValue: 0,
+          color: getSubjectColor(subject),
+        };
+      }
+      grouped[className].grades.push(grade);
+    });
+
+    // Calculate averages and trends
+    Object.values(grouped).forEach(group => {
+      const gradedItems = group.grades.filter(g => g.status === 'graded' && g.score !== null);
+      if (gradedItems.length > 0) {
+        group.average = Math.round(gradedItems.reduce((acc, g) => acc + (g.score || 0), 0) / gradedItems.length);
+        
+        // Calculate trend (comparing recent vs older)
+        if (gradedItems.length >= 2) {
+          const sorted = gradedItems.sort((a, b) => 
+            new Date(a.graded_at || a.created_at).getTime() - new Date(b.graded_at || b.created_at).getTime()
+          );
+          const midpoint = Math.floor(sorted.length / 2);
+          const olderAvg = sorted.slice(0, midpoint).reduce((acc, g) => acc + (g.score || 0), 0) / midpoint;
+          const newerAvg = sorted.slice(midpoint).reduce((acc, g) => acc + (g.score || 0), 0) / (sorted.length - midpoint);
+          
+          const diff = newerAvg - olderAvg;
+          group.trendValue = Math.round(diff);
+          group.trend = diff > 2 ? 'up' : diff < -2 ? 'down' : 'stable';
+        }
+      }
+    });
+
+    return Object.values(grouped);
+  }, [grades]);
+
+  // Filter grades for table view
+  const filteredGrades = useMemo(() => {
+    if (!grades) return [];
+    
+    let filtered = [...grades];
+    
+    if (filters.class !== 'all') {
+      filtered = filtered.filter(g => g.assignment?.class?.name === filters.class);
+    }
+    if (filters.status !== 'all') {
+      filtered = filtered.filter(g => g.status === filters.status);
+    }
+
+    // Sort
+    filtered.sort((a, b) => {
+      let aValue: string | number | null = null;
+      let bValue: string | number | null = null;
+      
+      switch (sortConfig.key) {
+        case 'name':
+          aValue = a.assignment?.title || '';
+          bValue = b.assignment?.title || '';
+          break;
+        case 'className':
+          aValue = a.assignment?.class?.name || '';
+          bValue = b.assignment?.class?.name || '';
+          break;
+        case 'dueDate':
+          aValue = a.assignment?.due_date || '';
+          bValue = b.assignment?.due_date || '';
+          break;
+        case 'score':
+          aValue = a.score || 0;
+          bValue = b.score || 0;
+          break;
+        default:
+          return 0;
+      }
+      
+      if (aValue === null || bValue === null) return 0;
+      
+      if (sortConfig.direction === 'asc') {
+        return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
+      } else {
+        return aValue > bValue ? -1 : aValue < bValue ? 1 : 0;
+      }
+    });
+
+    return filtered;
+  }, [grades, filters, sortConfig]);
+
+  // Get subject color
+  function getSubjectColor(subject: string): string {
+    const colorMap: Record<string, string> = {
+      'Mathematics': '#3B82F6',
+      'Physics': '#10B981',
+      'Chemistry': '#EF4444',
+      'Biology': '#22C55E',
+      'Computer Science': '#6366F1',
+      'English': '#F59E0B',
+      'Literature': '#8B5CF6',
+      'History': '#EC4899',
+      'Geography': '#14B8A6',
+      'Art': '#F97316',
+      'Music': '#A855F7',
+    };
+    return colorMap[subject] || '#6B7280';
+  }
 
   const CircularProgress = ({ percentage, color }: { percentage: number; color: string }) => {
     const radius = 45;
@@ -180,54 +207,85 @@ const Grades = () => {
     );
   };
 
-  const getFilteredAssignments = () => {
-    let assignments = gradesData.subjects.flatMap(subject => 
-      subject.assignments.map(assignment => ({
-        ...assignment,
-        subjectColor: subject.color
-      }))
-    );
-
-    if (filters.class !== 'all') {
-      assignments = assignments.filter(a => a.className === filters.class);
-    }
-    if (filters.status !== 'all') {
-      assignments = assignments.filter(a => a.status === filters.status);
-    }
-
-    assignments.sort((a, b) => {
-      const aValue = a[sortConfig.key as keyof typeof a];
-      const bValue = b[sortConfig.key as keyof typeof b];
-      if (aValue === undefined || bValue === undefined) return 0;
-      
-      if (sortConfig.direction === 'asc') {
-        return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
-      } else {
-        return aValue > bValue ? -1 : aValue < bValue ? 1 : 0;
-      }
-    });
-
-    return assignments;
-  };
-
   const getStatusBadge = (status: string) => {
     const styles = {
       graded: 'bg-green-100 text-green-700',
       pending: 'bg-amber-100 text-amber-700',
-      missing: 'bg-red-100 text-red-700'
+      missing: 'bg-red-100 text-red-700',
+      late: 'bg-orange-100 text-orange-700'
     };
     return (
-      <span className={cn("px-3 py-1 rounded-full text-sm font-medium", styles[status as keyof typeof styles])}>
+      <span className={cn("px-3 py-1 rounded-full text-sm font-medium", styles[status as keyof typeof styles] || styles.pending)}>
         {status.charAt(0).toUpperCase() + status.slice(1)}
       </span>
     );
   };
 
   const getTrendIcon = (trend: string, value: number) => {
-    if (trend === 'up') return <span className="text-green-600 font-bold">+{value}%</span>;
-    if (trend === 'down') return <span className="text-red-600 font-bold">{value}%</span>;
-    return <span className="text-gray-600 font-bold">0%</span>;
+    if (trend === 'up') return (
+      <span className="text-green-600 font-bold flex items-center gap-1">
+        <TrendingUp className="w-4 h-4" />+{Math.abs(value)}%
+      </span>
+    );
+    if (trend === 'down') return (
+      <span className="text-red-600 font-bold flex items-center gap-1">
+        <TrendingDown className="w-4 h-4" />{value}%
+      </span>
+    );
+    return (
+      <span className="text-gray-600 font-bold flex items-center gap-1">
+        <Minus className="w-4 h-4" />0%
+      </span>
+    );
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-surface-1 flex items-center justify-center">
+        <div className={cn(materialCard.elevated, "p-8")}>
+          <div className="flex items-center gap-4">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <span className={cn(materialTypography.bodyLarge)}>Loading grades...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const isTeacher = profile?.user_role === 'teacher';
+
+  // If teacher, show different view
+  if (isTeacher) {
+    return (
+      <div className="min-h-screen bg-surface-1 p-6">
+        <div className="max-w-7xl mx-auto space-y-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={cn(materialCard.elevated, "p-6")}
+          >
+            <h1 className={cn(materialTypography.headlineLarge, "text-foreground mb-4")}>Grading Dashboard</h1>
+            <p className={cn(materialTypography.bodyLarge, "text-muted-foreground")}>
+              View and manage student grades across your classes.
+            </p>
+          </motion.div>
+          
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className={cn(materialCard.elevated, "p-12 text-center")}
+          >
+            <Award className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-50" />
+            <h2 className={cn(materialTypography.headlineMedium, "mb-2")}>Grade Management Coming Soon</h2>
+            <p className={cn(materialTypography.bodyLarge, "text-muted-foreground")}>
+              Teacher grading interface is being built. For now, create assignments in your classes.
+            </p>
+          </motion.div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-surface-1 p-6">
@@ -271,70 +329,89 @@ const Grades = () => {
               className="rounded-2xl bg-gradient-to-r from-primary to-primary-600 p-8 shadow-lg text-white"
             >
               <div className="text-center">
-                <h2 className={cn(materialTypography.headlineMedium, "mb-2 opacity-90")}>Overall GPA</h2>
-                <div className={cn(materialTypography.displayLarge, "font-medium")}>{gradesData.gpa.toFixed(1)}</div>
-                <p className={cn(materialTypography.bodyLarge, "mt-2 opacity-80")}>Excellent Performance!</p>
+                <h2 className={cn(materialTypography.headlineMedium, "mb-2 opacity-90")}>Overall Average</h2>
+                <div className={cn(materialTypography.displayLarge, "font-medium")}>
+                  {overallAverage > 0 ? `${overallAverage}%` : 'N/A'}
+                </div>
+                <p className={cn(materialTypography.bodyLarge, "mt-2 opacity-80")}>
+                  {overallAverage >= 90 ? 'Excellent Performance!' :
+                   overallAverage >= 80 ? 'Great Work!' :
+                   overallAverage >= 70 ? 'Good Progress!' :
+                   overallAverage > 0 ? 'Keep Improving!' : 'No grades yet'}
+                </p>
               </div>
             </motion.div>
 
             {/* Subject Performance Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {gradesData.subjects.map((subject, index) => (
-                <motion.div
-                  key={subject.name}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.2 + index * 0.1 }}
-                  whileHover={{ 
-                    y: -4,
-                    transition: { duration: 0.2 }
-                  }}
-                  onClick={() => setSelectedSubject(subject)}
-                  className={cn(
-                    materialCard.elevated,
-                    materialCard.hover,
-                    "p-6 cursor-pointer"
-                  )}
-                >
-                  <h3 className={cn(materialTypography.titleLarge, "mb-4 text-foreground")}>{subject.name}</h3>
-                  <div className="flex justify-center mb-4">
-                    <CircularProgress percentage={subject.average} color={subject.color} />
-                  </div>
-                  <div className="text-center mb-2">
-                    {getTrendIcon(subject.trend, subject.trendValue)}
-                  </div>
-                  <p className={cn(materialTypography.bodySmall, "text-muted-foreground text-center")}>{subject.teacher}</p>
-                </motion.div>
-              ))}
-            </div>
-
-            {/* AI Performance Analysis */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
-              className={cn(materialCard.elevated, "bg-primary-50 p-8")}
-            >
-              <h2 className={cn(materialTypography.headlineMedium, "mb-6 text-foreground")}>AI Performance Analysis</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {gradesData.aiInsights.map((insight, index) => (
+            {gradesBySubject.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {gradesBySubject.map((subject, index) => (
                   <motion.div
-                    key={index}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.4, delay: 0.7 + index * 0.1 }}
-                    className={cn(materialCard.elevated, "p-4")}
+                    key={subject.className}
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.2 + index * 0.1 }}
+                    whileHover={{ y: -4, transition: { duration: 0.2 } }}
+                    onClick={() => setSelectedClass(subject.className)}
+                    className={cn(materialCard.elevated, materialCard.hover, "p-6 cursor-pointer")}
                   >
-                    <div className="flex items-start gap-3">
-                      <div className={cn(materialIcon.small, "bg-primary text-white flex-shrink-0")}>
-                        <span className="text-xs font-bold">AI</span>
-                      </div>
-                      <p className={cn(materialTypography.bodyMedium, "text-foreground")}>{insight}</p>
+                    <h3 className={cn(materialTypography.titleLarge, "mb-4 text-foreground")}>{subject.className}</h3>
+                    <div className="flex justify-center mb-4">
+                      <CircularProgress percentage={subject.average} color={subject.color} />
                     </div>
+                    <div className="text-center mb-2">
+                      {getTrendIcon(subject.trend, subject.trendValue)}
+                    </div>
+                    <p className={cn(materialTypography.bodySmall, "text-muted-foreground text-center")}>
+                      {subject.grades.length} assignment{subject.grades.length !== 1 ? 's' : ''}
+                    </p>
                   </motion.div>
                 ))}
               </div>
-            </motion.div>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={cn(materialCard.elevated, "p-12 text-center")}
+              >
+                <BookOpen className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-50" />
+                <h2 className={cn(materialTypography.headlineMedium, "mb-2")}>No Grades Yet</h2>
+                <p className={cn(materialTypography.bodyLarge, "text-muted-foreground")}>
+                  Your grades will appear here once your assignments are graded.
+                </p>
+              </motion.div>
+            )}
+
+            {/* Grade Distribution */}
+            {gradeDistribution && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.6 }}
+                className={cn(materialCard.elevated, "bg-primary-50 p-8")}
+              >
+                <h2 className={cn(materialTypography.headlineMedium, "mb-6 text-foreground")}>Grade Distribution</h2>
+                <div className="grid grid-cols-5 gap-4">
+                  {(['A', 'B', 'C', 'D', 'F'] as const).map((grade) => (
+                    <div key={grade} className="text-center">
+                      <div className={cn(
+                        "text-3xl font-bold mb-2",
+                        grade === 'A' ? 'text-green-600' :
+                        grade === 'B' ? 'text-blue-600' :
+                        grade === 'C' ? 'text-yellow-600' :
+                        grade === 'D' ? 'text-orange-600' :
+                        'text-red-600'
+                      )}>
+                        {gradeDistribution[grade] || 0}
+                      </div>
+                      <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>
+                        Grade {grade}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
           </>
         )}
 
@@ -353,8 +430,8 @@ const Grades = () => {
                 className="px-4 py-2 rounded-lg border border-border bg-background font-medium focus:outline-none focus:ring-2 focus:ring-primary"
               >
                 <option value="all">All Classes</option>
-                {gradesData.subjects.map(subject => (
-                  <option key={subject.name} value={subject.name}>{subject.name}</option>
+                {classes?.map(cls => (
+                  <option key={cls.id} value={cls.name}>{cls.name}</option>
                 ))}
               </select>
               
@@ -367,152 +444,141 @@ const Grades = () => {
                 <option value="graded">Graded</option>
                 <option value="pending">Pending</option>
                 <option value="missing">Missing</option>
+                <option value="late">Late</option>
               </select>
             </div>
 
             {/* Assignments Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-surface-2">
-                  <tr className="border-b border-surface-3">
-                    <th 
-                      onClick={() => setSortConfig({ key: 'name', direction: sortConfig.direction === 'asc' ? 'desc' : 'asc' })}
-                      className={cn(materialTypography.labelMedium, "p-4 text-left cursor-pointer hover:bg-surface-3 transition-colors")}
-                    >
-                      Assignment {sortConfig.key === 'name' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
-                    </th>
-                    <th 
-                      onClick={() => setSortConfig({ key: 'className', direction: sortConfig.direction === 'asc' ? 'desc' : 'asc' })}
-                      className={cn(materialTypography.labelMedium, "p-4 text-left cursor-pointer hover:bg-surface-3 transition-colors")}
-                    >
-                      Class {sortConfig.key === 'className' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
-                    </th>
-                    <th 
-                      onClick={() => setSortConfig({ key: 'dueDate', direction: sortConfig.direction === 'asc' ? 'desc' : 'asc' })}
-                      className={cn(materialTypography.labelMedium, "p-4 text-left cursor-pointer hover:bg-surface-3 transition-colors")}
-                    >
-                      Due Date {sortConfig.key === 'dueDate' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
-                    </th>
-                    <th 
-                      onClick={() => setSortConfig({ key: 'score', direction: sortConfig.direction === 'asc' ? 'desc' : 'asc' })}
-                      className={cn(materialTypography.labelMedium, "p-4 text-left cursor-pointer hover:bg-surface-3 transition-colors")}
-                    >
-                      Score {sortConfig.key === 'score' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
-                    </th>
-                    <th className={cn(materialTypography.labelMedium, "p-4 text-left")}>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {getFilteredAssignments().map((assignment, index) => (
-                    <motion.tr
-                      key={assignment.id}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.3, delay: index * 0.05 }}
-                      className="border-b border-surface-3 hover:bg-surface-2 transition-colors"
-                    >
-                      <td className={cn(materialTypography.bodyMedium, "p-4 text-foreground")}>{assignment.name}</td>
-                      <td className={cn(materialTypography.bodyMedium, "p-4 text-foreground")}>{assignment.className}</td>
-                      <td className={cn(materialTypography.bodyMedium, "p-4 text-muted-foreground")}>{assignment.dueDate}</td>
-                      <td className={cn(materialTypography.titleMedium, "p-4 text-foreground")}>
-                        {assignment.score ? `${assignment.score}%` : '-'}
-                      </td>
-                      <td className="p-4">{getStatusBadge(assignment.status)}</td>
-                    </motion.tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            {filteredGrades.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-surface-2">
+                    <tr className="border-b border-surface-3">
+                      <th 
+                        onClick={() => setSortConfig({ key: 'name', direction: sortConfig.direction === 'asc' ? 'desc' : 'asc' })}
+                        className={cn(materialTypography.labelMedium, "p-4 text-left cursor-pointer hover:bg-surface-3 transition-colors")}
+                      >
+                        Assignment {sortConfig.key === 'name' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                      </th>
+                      <th 
+                        onClick={() => setSortConfig({ key: 'className', direction: sortConfig.direction === 'asc' ? 'desc' : 'asc' })}
+                        className={cn(materialTypography.labelMedium, "p-4 text-left cursor-pointer hover:bg-surface-3 transition-colors")}
+                      >
+                        Class {sortConfig.key === 'className' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                      </th>
+                      <th 
+                        onClick={() => setSortConfig({ key: 'dueDate', direction: sortConfig.direction === 'asc' ? 'desc' : 'asc' })}
+                        className={cn(materialTypography.labelMedium, "p-4 text-left cursor-pointer hover:bg-surface-3 transition-colors")}
+                      >
+                        Due Date {sortConfig.key === 'dueDate' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                      </th>
+                      <th 
+                        onClick={() => setSortConfig({ key: 'score', direction: sortConfig.direction === 'asc' ? 'desc' : 'asc' })}
+                        className={cn(materialTypography.labelMedium, "p-4 text-left cursor-pointer hover:bg-surface-3 transition-colors")}
+                      >
+                        Score {sortConfig.key === 'score' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                      </th>
+                      <th className={cn(materialTypography.labelMedium, "p-4 text-left")}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredGrades.map((grade, index) => (
+                      <motion.tr
+                        key={grade.id}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.3, delay: index * 0.05 }}
+                        className="border-b border-surface-3 hover:bg-surface-2 transition-colors"
+                      >
+                        <td className={cn(materialTypography.bodyMedium, "p-4 text-foreground")}>
+                          {grade.assignment?.title || 'Unknown'}
+                        </td>
+                        <td className={cn(materialTypography.bodyMedium, "p-4 text-foreground")}>
+                          {grade.assignment?.class?.name || 'Unknown'}
+                        </td>
+                        <td className={cn(materialTypography.bodyMedium, "p-4 text-muted-foreground")}>
+                          {grade.assignment?.due_date ? format(new Date(grade.assignment.due_date), 'MMM d, yyyy') : '-'}
+                        </td>
+                        <td className={cn(materialTypography.titleMedium, "p-4 text-foreground")}>
+                          {grade.score !== null ? `${grade.score}%` : '-'}
+                        </td>
+                        <td className="p-4">{getStatusBadge(grade.status)}</td>
+                      </motion.tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                <BookOpen className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-50" />
+                <p className={cn(materialTypography.bodyLarge, "text-muted-foreground")}>No assignments found</p>
+              </div>
+            )}
           </motion.div>
         )}
 
         {activeTab === 'progress' && (
           <div className="space-y-6">
-            {/* Overall Progress */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className={cn(materialCard.elevated, "p-8")}
-            >
-              <h2 className={cn(materialTypography.headlineMedium, "mb-6 text-foreground")}>Overall Performance Trend</h2>
-              <div className="h-80">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={gradesData.overallProgress}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-3)" />
-                    <XAxis dataKey="date" stroke="var(--muted-foreground)" />
-                    <YAxis stroke="var(--muted-foreground)" />
-                    <Tooltip 
-                      contentStyle={{ 
-                        backgroundColor: 'var(--card)', 
-                        border: '1px solid var(--border)',
-                        borderRadius: '8px'
-                      }} 
-                    />
-                    <Legend />
-                    <Line 
-                      type="monotone" 
-                      dataKey="score" 
-                      stroke="hsl(var(--primary))" 
-                      strokeWidth={3}
-                      dot={{ fill: 'hsl(var(--primary))', r: 6 }}
-                      activeDot={{ r: 8 }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </motion.div>
-
-            {/* Subject Comparison */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className={cn(materialCard.elevated, "p-8")}
-            >
-              <h2 className={cn(materialTypography.headlineMedium, "mb-6 text-foreground")}>Subject Comparison</h2>
-              <div className="h-80">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={gradesData.subjects[0].history}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-3)" />
-                    <XAxis dataKey="date" stroke="var(--muted-foreground)" />
-                    <YAxis stroke="var(--muted-foreground)" />
-                    <Tooltip 
-                      contentStyle={{ 
-                        backgroundColor: 'var(--card)', 
-                        border: '1px solid var(--border)',
-                        borderRadius: '8px'
-                      }} 
-                    />
-                    <Legend />
-                    {gradesData.subjects.map((subject) => (
-                      <Line
-                        key={subject.name}
-                        type="monotone"
-                        dataKey="score"
-                        data={subject.history}
-                        stroke={subject.color}
+            {/* Subject Performance Chart */}
+            {subjectPerformance && subjectPerformance.length > 0 ? (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                className={cn(materialCard.elevated, "p-8")}
+              >
+                <h2 className={cn(materialTypography.headlineMedium, "mb-6 text-foreground")}>Performance by Subject</h2>
+                <div className="h-80">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={subjectPerformance}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-3)" />
+                      <XAxis dataKey="subject" stroke="var(--muted-foreground)" />
+                      <YAxis stroke="var(--muted-foreground)" domain={[0, 100]} />
+                      <Tooltip 
+                        contentStyle={{ 
+                          backgroundColor: 'var(--card)', 
+                          border: '1px solid var(--border)',
+                          borderRadius: '8px'
+                        }} 
+                      />
+                      <Legend />
+                      <Line 
+                        type="monotone" 
+                        dataKey="average_grade" 
+                        stroke="hsl(var(--primary))" 
                         strokeWidth={3}
-                        name={subject.name}
-                        dot={{ r: 6 }}
+                        name="Average Grade"
+                        dot={{ fill: 'hsl(var(--primary))', r: 6 }}
                         activeDot={{ r: 8 }}
                       />
-                    ))}
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </motion.div>
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={cn(materialCard.elevated, "p-12 text-center")}
+              >
+                <TrendingUp className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-50" />
+                <h2 className={cn(materialTypography.headlineMedium, "mb-2")}>No Progress Data Yet</h2>
+                <p className={cn(materialTypography.bodyLarge, "text-muted-foreground")}>
+                  Complete more assignments to see your progress trends.
+                </p>
+              </motion.div>
+            )}
           </div>
         )}
 
         {/* Subject Detail Drawer */}
-        {selectedSubject && (
+        {selectedClass && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-            onClick={() => setSelectedSubject(null)}
+            onClick={() => setSelectedClass(null)}
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -522,101 +588,73 @@ const Grades = () => {
               className={cn(materialCard.elevated, "max-w-4xl w-full max-h-[90vh] overflow-y-auto p-8")}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex justify-between items-start mb-6">
-                <div>
-                  <h2 className={cn(materialTypography.headlineLarge, "text-foreground")}>{selectedSubject.name}</h2>
-                  <p className={cn(materialTypography.bodyLarge, "text-muted-foreground")}>{selectedSubject.teacher}</p>
-                </div>
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => setSelectedSubject(null)}
-                  className={cn(materialButton.outlined, "text-destructive border-destructive hover:bg-destructive/10")}
-                >
-                  Close
-                </motion.button>
-              </div>
+              {(() => {
+                const subject = gradesBySubject.find(s => s.className === selectedClass);
+                if (!subject) return null;
 
-              {/* Assignments List */}
-              <div className="mb-8">
-                <h3 className={cn(materialTypography.headlineSmall, "mb-4 text-foreground")}>Assignments</h3>
-                <div className="space-y-3">
-                  {selectedSubject.assignments.map((assignment, index) => (
-                    <motion.div
-                      key={assignment.id}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.3, delay: index * 0.05 }}
-                      className={cn(materialCard.elevated, "p-4 flex justify-between items-center")}
-                    >
+                return (
+                  <>
+                    <div className="flex justify-between items-start mb-6">
                       <div>
-                        <h4 className={cn(materialTypography.titleMedium, "text-foreground")}>{assignment.name}</h4>
-                        <p className={cn(materialTypography.bodySmall, "text-muted-foreground")}>Due: {assignment.dueDate}</p>
+                        <h2 className={cn(materialTypography.headlineLarge, "text-foreground")}>{subject.className}</h2>
+                        <p className={cn(materialTypography.bodyLarge, "text-muted-foreground")}>{subject.subject}</p>
                       </div>
-                      <div className="text-right">
-                        {assignment.score ? (
-                          <div className={cn(materialTypography.displaySmall, "text-foreground")}>{assignment.score}%</div>
-                        ) : (
-                          <div className={cn(materialTypography.titleMedium, "text-muted-foreground")}>Pending</div>
-                        )}
-                        <div className="mt-1">{getStatusBadge(assignment.status)}</div>
+                      <motion.button
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => setSelectedClass(null)}
+                        className={cn(materialButton.outlined, "text-destructive border-destructive hover:bg-destructive/10")}
+                      >
+                        Close
+                      </motion.button>
+                    </div>
+
+                    {/* Assignments List */}
+                    <div className="mb-8">
+                      <h3 className={cn(materialTypography.headlineSmall, "mb-4 text-foreground")}>Assignments</h3>
+                      <div className="space-y-3">
+                        {subject.grades.map((grade, index) => (
+                          <motion.div
+                            key={grade.id}
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ duration: 0.3, delay: index * 0.05 }}
+                            className={cn(materialCard.elevated, "p-4 flex justify-between items-center")}
+                          >
+                            <div>
+                              <h4 className={cn(materialTypography.titleMedium, "text-foreground")}>
+                                {grade.assignment?.title || 'Unknown'}
+                              </h4>
+                              <p className={cn(materialTypography.bodySmall, "text-muted-foreground")}>
+                                Due: {grade.assignment?.due_date ? format(new Date(grade.assignment.due_date), 'MMM d, yyyy') : '-'}
+                              </p>
+                            </div>
+                            <div className="text-right">
+                              {grade.score !== null ? (
+                                <div className={cn(materialTypography.displaySmall, "text-foreground")}>{grade.score}%</div>
+                              ) : (
+                                <div className={cn(materialTypography.titleMedium, "text-muted-foreground")}>Pending</div>
+                              )}
+                              <div className="mt-1">{getStatusBadge(grade.status)}</div>
+                            </div>
+                          </motion.div>
+                        ))}
                       </div>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
+                    </div>
 
-              {/* Score History Chart */}
-              <div className="mb-8">
-                <h3 className={cn(materialTypography.headlineSmall, "mb-4 text-foreground")}>Score History</h3>
-                <div className={cn(materialCard.elevated, "p-4 h-64")}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={selectedSubject.history}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-3)" />
-                      <XAxis dataKey="date" stroke="var(--muted-foreground)" />
-                      <YAxis stroke="var(--muted-foreground)" />
-                      <Tooltip 
-                        contentStyle={{ 
-                          backgroundColor: 'var(--card)', 
-                          border: '1px solid var(--border)',
-                          borderRadius: '8px'
-                        }} 
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="score"
-                        stroke={selectedSubject.color}
-                        strokeWidth={3}
-                        dot={{ fill: selectedSubject.color, r: 6 }}
-                        activeDot={{ r: 8 }}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-
-              {/* AI Insight */}
-              <div className={cn(materialCard.elevated, "bg-primary-50 p-6")}>
-                <h3 className={cn(materialTypography.headlineSmall, "mb-3 text-foreground")}>AI Insight</h3>
-                <p className={cn(materialTypography.bodyMedium, "text-foreground")}>
-                  You've improved {selectedSubject.trend === 'up' ? Math.abs(selectedSubject.trendValue) : 0}% 
-                  in {selectedSubject.name} this month
-                </p>
-                <div className="mt-4">
-                  <h4 className={cn(materialTypography.titleMedium, "mb-2 text-foreground")}>Areas to improve:</h4>
-                  <ul className="space-y-1">
-                    {selectedSubject.assignments
-                      .filter(a => a.score && a.score < 80)
-                      .slice(0, 3)
-                      .map((assignment) => (
-                        <li key={assignment.id} className={cn(materialTypography.bodyMedium, "text-foreground flex items-center gap-2")}>
-                          <span className="w-2 h-2 rounded-full bg-destructive" />
-                          {assignment.name}: {assignment.score}%
-                        </li>
-                      ))}
-                  </ul>
-                </div>
-              </div>
+                    {/* AI Insight */}
+                    <div className={cn(materialCard.elevated, "bg-primary-50 p-6")}>
+                      <h3 className={cn(materialTypography.headlineSmall, "mb-3 text-foreground")}>Performance Summary</h3>
+                      <p className={cn(materialTypography.bodyMedium, "text-foreground")}>
+                        Your average in {subject.className} is {subject.average}%
+                        {subject.trend === 'up' && `, trending upward by ${Math.abs(subject.trendValue)}%`}
+                        {subject.trend === 'down' && `, trending downward by ${Math.abs(subject.trendValue)}%`}
+                        {subject.trend === 'stable' && ', with stable performance'}
+                      </p>
+                    </div>
+                  </>
+                );
+              })()}
             </motion.div>
           </motion.div>
         )}

@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 
 import { Analytics } from "@vercel/analytics/next"
 import { Toaster } from "sonner"
+import { QueryProvider } from "@/components/providers/query-provider"
 import "./globals.css"
 
 import { Montserrat } from "next/font/google"
@@ -62,8 +63,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`font-sans antialiased ${_montserrat.className}`}>
-        {children}
-        <Toaster
+        <QueryProvider>
+          {children}
+          <Toaster
           position="top-right"
           toastOptions={{
             classNames: {
@@ -76,7 +78,8 @@ export default function RootLayout({
             },
           }}
         />
-        <Analytics />
+          <Analytics />
+        </QueryProvider>
       </body>
     </html>
   )
