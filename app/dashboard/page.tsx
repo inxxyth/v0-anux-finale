@@ -188,7 +188,7 @@ const Dashboard = () => {
   }
 
   // Handle case where user has no data at all
-  if (!isLoading && profile && 
+  if (!loading && profile && 
       (!classes || classes.length === 0) && 
       (!assignments || assignments.length === 0) && 
       (!activities || activities.length === 0)) {
