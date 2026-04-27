@@ -9,8 +9,38 @@ export interface Profile {
   onboarding_completed: boolean
   subscription_plan: string
   avatar_url: string | null
+  online_status?: 'online' | 'offline' | 'away' | null
+  last_seen?: string | null
   created_at: string
   updated_at: string
+  onboarding_metadata?: OnboardingMetadata | null
+}
+
+export interface OnboardingMetadata {
+  // Student fields
+  curriculum?: string
+  grade?: string
+  learning_styles?: string[]
+  focus_span?: number
+  study_style?: number
+  challenge_pref?: number
+  fav_subjects?: string[]
+  weak_subjects?: string[]
+  google_classroom_sync?: boolean
+  ai_guardrail_mode?: 'direct' | 'hints'
+  // Profile settings
+  bio?: string
+  location?: string
+  website?: string
+  syllabus_uploaded?: boolean
+  // Teacher fields
+  institution?: string
+  subjects_taught?: string[]
+  grades_taught?: string[]
+  teaching_experience?: number
+  teaching_style?: string
+  // Common
+  completed_at?: string
 }
 
 export interface Class {
@@ -18,7 +48,7 @@ export interface Class {
   name: string
   subject: string
   description: string | null
-  teacher_id: string
+  user_id: string
   class_code: string
   is_active: boolean
   current_students: number
@@ -139,18 +169,19 @@ export interface UserStreak {
 
 // Dashboard stat types
 export interface StudentDashboardStats {
-  total_classes: number
-  upcoming_assignments: number
-  average_grade: number
-  study_hours_this_week: number
-  current_streak: number
+  enrolled_classes: number
+  completed_assignments: number
+  pending_assignments: number
+  average_score: number
+  study_streak: number
+  weekly_goal_percentage: number
 }
 
 export interface TeacherDashboardStats {
-  total_classes: number
+  active_classes: number
   total_students: number
-  pending_grades: number
-  active_assignments: number
+  pending_assignments: number
+  average_score: number
 }
 
 // Analytics types
@@ -185,16 +216,35 @@ export interface CreateClassInput {
 export interface CreateAssignmentInput {
   class_id: string
   title: string
-  description?: string
+  description: string
   due_date: string
-  max_score?: number
-  assignment_type?: Assignment['assignment_type']
+  max_score: number
+  assignment_type?: 'homework' | 'quiz' | 'test' | 'project' | 'lab'
+  allow_late_submission?: boolean
+  files?: File[]
 }
 
 export interface SubmitGradeInput {
   assignment_id: string
   score: number
   feedback?: string
+}
+
+export interface AssignmentSubmission {
+  id: string
+  assignment_id: string
+  student_id: string
+  content: string | null
+  files?: {
+    id: string
+    file_name: string
+    file_url: string
+  }[]
+  submitted_at: string
+  score: number | null
+  feedback: string | null
+  status: 'pending' | 'graded'
+  student?: Profile
 }
 
 export interface CreateStudySessionInput {
@@ -209,4 +259,78 @@ export interface CreateNoteInput {
   class_id?: string
   title: string
   content?: string
+}
+
+// ============================================
+// CLASS CONTENT TYPES
+// ============================================
+
+export interface ClassAnnouncement {
+  id: string
+  class_id: string
+  author_id: string
+  title: string | null
+  content: string
+  is_pinned: boolean
+  is_ai_generated: boolean
+  created_at: string
+  updated_at: string
+  // Joined fields
+  author?: Profile
+  comments?: Comment[]
+}
+
+export interface ClassResource {
+  id: string
+  class_id: string
+  uploaded_by: string
+  title: string
+  file_url: string | null
+  file_type: 'pdf' | 'slide' | 'doc' | 'link' | 'video' | 'image' | 'other'
+  description: string | null
+  is_ai_summarized: boolean
+  ai_summary: string | null
+  created_at: string
+  updated_at: string
+  // Joined fields
+  uploader?: Profile
+}
+
+export interface CreateAnnouncementInput {
+  classId: string
+  content: string
+  files?: File[]
+  isPinned?: boolean
+}
+
+export interface CreateResourceInput {
+  class_id: string
+  title: string
+  file_url?: string
+  file_type?: 'pdf' | 'slide' | 'doc' | 'link' | 'video' | 'image' | 'other'
+  description?: string
+}
+
+// ==========================================
+// COMMENTS
+// ==========================================
+
+export interface Comment {
+  id: string
+  announcement_id: string
+  author_id: string
+  content: string
+  created_at: string
+  updated_at: string
+  // Joined fields
+  author?: {
+    id: string
+    full_name: string | null
+    avatar_url: string | null
+  }
+}
+
+export interface CreateCommentInput {
+  announcementId: string
+  content: string
 }

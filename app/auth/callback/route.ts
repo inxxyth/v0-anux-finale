@@ -19,15 +19,25 @@ export async function GET(request: NextRequest) {
       } = await supabase.auth.getUser()
 
       if (user) {
+        // Check if profile exists and get role/onboarding status
         const { data: profile } = await supabase
           .from("profiles")
-          .select("onboarding_completed")
+          .select("role_selected, onboarding_completed, user_role")
           .eq("id", user.id)
           .single()
 
-        if (!profile || profile.onboarding_completed === false) {
-          return NextResponse.redirect(`${origin}/onboarding`)
+        // NEW USER: No profile or role not selected
+        if (!profile || profile.role_selected === false) {
+          return NextResponse.redirect(`${origin}/role-selection`)
         }
+
+        // ROLE SELECTED but ONBOARDING NOT COMPLETED
+        if (profile.role_selected === true && profile.onboarding_completed === false) {
+          const role = profile.user_role || 'student'
+          return NextResponse.redirect(`${origin}/onboarding/${role}`)
+        }
+
+        // BOTH COMPLETED - let them go to dashboard
       }
 
       return NextResponse.redirect(`${origin}${next}`)

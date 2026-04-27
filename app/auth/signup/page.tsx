@@ -90,7 +90,7 @@ function SignupForm() {
       if (data.session) {
         await fetch("/api/auth/sync-intelligence", { method: "POST" }).catch(() => {})
         router.refresh()
-        router.push("/dashboard")
+        router.push("/role-selection")
       } else if (data.user && !data.session) {
         router.push("/auth/confirm")
       }

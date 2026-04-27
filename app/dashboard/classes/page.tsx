@@ -2,16 +2,23 @@
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, Plus, Users, UserPlus, Loader2 } from 'lucide-react';
+import { BookOpen, Plus, Users, UserPlus, Loader2, Copy, Check } from 'lucide-react';
 import { cn } from "@/lib/utils";
+import { toast } from 'sonner';
 import { JoinClassModal } from '@/components/classes/join-class-modal';
 import { CreateClassModal } from '@/components/classes/create-class-modal';
+import { ClassStudentCount } from '@/components/classes/class-student-count';
 import { materialCard, materialButton, materialIcon, materialTypography } from '@/lib/material-design';
 import { useProfile, useClasses } from '@/lib/hooks/use-data';
+import { useRealtimeDashboard } from '@/lib/hooks/use-realtime';
 import { useQueryClient } from '@tanstack/react-query';
 
 const Classes = () => {
   const queryClient = useQueryClient();
+  
+  // Enable real-time data synchronization
+  useRealtimeDashboard();
+  
   const { data: profile, isLoading: profileLoading } = useProfile();
   const { data: classes, isLoading: classesLoading } = useClasses();
   
@@ -21,9 +28,24 @@ const Classes = () => {
   const isLoading = profileLoading || classesLoading;
 
   const handleSuccess = () => {
-    // Invalidate and refetch classes
+    // Invalidate all related queries to ensure data synchronization
     queryClient.invalidateQueries({ queryKey: ["classes"] });
     queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+    queryClient.invalidateQueries({ queryKey: ["profile"] });
+    queryClient.invalidateQueries({ queryKey: ["class-students"] });
+    queryClient.invalidateQueries({ queryKey: ["class-student-count"] });
+    // Invalidate any class-specific queries
+    queryClient.invalidateQueries({ queryKey: ["class"] });
+    queryClient.invalidateQueries({ queryKey: ["sync-dashboard-stats"] });
+  };
+
+  const copyClassCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      toast.success('Class code copied to clipboard!');
+    } catch (error) {
+      toast.error('Failed to copy class code');
+    }
   };
 
   if (isLoading) {
@@ -179,9 +201,17 @@ const Classes = () => {
                     <BookOpen className="w-6 h-6 text-white" />
                   </div>
                   {classData.class_code && (
-                    <span className="rounded-lg bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground font-mono">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        copyClassCode(classData.class_code);
+                      }}
+                      className="rounded-lg bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground font-mono flex items-center gap-1.5 hover:bg-secondary/80 transition-colors cursor-pointer"
+                      title="Click to copy class code"
+                    >
                       {classData.class_code}
-                    </span>
+                      <Copy className="w-3 h-3" />
+                    </button>
                   )}
                 </div>
                 
@@ -197,10 +227,11 @@ const Classes = () => {
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Students:</span>
-                    <span className={cn(materialTypography.bodyMedium)}>
-                      <Users className="w-3 h-3 inline mr-1" />
-                      {classData.current_students}{classData.max_students ? `/${classData.max_students}` : ''}
-                    </span>
+                    <ClassStudentCount 
+                      classId={classData.id} 
+                      maxStudents={classData.max_students}
+                      fallbackCount={classData.current_students}
+                    />
                   </div>
                   {classData.is_active && (
                     <div className="flex items-center justify-between text-sm">

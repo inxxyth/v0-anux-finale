@@ -17,7 +17,8 @@ import {
   AlertCircle,
   BarChart3,
   FileText,
-  Sparkles
+  Sparkles,
+  Star
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
 import { ClassRecommendations } from '@/components/ai/class-recommendations';
@@ -29,15 +30,24 @@ import {
   useTeacherDashboardStats,
   useActivityLog,
   useUpcomingAssignments,
-  useUserStreak
+  useUserStreak,
+  useClasses
 } from '@/lib/hooks/use-data';
+import { useSyncDashboardStats } from '@/lib/hooks/use-dashboard-data';
+import { useRealtimeDashboard } from '@/lib/hooks/use-realtime';
+import { DBSyncDebug } from '@/components/debug/db-sync-debug';
 import { format, formatDistanceToNow, isPast, isTomorrow, isWithinInterval, addDays } from 'date-fns';
 
 const Dashboard = () => {
   const [timeOfDay, setTimeOfDay] = useState('');
   
+  // Enable real-time data synchronization
+  useRealtimeDashboard();
+  
   // Fetch real data using hooks
   const { data: profile, isLoading: profileLoading } = useProfile();
+  const { data: classes, isLoading: classesLoading } = useClasses();
+  const { data: syncStats } = useSyncDashboardStats();
   const { data: studentStats, isLoading: studentStatsLoading } = useStudentDashboardStats();
   const { data: teacherStats, isLoading: teacherStatsLoading } = useTeacherDashboardStats();
   const { data: activities, isLoading: activitiesLoading } = useActivityLog(5);
@@ -45,9 +55,17 @@ const Dashboard = () => {
   const { data: userStreak } = useUserStreak();
 
   const isTeacher = profile?.user_role === 'teacher';
-  const stats = isTeacher ? teacherStats : studentStats;
+  
+  // Use actual class count from useClasses for accuracy
+  const classCount = classes?.length || 0;
+  
+  // Merge RPC stats with real class count and student count
+  const stats = isTeacher 
+    ? { ...teacherStats, active_classes: classCount, total_students: syncStats?.total_students || 0 }
+    : { ...studentStats, enrolled_classes: classCount };
+  
   const statsLoading = isTeacher ? teacherStatsLoading : studentStatsLoading;
-  const loading = profileLoading || statsLoading;
+  const loading = profileLoading || statsLoading || classesLoading;
 
   useEffect(() => {
     const hour = new Date().getHours();
@@ -170,33 +188,32 @@ const Dashboard = () => {
   const studentStatCards = [
     { 
       icon: BookOpen, 
-      value: studentStats?.total_classes || 0, 
+      value: classCount, 
       label: "Active Classes", 
-      badge: studentStats?.total_classes ? `${studentStats.total_classes} enrolled` : "Join a class",
+      badge: classCount > 0 ? `${classCount} enrolled` : "Join a class",
       color: "bg-primary", 
       progress: 75 
     },
     { 
       icon: AlertCircle, 
-      value: studentStats?.upcoming_assignments || 0, 
+      value: studentStats?.pending_assignments || 0, 
       label: "Tasks Due", 
-      badge: studentStats?.upcoming_assignments ? "Upcoming" : "All done!",
+      badge: studentStats?.pending_assignments ? "Upcoming" : "All done!",
       color: "bg-error", 
-      subtext: `${studentStats?.upcoming_assignments || 0} assignments pending` 
+      subtext: `${studentStats?.pending_assignments || 0} assignments pending` 
     },
     { 
       icon: Clock, 
-      value: `${Math.round(studentStats?.study_hours_this_week || 0)}h`, 
-      label: "Study Time This Week", 
-      badge: "+Active",
+      value: studentStats?.study_streak || 0, 
+      label: "Study Streak", 
+      badge: "Keep it up!",
       color: "bg-success", 
-      dots: Math.min(Math.round((studentStats?.study_hours_this_week || 0) / 3), 5) 
     },
     { 
       icon: Award, 
-      value: studentStats?.average_grade ? `${studentStats.average_grade}%` : 'N/A', 
-      label: "Average Grade", 
-      badge: studentStats?.average_grade && studentStats.average_grade >= 90 ? "Excellent" : "Good",
+      value: studentStats?.average_score ? `${studentStats.average_score.toFixed(1)}%` : 'N/A', 
+      label: "Average Score", 
+      badge: studentStats?.average_score && studentStats.average_score >= 90 ? "Excellent" : "Good",
       color: "bg-purple-500", 
       subtext: "Keep up the great work!" 
     }
@@ -206,7 +223,7 @@ const Dashboard = () => {
   const teacherStatCards = [
     { 
       icon: BookOpen, 
-      value: teacherStats?.total_classes || 0, 
+      value: classCount, 
       label: "Active Classes", 
       badge: "Teaching",
       color: "bg-primary", 
@@ -214,26 +231,26 @@ const Dashboard = () => {
     },
     { 
       icon: AlertCircle, 
-      value: teacherStats?.pending_grades || 0, 
-      label: "Pending Grades", 
-      badge: teacherStats?.pending_grades ? "Action needed" : "All graded!",
+      value: teacherStats?.pending_assignments || 0, 
+      label: "Pending Assignments", 
+      badge: teacherStats?.pending_assignments ? "Action needed" : "All graded!",
       color: "bg-error", 
       subtext: "Submissions to review" 
     },
     { 
       icon: Target, 
-      value: teacherStats?.total_students || 0, 
+      value: syncStats?.total_students || 0, 
       label: "Total Students", 
       badge: "Enrolled",
       color: "bg-success", 
     },
     { 
-      icon: FileText, 
-      value: teacherStats?.active_assignments || 0, 
-      label: "Active Assignments", 
-      badge: "Open",
+      icon: TrendingUp, 
+      value: teacherStats?.average_score ? `${teacherStats.average_score.toFixed(1)}%` : 'N/A', 
+      label: "Average Score", 
+      badge: teacherStats?.average_score && teacherStats.average_score >= 80 ? "Great!" : "Good",
       color: "bg-purple-500", 
-      subtext: "Currently assigned" 
+      subtext: "Class performance" 
     }
   ];
 
@@ -284,7 +301,7 @@ const Dashboard = () => {
                     <div className="flex items-center gap-2">
                       <Target className="w-4 h-4 text-primary" />
                       <span className="font-medium text-sm">
-                        {teacherStats?.total_students || 0} students across {teacherStats?.total_classes || 0} classes
+                        {syncStats?.total_students || 0} students across {classCount} classes
                       </span>
                     </div>
                   )}
@@ -296,7 +313,7 @@ const Dashboard = () => {
                   <div className="text-center">
                     <TrendingUp className="w-8 h-8 mx-auto mb-2 text-primary" />
                     <div className={cn(materialTypography.displayMedium, "text-primary")}>
-                      {isTeacher ? `${teacherStats?.total_students || 0}` : `${Math.round(weeklyProgress)}%`}
+                      {isTeacher ? `${syncStats?.total_students || 0}` : `${Math.round(weeklyProgress)}%`}
                     </div>
                     <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>
                       {isTeacher ? 'Active Students' : 'Weekly Progress'}
@@ -346,16 +363,6 @@ const Dashboard = () => {
               )}
               {stat.subtext && (
                 <div className="mt-3 text-xs font-medium text-muted-foreground">{stat.subtext}</div>
-              )}
-              {stat.dots !== undefined && (
-                <div className="mt-3 flex items-center gap-1">
-                  {[...Array(Math.max(stat.dots, 0))].map((_, i) => (
-                    <div key={i} className="h-2 w-2 bg-success rounded-full" />
-                  ))}
-                  {stat.dots < 5 && [...Array(5 - stat.dots)].map((_, i) => (
-                    <div key={i} className="h-2 w-2 bg-surface-3 rounded-full" />
-                  ))}
-                </div>
               )}
             </motion.div>
           ))}
@@ -552,21 +559,21 @@ const Dashboard = () => {
               <>
                 <div className="text-center">
                   <div className={cn(materialTypography.displayLarge, "text-primary mb-2")}>
-                    {teacherStats?.total_classes || 0}
+                    {classCount}
                   </div>
                   <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Active Classes</div>
                 </div>
                 <div className="text-center">
                   <div className={cn(materialTypography.displayLarge, "text-primary mb-2")}>
-                    {teacherStats?.total_students || 0}
+                    {syncStats?.total_students || 0}
                   </div>
                   <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Total Students</div>
                 </div>
                 <div className="text-center">
                   <div className={cn(materialTypography.displayLarge, "text-primary mb-2")}>
-                    {teacherStats?.pending_grades || 0}
+                    {teacherStats?.pending_assignments || 0}
                   </div>
-                  <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Pending Grades</div>
+                  <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Pending Assignments</div>
                 </div>
               </>
             ) : (
@@ -598,16 +605,16 @@ const Dashboard = () => {
                 </div>
                 <div className="text-center">
                   <div className={cn(materialTypography.displayLarge, "text-primary mb-2")}>
-                    {studentStats?.average_grade || 'N/A'}
+                    {studentStats?.average_score ? `${studentStats.average_score.toFixed(1)}%` : 'N/A'}
                   </div>
-                  <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Avg. Grade</div>
+                  <div className={cn(materialTypography.labelMedium, "text-muted-foreground")}>Avg. Score</div>
                   <div className="mt-2 flex items-center justify-center gap-1">
                     {[...Array(5)].map((_, i) => (
-                      <Award 
+                      <Star
                         key={i} 
                         className={cn(
                           "w-4 h-4", 
-                          studentStats?.average_grade && i < Math.floor((studentStats.average_grade / 100) * 5) 
+                          studentStats?.average_score && i < Math.floor((studentStats.average_score / 100) * 5) 
                             ? "text-warning" 
                             : "text-surface-3"
                         )} 
@@ -628,6 +635,9 @@ const Dashboard = () => {
           </div>
         )}
       </div>
+      
+      {/* Debug Panel */}
+      <DBSyncDebug />
     </div>
   );
 };

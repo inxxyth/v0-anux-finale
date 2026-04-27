@@ -110,8 +110,8 @@ export default function RoleSelectionPage() {
         // In production, you'd want to handle this properly
       }
 
-      // Redirect to onboarding
-      router.push('/onboarding');
+      // Redirect to role-specific onboarding
+      router.push(`/onboarding/${selectedRole}`);
     } catch (error) {
       console.error('Role selection error:', error);
     } finally {

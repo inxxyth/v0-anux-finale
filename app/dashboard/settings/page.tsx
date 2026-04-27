@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { createClient } from '../../../lib/supabase/client';
+import { useProfile } from '@/lib/hooks/use-data';
 import { cn } from "@/lib/utils";
 import { materialCard, materialButton, materialTypography, dashboardComponents } from '@/lib/material-design';
 import { 
@@ -79,14 +80,16 @@ const Settings = () => {
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
+  const { data: profile, isLoading: profileLoading, error: profileError } = useProfile();
+
   const [settings, setSettings] = useState<SettingsData>({
     profile: {
-      fullName: 'Alex Johnson',
-      email: 'alex.johnson@example.com',
+      fullName: '',
+      email: '',
       avatar: '',
-      bio: 'Passionate learner exploring mathematics and physics',
-      location: 'San Francisco, CA',
-      website: 'https://alexjohnson.dev'
+      bio: '',
+      location: '',
+      website: ''
     },
     notifications: {
       email: true,
@@ -129,18 +132,36 @@ const Settings = () => {
 
   const supabase = createClient();
 
+  // Sync settings with profile data from database
+  useEffect(() => {
+    if (profile) {
+      const onboarding = profile.onboarding_metadata || {};
+      setSettings(prev => ({
+        ...prev,
+        profile: {
+          fullName: profile.full_name || '',
+          email: profile.email || '',
+          avatar: profile.avatar_url || '',
+          bio: onboarding.bio || '',
+          location: onboarding.location || '',
+          website: onboarding.website || ''
+        }
+      }));
+    }
+  }, [profile]);
+
   useEffect(() => {
     const fetchUserData = async () => {
       setLoading(true);
       try {
         const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
+        if (user && !profile) {
+          // Only use auth user data as fallback if profile not loaded yet
           setSettings(prev => ({
             ...prev,
             profile: {
               ...prev.profile,
-              email: user.email || '',
-              fullName: user.user_metadata?.full_name || prev.profile.fullName
+              email: user.email || ''
             }
           }));
         }
@@ -152,17 +173,34 @@ const Settings = () => {
     };
 
     fetchUserData();
-  }, []);
+  }, [profile]);
 
   const saveSettings = async (section: keyof SettingsData) => {
     setSaving(true);
     setMessage(null);
 
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      if (section === 'profile') {
+        const { error } = await supabase
+          .from('profiles')
+          .update({
+            full_name: settings.profile.fullName,
+            onboarding_metadata: {
+              ...(profile?.onboarding_metadata || {}),
+              bio: settings.profile.bio,
+              location: settings.profile.location,
+              website: settings.profile.website
+            },
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', profile?.id);
+
+        if (error) throw error;
+      }
+      
       setMessage({ type: 'success', text: 'Settings saved successfully' });
     } catch (error) {
+      console.error('Error saving settings:', error);
       setMessage({ type: 'error', text: 'Failed to save settings' });
     } finally {
       setSaving(false);
@@ -219,10 +257,23 @@ const Settings = () => {
     </button>
   );
 
-  if (loading) {
+  if (loading || profileLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-surface-1">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (profileError) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-surface-1">
+        <div className={cn(materialCard.elevated, "p-8 text-center")}>
+          <p className={materialTypography.bodyLarge}>Failed to load profile</p>
+          <p className={cn(materialTypography.bodyMedium, "text-muted-foreground")}>
+            Please try refreshing the page
+          </p>
+        </div>
       </div>
     );
   }
@@ -264,8 +315,10 @@ const Settings = () => {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             className={cn(
-              "p-4 mb-6 rounded-lg",
-              message.type === 'success' ? 'bg-green-100 text-success' : 'bg-red-100 text-error'
+              "p-4 mb-6 rounded-lg border-2",
+              message.type === 'success' 
+                ? 'bg-green-50 border-green-200 text-green-800' 
+                : 'bg-red-50 border-red-200 text-red-800'
             )}
           >
             <p className={cn(materialTypography.labelMedium, "font-medium")}>
@@ -826,27 +879,27 @@ const Settings = () => {
             </div>
             
             {/* Danger Zone - Material Design */}
-            <div className={cn(materialCard.elevated, "p-8 bg-red-50 border-2 border-error")}>
-              <h2 className={cn(materialTypography.headlineMedium, "mb-6 text-error")}>Danger Zone</h2>
+            <div className={cn(materialCard.elevated, "p-8 bg-red-50 border-2 border-red-200")}>
+              <h2 className={cn(materialTypography.headlineMedium, "mb-6 text-red-700")}>Danger Zone</h2>
               
               {!showDeleteConfirm ? (
                 <button
                   onClick={() => setShowDeleteConfirm(true)}
-                  className="bg-error text-white px-6 py-3 rounded-lg font-medium hover:bg-error-600 transition-colors"
+                  className="bg-red-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-red-700 transition-colors"
                 >
                   Delete Account
                 </button>
               ) : (
                 <div className="space-y-4">
-                  <p className={cn(materialTypography.bodyMedium, "text-error font-medium")}>
+                  <p className={cn(materialTypography.bodyMedium, "text-red-700 font-medium")}>
                     Are you sure you want to delete your account? This action cannot be undone.
                   </p>
                   
-                  <div className="flex gap-4">
+                  <div className="flex flex-col sm:flex-row gap-4">
                     <button
                       onClick={handleDeleteAccount}
                       disabled={saving}
-                      className="bg-error text-white px-6 py-3 rounded-lg font-medium hover:bg-error-600 disabled:opacity-50 transition-colors flex items-center gap-2"
+                      className="bg-red-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-red-700 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
                     >
                       {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
                       Yes, Delete My Account
@@ -854,7 +907,7 @@ const Settings = () => {
                     
                     <button
                       onClick={() => setShowDeleteConfirm(false)}
-                      className={cn(materialButton.outlined)}
+                      className={cn(materialButton.outlined, "px-6 py-3")}
                     >
                       Cancel
                     </button>

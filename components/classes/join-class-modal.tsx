@@ -42,15 +42,32 @@ export function JoinClassModal({ isOpen, onClose, onSuccess }: JoinClassModalPro
       }
 
       // Find the class with the given code
+      const normalizedCode = classCode.toUpperCase().trim();
+      console.log('Looking for class with code:', normalizedCode);
+      
       const { data: classData, error: classError } = await supabase
         .from('classes')
         .select('*')
-        .eq('class_code', classCode.toUpperCase().trim())
+        .eq('class_code', normalizedCode)
         .eq('is_active', true)
         .single();
 
+      console.log('Class lookup result:', { classData, classError: JSON.stringify(classError), normalizedCode });
+
+      // Handle case where no rows found (PGRST116 = "JSON object requested, multiple (or no) rows returned")
       if (classError || !classData) {
-        setError('Invalid class code. Please check and try again.');
+        console.error('Class lookup failed:', { 
+          code: classError?.code, 
+          message: classError?.message, 
+          details: classError?.details,
+          hint: classError?.hint
+        });
+        
+        if (classError?.code === 'PGRST116' || !classData) {
+          setError(`Invalid class code "${normalizedCode}". Please check and try again.`);
+        } else {
+          setError(`Error: ${classError?.message || 'Unknown error'}`);
+        }
         setIsLoading(false);
         return;
       }
@@ -77,6 +94,8 @@ export function JoinClassModal({ isOpen, onClose, onSuccess }: JoinClassModalPro
       }
 
       // Join the class
+      console.log('Joining class:', { student_id: user.id, class_id: classData.id });
+      
       const { error: joinError } = await supabase
         .from('student_classes')
         .insert({
@@ -85,8 +104,14 @@ export function JoinClassModal({ isOpen, onClose, onSuccess }: JoinClassModalPro
         });
 
       if (joinError) {
-        console.error('Join error:', joinError);
-        setError('Failed to join class. Please try again.');
+        console.error('Join error details:', JSON.stringify(joinError, null, 2));
+        if (joinError.message?.includes('row-level security')) {
+          setError('Permission denied. Unable to join class.');
+        } else if (joinError.message?.includes('foreign key')) {
+          setError('Invalid class or student reference.');
+        } else {
+          setError(`Failed to join class: ${joinError.message || 'Please try again.'}`);
+        }
         setIsLoading(false);
         return;
       }

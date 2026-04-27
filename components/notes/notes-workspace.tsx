@@ -718,19 +718,26 @@ function NoteCard({
             <>
               <div className="flex items-start justify-between gap-2">
                 <h3 className={cn(materialTypography.titleSmall, "leading-tight line-clamp-2")}>{note.title || "Untitled"}</h3>
-                <button
-                  type="button"
-                  className="shrink-0 rounded border-2 border-transparent p-0.5 hover:border-border"
+                <div
+                  role="button"
+                  tabIndex={0}
+                  className="shrink-0 rounded border-2 border-transparent p-0.5 hover:border-border cursor-pointer"
                   onClick={(e) => {
                     e.stopPropagation()
                     onStar()
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.stopPropagation()
+                      onStar()
+                    }
                   }}
                   aria-label={note.is_starred ? "Unstar" : "Star"}
                 >
                   <Star
                     className={cn("h-4 w-4", note.is_starred ? "fill-yellow-400 text-yellow-500" : "opacity-30")}
                   />
-                </button>
+                </div>
               </div>
               <p className={cn(materialTypography.bodySmall, "mt-2 line-clamp-2 text-muted-foreground")}>{prev || "No content"}</p>
               <div className={cn(materialTypography.labelSmall, "mt-2 flex flex-wrap items-center gap-2 uppercase text-muted-foreground")}>

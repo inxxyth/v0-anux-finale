@@ -22,6 +22,13 @@ import type {
   SubmitGradeInput,
   CreateStudySessionInput,
   CreateNoteInput,
+  ClassAnnouncement,
+  ClassResource,
+  CreateAnnouncementInput,
+  CreateResourceInput,
+  Comment,
+  CreateCommentInput,
+  AssignmentSubmission,
 } from "@/lib/types/database"
 
 // ============================================
@@ -46,6 +53,8 @@ export function useProfile() {
       if (error) throw error
       return data as Profile
     },
+    staleTime: 5 * 60 * 1000, // 5 minutes - profile doesn't change often
+    gcTime: 10 * 60 * 1000, // 10 minutes
   })
 }
 
@@ -141,7 +150,7 @@ export function useClasses() {
         const { data, error } = await supabase
           .from("classes")
           .select("*")
-          .eq("teacher_id", user.id)
+          .eq("user_id", user.id)
           .eq("is_active", true)
           .order("created_at", { ascending: false })
         
@@ -162,6 +171,8 @@ export function useClasses() {
         return (data as StudentClass[]).map(sc => sc.class) as Class[]
       }
     },
+    staleTime: 0, // Always fetch fresh data
+    gcTime: 5 * 60 * 1000,
   })
 }
 
@@ -175,7 +186,7 @@ export function useClass(classId: string) {
         .from("classes")
         .select(`
           *,
-          teacher:profiles!classes_teacher_id_fkey(id, full_name, email)
+          teacher:profiles!classes_user_id_fkey(id, full_name, email, avatar_url, user_role)
         `)
         .eq("id", classId)
         .single()
@@ -184,6 +195,8 @@ export function useClass(classId: string) {
       return data as Class
     },
     enabled: !!classId,
+    staleTime: 2 * 60 * 1000, // 2 minutes
+    gcTime: 5 * 60 * 1000,
   })
 }
 
@@ -203,7 +216,7 @@ export function useCreateClass() {
         .from("classes")
         .insert({
           ...input,
-          teacher_id: user.id,
+          user_id: user.id,
           class_code: classCode,
         })
         .select()
@@ -214,7 +227,8 @@ export function useCreateClass() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["classes"] })
-      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] })
+      queryClient.invalidateQueries({ queryKey: ["dashboard-stats", "teacher"] })
+      queryClient.invalidateQueries({ queryKey: ["dashboard-stats", "student"] })
     },
   })
 }
@@ -253,7 +267,12 @@ export function useJoinClass() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["classes"] })
-      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] })
+      queryClient.invalidateQueries({ queryKey: ["class"] })
+      queryClient.invalidateQueries({ queryKey: ["class-students"] })
+      queryClient.invalidateQueries({ queryKey: ["class-student-count"] })
+      queryClient.invalidateQueries({ queryKey: ["dashboard-stats", "teacher"] })
+      queryClient.invalidateQueries({ queryKey: ["dashboard-stats", "student"] })
+      queryClient.invalidateQueries({ queryKey: ["sync-dashboard-stats"] })
     },
   })
 }
@@ -277,6 +296,9 @@ export function useClassStudents(classId: string) {
       return data as StudentClass[]
     },
     enabled: !!classId,
+    staleTime: 0, // Always fetch fresh data
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
   })
 }
 
@@ -358,19 +380,209 @@ export function useCreateAssignment() {
   
   return useMutation({
     mutationFn: async (input: CreateAssignmentInput) => {
-      const { data, error } = await supabase
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error("Not authenticated")
+      
+      // 1. Create assignment
+      const { data: assignment, error: assignmentError } = await supabase
         .from("assignments")
-        .insert(input)
+        .insert({
+          class_id: input.class_id,
+          title: input.title,
+          description: input.description,
+          due_date: input.due_date,
+          max_score: input.max_score,
+          assignment_type: input.assignment_type || 'homework',
+        })
         .select()
         .single()
       
-      if (error) throw error
-      return data as Assignment
+      if (assignmentError) throw assignmentError
+      
+      // 2. Upload attachments if any
+      if (input.files && input.files.length > 0) {
+        for (const file of input.files) {
+          const fileExt = file.name.split('.').pop()
+          const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`
+          const filePath = `assignments/${assignment.id}/${fileName}`
+          
+          // Upload to storage
+          const { error: uploadError } = await supabase.storage
+            .from('class-attachments')
+            .upload(filePath, file)
+          
+          if (uploadError) {
+            console.error('File upload error:', uploadError)
+            continue
+          }
+          
+          // Get public URL
+          const { data: { publicUrl } } = supabase.storage
+            .from('class-attachments')
+            .getPublicUrl(filePath)
+          
+          // Create attachment record
+          await supabase.from('attachments').insert({
+            entity_type: 'assignment',
+            entity_id: assignment.id,
+            file_name: file.name,
+            file_url: publicUrl,
+            file_type: file.type,
+            file_size: file.size,
+            uploaded_by: user.id,
+          })
+        }
+      }
+      
+      return assignment as Assignment
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["assignments"] })
       queryClient.invalidateQueries({ queryKey: ["assignments", data.class_id] })
       queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] })
+    },
+  })
+}
+
+// ============================================
+// SINGLE ASSIGNMENT HOOKS
+// ============================================
+
+export function useAssignment(assignmentId: string) {
+  const supabase = createClient()
+  
+  return useQuery({
+    queryKey: ["assignment", assignmentId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("assignments")
+        .select(`
+          *,
+          class:classes(id, name, subject),
+          attachments:attachments(*)
+        `)
+        .eq("id", assignmentId)
+        .single()
+      
+      if (error) throw error
+      return data as Assignment
+    },
+    enabled: !!assignmentId,
+  })
+}
+
+export function useAssignmentSubmissions(assignmentId: string) {
+  const supabase = createClient()
+  
+  return useQuery({
+    queryKey: ["assignment-submissions", assignmentId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("assignment_submissions")
+        .select(`
+          *,
+          student:profiles(id, full_name, email, avatar_url),
+          files:submission_files(*)
+        `)
+        .eq("assignment_id", assignmentId)
+        .order("submitted_at", { ascending: false })
+      
+      if (error) throw error
+      return data as AssignmentSubmission[]
+    },
+    enabled: !!assignmentId,
+  })
+}
+
+export function useMySubmission(assignmentId: string, studentId: string) {
+  const supabase = createClient()
+  
+  return useQuery({
+    queryKey: ["my-submission", assignmentId, studentId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("assignment_submissions")
+        .select(`
+          *,
+          files:submission_files(*)
+        `)
+        .eq("assignment_id", assignmentId)
+        .eq("student_id", studentId)
+        .maybeSingle()
+      
+      if (error) throw error
+      return data as AssignmentSubmission | null
+    },
+    enabled: !!assignmentId && !!studentId,
+  })
+}
+
+export function useCreateSubmission() {
+  const supabase = createClient()
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: async (input: {
+      assignmentId: string
+      content: string
+      files: File[]
+    }) => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error("Not authenticated")
+      
+      // 1. Create submission
+      const { data: submission, error: submissionError } = await supabase
+        .from("assignment_submissions")
+        .insert({
+          assignment_id: input.assignmentId,
+          student_id: user.id,
+          content: input.content,
+          submitted_at: new Date().toISOString(),
+          status: "pending",
+        })
+        .select()
+        .single()
+      
+      if (submissionError) throw submissionError
+      
+      // 2. Upload files if any
+      if (input.files && input.files.length > 0) {
+        for (const file of input.files) {
+          const fileExt = file.name.split('.').pop()
+          const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`
+          const filePath = `submissions/${submission.id}/${fileName}`
+          
+          // Upload to storage
+          const { error: uploadError } = await supabase.storage
+            .from('class-attachments')
+            .upload(filePath, file)
+          
+          if (uploadError) {
+            console.error('File upload error:', uploadError)
+            continue
+          }
+          
+          // Get public URL
+          const { data: { publicUrl } } = supabase.storage
+            .from('class-attachments')
+            .getPublicUrl(filePath)
+          
+          // Create file record
+          await supabase.from('submission_files').insert({
+            submission_id: submission.id,
+            file_name: file.name,
+            file_url: publicUrl,
+            file_type: file.type,
+            file_size: file.size,
+          })
+        }
+      }
+      
+      return submission as AssignmentSubmission
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["assignment-submissions", data.assignment_id] })
+      queryClient.invalidateQueries({ queryKey: ["my-submission", data.assignment_id, data.student_id] })
     },
   })
 }
@@ -699,6 +911,336 @@ export function useSubjectPerformance() {
       
       if (error) throw error
       return (data || []) as SubjectPerformance[]
+    },
+  })
+}
+
+// ============================================
+// CLASS CONTENT HOOKS
+// ============================================
+
+export function useClassAnnouncements(classId: string) {
+  const supabase = createClient()
+  
+  return useQuery({
+    queryKey: ["class-announcements", classId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("class_announcements")
+        .select(`
+          *,
+          author:profiles(id, full_name, email, avatar_url),
+          comments:announcement_comments(
+            id,
+            content,
+            author_id,
+            created_at,
+            updated_at,
+            author:profiles(id, full_name, avatar_url)
+          )
+        `)
+        .eq("class_id", classId)
+        .order("is_pinned", { ascending: false })
+        .order("created_at", { ascending: false })
+      
+      if (error) throw error
+      return (data || []) as ClassAnnouncement[]
+    },
+    enabled: !!classId,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes (was cacheTime in v4)
+  })
+}
+
+export function useClassResources(classId: string) {
+  const supabase = createClient()
+  
+  return useQuery({
+    queryKey: ["class-resources", classId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("class_resources")
+        .select(`
+          *,
+          uploader:profiles(id, full_name, email)
+        `)
+        .eq("class_id", classId)
+        .order("created_at", { ascending: false })
+      
+      if (error) throw error
+      return (data || []) as ClassResource[]
+    },
+    enabled: !!classId,
+  })
+}
+
+export function useCreateAnnouncement() {
+  const supabase = createClient()
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: async (input: CreateAnnouncementInput) => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error("Not authenticated")
+      
+      // 1. Create announcement
+      const { data: announcement, error: announcementError } = await supabase
+        .from("class_announcements")
+        .insert({
+          class_id: input.classId,
+          content: input.content,
+          is_pinned: input.isPinned || false,
+          author_id: user.id,
+        })
+        .select()
+        .single()
+      
+      if (announcementError) throw announcementError
+      
+      // 2. Upload attachments if any
+      if (input.files && input.files.length > 0) {
+        for (const file of input.files) {
+          const fileExt = file.name.split('.').pop()
+          const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`
+          const filePath = `announcements/${announcement.id}/${fileName}`
+          
+          // Upload to storage
+          const { error: uploadError } = await supabase.storage
+            .from('class-attachments')
+            .upload(filePath, file)
+          
+          if (uploadError) {
+            console.error('File upload error:', uploadError)
+            continue
+          }
+          
+          // Get public URL
+          const { data: { publicUrl } } = supabase.storage
+            .from('class-attachments')
+            .getPublicUrl(filePath)
+          
+          // Create attachment record
+          await supabase.from('attachments').insert({
+            entity_type: 'announcement',
+            entity_id: announcement.id,
+            file_name: file.name,
+            file_url: publicUrl,
+            file_type: file.type,
+            file_size: file.size,
+            uploaded_by: user.id,
+          })
+        }
+      }
+      
+      return announcement as ClassAnnouncement
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["class-announcements", data.class_id] })
+    },
+  })
+}
+
+export function useCreateResource() {
+  const supabase = createClient()
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: async (input: CreateResourceInput) => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error("Not authenticated")
+      
+      const { data, error } = await supabase
+        .from("class_resources")
+        .insert({
+          ...input,
+          uploaded_by: user.id,
+        })
+        .select()
+        .single()
+      
+      if (error) throw error
+      return data as ClassResource
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["class-resources", data.class_id] })
+    },
+  })
+}
+
+// ============================================
+// COMMENTS HOOKS
+// ============================================
+
+export function useAnnouncementComments(announcementId: string) {
+  const supabase = createClient()
+  
+  return useQuery({
+    queryKey: ["announcement-comments", announcementId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("announcement_comments")
+        .select(`
+          *,
+          author:profiles(id, full_name, avatar_url)
+        `)
+        .eq("announcement_id", announcementId)
+        .order("created_at", { ascending: true })
+      
+      if (error) throw error
+      return (data || []) as Comment[]
+    },
+    enabled: !!announcementId,
+    staleTime: 30 * 1000, // 30 seconds - comments change frequently
+    gcTime: 2 * 60 * 1000,
+  })
+}
+
+export function useAddComment() {
+  const supabase = createClient()
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: async (input: CreateCommentInput) => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error("Not authenticated")
+      
+      const { data, error } = await supabase
+        .from("announcement_comments")
+        .insert({
+          announcement_id: input.announcementId,
+          author_id: user.id,
+          content: input.content,
+        })
+        .select(`
+          *,
+          author:profiles(id, full_name, avatar_url)
+        `)
+        .single()
+      
+      if (error) throw error
+      return data as Comment
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["announcement-comments", data.announcement_id] })
+      queryClient.invalidateQueries({ queryKey: ["class-announcements"] })
+    },
+  })
+}
+
+export function useUpdateComment() {
+  const supabase = createClient()
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: async ({ commentId, content }: { commentId: string; content: string }) => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error("Not authenticated")
+      
+      const { data, error } = await supabase
+        .from("announcement_comments")
+        .update({ content, updated_at: new Date().toISOString() })
+        .eq("id", commentId)
+        .eq("author_id", user.id) // Ensure only author can update
+        .select(`
+          *,
+          author:profiles(id, full_name, avatar_url)
+        `)
+        .single()
+      
+      if (error) throw error
+      return data as Comment
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["announcement-comments", data.announcement_id] })
+    },
+  })
+}
+
+export function useUpdateAnnouncement() {
+  const supabase = createClient();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ announcementId, content }: { announcementId: string; content: string }) => {
+      const { data, error } = await supabase
+        .from('class_announcements')
+        .update({ content, updated_at: new Date().toISOString() })
+        .eq('id', announcementId)
+        .select(`
+          *,
+          author:profiles(id, full_name, email, avatar_url)
+        `)
+        .single();
+
+      if (error) throw error;
+      return data as ClassAnnouncement;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['class-announcements', data.class_id] });
+      queryClient.invalidateQueries({ queryKey: ['class-announcements'] });
+    },
+  });
+}
+
+export function useDeleteAnnouncement() {
+  const supabase = createClient();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (announcementId: string) => {
+      // Get class_id before deleting for cache invalidation
+      const { data: announcement } = await supabase
+        .from('class_announcements')
+        .select('class_id')
+        .eq('id', announcementId)
+        .single();
+
+      const { error } = await supabase
+        .from('class_announcements')
+        .delete()
+        .eq('id', announcementId);
+
+      if (error) throw error;
+      return { classId: announcement?.class_id };
+    },
+    onSuccess: (data) => {
+      if (data.classId) {
+        queryClient.invalidateQueries({ queryKey: ['class-announcements', data.classId] });
+        queryClient.invalidateQueries({ queryKey: ['class-announcements'] });
+      }
+    },
+  });
+}
+
+export function useDeleteComment() {
+  const supabase = createClient()
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: async (commentId: string) => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error("Not authenticated")
+      
+      // First get the announcement_id for cache invalidation
+      const { data: comment } = await supabase
+        .from("announcement_comments")
+        .select("announcement_id")
+        .eq("id", commentId)
+        .single()
+      
+      const { error } = await supabase
+        .from("announcement_comments")
+        .delete()
+        .eq("id", commentId)
+        .eq("author_id", user.id) // Ensure only author can delete
+      
+      if (error) throw error
+      return { commentId, announcementId: comment?.announcement_id }
+    },
+    onSuccess: (data) => {
+      if (data.announcementId) {
+        queryClient.invalidateQueries({ queryKey: ["announcement-comments", data.announcementId] })
+      }
     },
   })
 }
