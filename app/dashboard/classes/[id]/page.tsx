@@ -18,6 +18,8 @@ import {
   useClass, 
   useClassStudents 
 } from '@/lib/hooks/use-data';
+import { useClassStudentCount } from '@/lib/hooks/use-dashboard-data';
+import { useRealtimeStudentClasses } from '@/lib/hooks/use-realtime';
 import { ClassAIAssistant } from './_components/ClassAIAssistant';
 import { CreateAnnouncementModal } from './_components/CreateAnnouncementModal';
 
@@ -99,6 +101,10 @@ export default function ClassDetailPage() {
   const { data: profile, isLoading: profileLoading } = useProfile();
   const { data: classData, isLoading: classLoading } = useClass(classId);
   const { data: students, isLoading: studentsLoading } = useClassStudents(classId);
+  const { data: studentCount } = useClassStudentCount(classId);
+  
+  // Enable real-time updates for student counts
+  useRealtimeStudentClasses();
 
   const isLoading = profileLoading || classLoading;
   const isTeacher = profile?.user_role === 'teacher';
@@ -180,7 +186,7 @@ export default function ClassDetailPage() {
               <div className="flex items-center gap-2 px-3 py-1.5 bg-secondary rounded-lg">
                 <Users className="w-4 h-4 text-muted-foreground" />
                 <span className={cn(materialTypography.bodySmall, "text-muted-foreground")}>
-                  {students?.length || 0}/{classData.max_students} students
+                  {studentCount || 0}/{classData.max_students} students
                 </span>
               </div>
             </div>
@@ -307,7 +313,7 @@ export default function ClassDetailPage() {
                   <div className="flex items-center justify-between mb-4">
                     <h3 className={materialTypography.titleMedium}>Students</h3>
                     <span className={cn(materialTypography.bodySmall, "text-muted-foreground")}>
-                      {students?.length || 0} enrolled
+                      {studentCount || 0} enrolled
                     </span>
                   </div>
                   

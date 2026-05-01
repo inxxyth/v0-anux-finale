@@ -17,6 +17,10 @@ const bodySchema = z.object({
     "flashcards",
     "gaps",
     "connect_class",
+    "create",
+    "chat",
+    "expand",
+    "improve",
   ]),
   selection: z.string().optional(),
   noteContent: z.string().optional(),
@@ -68,6 +72,18 @@ export async function POST(req: Request) {
       break
     case "connect_class":
       prompt = `${ctx}Suggest how this note could connect to a typical class unit and one assignment idea. Short sections: "Class link" and "Assignment idea".\n\n"""${stripHtml(noteContent || "")}"""`
+      break
+    case "create":
+      prompt = `Create a well-structured note about: "${selection}". Use HTML formatting with <h2> for section headings, <p> for paragraphs, <ul><li> for bullet points. Include an introduction, 2-3 key sections with details, and a brief conclusion. Make it educational and engaging.`
+      break
+    case "chat":
+      prompt = `You are a helpful AI assistant helping with a note titled "${noteTitle}". The note content is:\n\n"""${stripHtml(noteContent || "")}"""\n\nUser question: "${selection}". Provide a helpful, concise answer. If relevant to the note content, reference it.`
+      break
+    case "expand":
+      prompt = `${ctx}Expand the following note with more detail, examples, and explanations. Keep the existing content and add to it. Use HTML formatting with <h2> for new sections, <p> for paragraphs, <ul><li> for bullet points.\n\n"""${stripHtml(noteContent || "")}"""`
+      break
+    case "improve":
+      prompt = `${ctx}Improve the following note by enhancing clarity, adding missing context, fixing any issues, and making it more engaging and educational. Use HTML formatting with <h2> for sections, <p> for paragraphs, <ul><li> for bullet points.\n\n"""${stripHtml(noteContent || "")}"""`
       break
   }
 

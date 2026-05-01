@@ -40,6 +40,7 @@ export function NoteEditorRich({ content, onChange, onSelectionText, placeholder
       }),
     ],
     content,
+    immediatelyRender: false,
     editorProps: {
       attributes: {
         class:
@@ -79,7 +80,7 @@ export function NoteEditorRich({ content, onChange, onSelectionText, placeholder
   useEffect(() => {
     if (!editor) return
     if (content !== editor.getHTML() && content !== lastContent.current) {
-      editor.commands.setContent(content, false)
+      editor.commands.setContent(content, { emitUpdate: false })
       lastContent.current = content
     }
   }, [content, editor])

@@ -4,7 +4,7 @@ import type { User } from "@supabase/supabase-js"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import type { LucideIcon } from "lucide-react"
-import { GraduationCap, Home, BookOpen, Brain, Calendar, FileText, Settings, CreditCard, BarChart3, User as UserIcon } from "lucide-react"
+import { GraduationCap, Home, BookOpen, Brain, Calendar, FileText, Settings, CreditCard, BarChart3, User as UserIcon, Sparkles } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface Profile {
@@ -25,6 +25,7 @@ const getNavItems = (userRole?: 'student' | 'teacher'): NavItem[] => {
     { href: "/dashboard/tutor", label: "AI Tutor", icon: Brain },
     { href: "/dashboard/planner", label: "Study Planner", icon: Calendar },
     { href: "/dashboard/notes", label: "Notes", icon: FileText },
+    { href: "/dashboard/ai-notes", label: "AI Notes", icon: Sparkles },
     { href: "/dashboard/profile", label: "Profile", icon: UserIcon },
     { href: "/dashboard/settings", label: "Settings", icon: Settings },
   ];

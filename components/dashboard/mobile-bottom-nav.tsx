@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, BookOpen, Brain, FileText, Settings, BarChart3, TrendingUp } from "lucide-react"
+import { Home, BookOpen, Brain, FileText, Settings, BarChart3, TrendingUp, Sparkles } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface Profile {
@@ -24,7 +24,7 @@ const getMobileNav = (userRole?: 'student' | 'teacher') => {
     { href: "/dashboard", label: "Home", icon: Home },
     { href: "/dashboard/classes", label: "Classes", icon: BookOpen },
     { href: "/dashboard/tutor", label: "Tutor", icon: Brain },
-    { href: "/dashboard/notes", label: "Notes", icon: FileText },
+    { href: "/dashboard/ai-notes", label: "AI", icon: Sparkles },
     { href: "/dashboard/settings", label: "Settings", icon: Settings },
   ]
 
@@ -33,7 +33,7 @@ const getMobileNav = (userRole?: 'student' | 'teacher') => {
       { href: "/dashboard", label: "Home", icon: Home },
       { href: "/dashboard/classes", label: "Classes", icon: BookOpen },
       { href: "/dashboard/grades", label: "Grades", icon: TrendingUp },
-      { href: "/dashboard/tutor", label: "Tutor", icon: Brain },
+      { href: "/dashboard/ai-notes", label: "AI", icon: Sparkles },
       { href: "/dashboard/settings", label: "Settings", icon: Settings },
     ]
   } else if (userRole === 'teacher') {
@@ -41,7 +41,7 @@ const getMobileNav = (userRole?: 'student' | 'teacher') => {
       { href: "/dashboard", label: "Home", icon: Home },
       { href: "/dashboard/classes", label: "Classes", icon: BookOpen },
       { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
-      { href: "/dashboard/tutor", label: "Tutor", icon: Brain },
+      { href: "/dashboard/ai-notes", label: "AI", icon: Sparkles },
       { href: "/dashboard/settings", label: "Settings", icon: Settings },
     ]
   }

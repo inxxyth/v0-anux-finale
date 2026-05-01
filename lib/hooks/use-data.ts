@@ -103,6 +103,8 @@ export function useStudentDashboardStats() {
       if (error) throw error
       return data as StudentDashboardStats
     },
+    staleTime: 30 * 1000, // 30 seconds - stats don't change that often
+    gcTime: 5 * 60 * 1000,
   })
 }
 
@@ -122,6 +124,8 @@ export function useTeacherDashboardStats() {
       if (error) throw error
       return data as TeacherDashboardStats
     },
+    staleTime: 30 * 1000, // 30 seconds - stats don't change that often
+    gcTime: 5 * 60 * 1000,
   })
 }
 
@@ -171,7 +175,7 @@ export function useClasses() {
         return (data as StudentClass[]).map(sc => sc.class) as Class[]
       }
     },
-    staleTime: 0, // Always fetch fresh data
+    staleTime: 60 * 1000, // 1 minute - classes don't change that often
     gcTime: 5 * 60 * 1000,
   })
 }
@@ -283,6 +287,29 @@ export function useClassStudents(classId: string) {
   return useQuery({
     queryKey: ["class-students", classId],
     queryFn: async () => {
+      // Try RPC function first (bypasses RLS)
+      const { data: rpcData, error: rpcError } = await supabase.rpc("get_class_students", {
+        class_uuid: classId
+      })
+      
+      if (!rpcError && rpcData) {
+        // Transform RPC data to match StudentClass format
+        return rpcData.map((row: any) => ({
+          id: row.id,
+          student_id: row.student_id,
+          class_id: row.class_id,
+          is_active: row.is_active,
+          joined_at: row.joined_at,
+          student: {
+            id: row.profile_id,
+            full_name: row.student_full_name,
+            email: row.student_email,
+            avatar_url: row.student_avatar_url
+          }
+        })) as StudentClass[]
+      }
+      
+      // Fallback to direct query
       const { data, error } = await supabase
         .from("student_classes")
         .select(`
@@ -296,9 +323,8 @@ export function useClassStudents(classId: string) {
       return data as StudentClass[]
     },
     enabled: !!classId,
-    staleTime: 0, // Always fetch fresh data
-    refetchOnWindowFocus: true,
-    refetchOnMount: true,
+    staleTime: 30 * 1000, // 30 seconds
+    gcTime: 5 * 60 * 1000,
   })
 }
 
@@ -371,6 +397,8 @@ export function useUpcomingAssignments(limit = 5) {
       if (error) throw error
       return data as Assignment[]
     },
+    staleTime: 60 * 1000, // 1 minute
+    gcTime: 5 * 60 * 1000,
   })
 }
 
@@ -744,6 +772,8 @@ export function useActivityLog(limit = 10) {
       if (error) throw error
       return data as ActivityLog[]
     },
+    staleTime: 60 * 1000, // 1 minute
+    gcTime: 5 * 60 * 1000,
   })
 }
 
@@ -851,6 +881,8 @@ export function useUserStreak() {
       if (error && error.code !== "PGRST116") throw error
       return data as UserStreak | null
     },
+    staleTime: 5 * 60 * 1000, // 5 minutes - streaks don't change often
+    gcTime: 10 * 60 * 1000,
   })
 }
 

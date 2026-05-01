@@ -35,13 +35,12 @@ import {
 } from '@/lib/hooks/use-data';
 import { useSyncDashboardStats } from '@/lib/hooks/use-dashboard-data';
 import { useRealtimeDashboard } from '@/lib/hooks/use-realtime';
-import { DBSyncDebug } from '@/components/debug/db-sync-debug';
 import { format, formatDistanceToNow, isPast, isTomorrow, isWithinInterval, addDays } from 'date-fns';
 
 const Dashboard = () => {
   const [timeOfDay, setTimeOfDay] = useState('');
   
-  // Enable real-time data synchronization
+  // Enable real-time updates for student counts
   useRealtimeDashboard();
   
   // Fetch real data using hooks
@@ -61,7 +60,7 @@ const Dashboard = () => {
   
   // Merge RPC stats with real class count and student count
   const stats = isTeacher 
-    ? { ...teacherStats, active_classes: classCount, total_students: syncStats?.total_students || 0 }
+    ? { ...teacherStats, active_classes: classCount, total_students: syncStats?.total_students ?? 0 }
     : { ...studentStats, enrolled_classes: classCount };
   
   const statsLoading = isTeacher ? teacherStatsLoading : studentStatsLoading;
@@ -635,9 +634,6 @@ const Dashboard = () => {
           </div>
         )}
       </div>
-      
-      {/* Debug Panel */}
-      <DBSyncDebug />
     </div>
   );
 };

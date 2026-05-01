@@ -1,7 +1,11 @@
 -- Folders + notes for Anux Learning dashboard
 -- Run in Supabase SQL editor after prior migrations
 
-CREATE TABLE IF NOT EXISTS public.note_folders (
+-- Drop existing tables if they exist to ensure clean schema
+DROP TABLE IF EXISTS public.notes CASCADE;
+DROP TABLE IF EXISTS public.note_folders CASCADE;
+
+CREATE TABLE public.note_folders (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   name TEXT NOT NULL,
@@ -9,7 +13,7 @@ CREATE TABLE IF NOT EXISTS public.note_folders (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE IF NOT EXISTS public.notes (
+CREATE TABLE public.notes (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE,
   title TEXT NOT NULL DEFAULT '',

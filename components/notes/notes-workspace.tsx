@@ -6,6 +6,7 @@ import {
   Clock,
   FolderPlus,
   Grid3x3,
+  GripVertical,
   List,
   Loader2,
   Plus,
@@ -18,6 +19,7 @@ import {
   PanelRightClose,
   PanelRightOpen,
 } from "lucide-react"
+import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels"
 import { format } from "date-fns"
 import { toast } from "sonner"
 
@@ -288,9 +290,10 @@ export function NotesWorkspace() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-10rem)] flex-col gap-3 lg:flex-row">
+    <PanelGroup direction="horizontal" className="min-h-[calc(100vh-10rem)] flex gap-3">
       {/* Left sidebar - Material Design */}
-      <aside className={cn("flex w-full shrink-0 flex-col lg:w-[240px] border-2 border-border bg-card rounded-lg")}>
+      <Panel defaultSize={18} minSize={12} maxSize={30} className="flex flex-col">
+        <aside className={cn("flex h-full shrink-0 flex-col border-2 border-border bg-card rounded-lg")}>
         <div className="border-b-2 border-border p-3">
           <p className={cn(materialTypography.labelSmall, "uppercase tracking-wide text-muted-foreground")}>Library</p>
           <div className="mt-2 space-y-1">
@@ -380,9 +383,15 @@ export function NotesWorkspace() {
           </div>
         </div>
       </aside>
+      </Panel>
+
+      <PanelResizeHandle className="relative w-1.5 bg-border hover:bg-primary/50 transition-colors rounded-full cursor-col-resize flex items-center justify-center">
+        <GripVertical className="h-4 w-4 text-muted-foreground opacity-50" />
+      </PanelResizeHandle>
 
       {/* Center - Material Design */}
-      <main className={cn("flex min-h-[320px] min-w-0 flex-1 flex-col border-2 border-border bg-card rounded-lg")}>
+      <Panel minSize={30} className="flex flex-col">
+      <main className={cn("flex h-full min-w-0 flex-1 flex-col border-2 border-border bg-card rounded-lg")}>
         <div className="flex flex-wrap items-center gap-2 border-b-2 border-border p-2">
           <div className="relative min-w-[160px] flex-1">
             <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -521,11 +530,17 @@ export function NotesWorkspace() {
           )}
         </ScrollArea>
       </main>
+      </Panel>
+
+      <PanelResizeHandle className="relative w-1.5 bg-border hover:bg-primary/50 transition-colors rounded-full cursor-col-resize flex items-center justify-center">
+        <GripVertical className="h-4 w-4 text-muted-foreground opacity-50" />
+      </PanelResizeHandle>
 
       {/* Right editor — desktop - Material Design */}
+      <Panel defaultSize={25} minSize={20} maxSize={40} className="hidden lg:flex flex-col">
       <aside
         className={cn(
-          "hidden w-full shrink-0 flex-col lg:flex lg:w-[360px] border-2 border-border bg-card rounded-lg",
+          "flex h-full shrink-0 flex-col border-2 border-border bg-card rounded-lg",
           !selected && "opacity-90",
         )}
       >
@@ -564,6 +579,7 @@ export function NotesWorkspace() {
           updateNote={updateNote}
         />
       </aside>
+      </Panel>
 
       {/* Mobile sheet */}
       <Sheet open={mobileEditorOpen} onOpenChange={setMobileEditorOpen}>
@@ -675,7 +691,7 @@ export function NotesWorkspace() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </PanelGroup>
   )
 }
 

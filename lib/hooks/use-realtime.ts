@@ -59,7 +59,8 @@ export function useRealtimeStudentClasses() {
 }
 
 // Combined hook for dashboard real-time updates
+// Re-enabled for student_classes to ensure accurate counts
 export function useRealtimeDashboard() {
-  useRealtimeClasses();
+  // Only subscribe to student_classes for accurate student counts
   useRealtimeStudentClasses();
 }
