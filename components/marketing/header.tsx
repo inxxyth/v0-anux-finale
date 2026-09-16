@@ -1,127 +1,17 @@
 "use client"
 
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
+import { useEffect, useState } from "react"
+import { AnimatePresence, motion } from "framer-motion"
 import { GraduationCap, Menu, X } from "lucide-react"
-import { useState, useEffect } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import { Button } from "@/components/ui/button"
 import { createClient } from "@/lib/supabase/client"
 
 export function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [authenticated, setAuthenticated] = useState(false)
   const supabase = createClient()
-
-  useEffect(() => {
-    const checkAuth = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      setIsAuthenticated(!!user)
-    }
-    checkAuth()
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsAuthenticated(!!session)
-    })
-
-    return () => subscription.unsubscribe()
-  }, [supabase])
-
-  return (
-    <header className="sticky top-0 z-50 w-full border-b-4 border-foreground bg-background">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4">
-        <Link href="/" className="flex items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center border-4 border-foreground bg-primary shadow-[4px_4px_0px_0px_#0a0a0a]">
-            <GraduationCap className="h-6 w-6 text-white" />
-          </div>
-          <span className="text-xl font-bold">Anux Learning</span>
-        </Link>
-
-        <nav className="hidden items-center gap-6 md:flex">
-          <Link href="#features" className="font-medium hover:text-primary transition-colors">
-            Features
-          </Link>
-          <Link href="#pricing" className="font-medium hover:text-primary transition-colors">
-            Pricing
-          </Link>
-          <Link href="#testimonials" className="font-medium hover:text-primary transition-colors">
-            Testimonials
-          </Link>
-        </nav>
-
-        <div className="hidden items-center gap-3 md:flex">
-          {isAuthenticated ? (
-            <Button
-              asChild
-              className="border-2 border-foreground shadow-[4px_4px_0px_0px_#0a0a0a] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#0a0a0a] transition-all"
-            >
-              <Link href="/dashboard">Go To Your Dashboard</Link>
-            </Button>
-          ) : (
-            <>
-              <Button
-                variant="outline"
-                asChild
-                className="border-2 border-foreground shadow-[4px_4px_0px_0px_#0a0a0a] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#0a0a0a] transition-all bg-transparent"
-              >
-                <Link href="/auth/login">Log in</Link>
-              </Button>
-              <Button
-                asChild
-                className="border-2 border-foreground shadow-[4px_4px_0px_0px_#0a0a0a] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#0a0a0a] transition-all"
-              >
-                <Link href="/auth/signup">Get Started</Link>
-              </Button>
-            </>
-          )}
-        </div>
-
-        <button className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-          {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
-      </div>
-
-      <AnimatePresence>
-        {isMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="border-t-4 border-foreground bg-background md:hidden"
-          >
-            <nav className="flex flex-col gap-4 p-4">
-              <Link href="#features" className="font-medium" onClick={() => setIsMenuOpen(false)}>
-                Features
-              </Link>
-              <Link href="#pricing" className="font-medium" onClick={() => setIsMenuOpen(false)}>
-                Pricing
-              </Link>
-              <Link href="#testimonials" className="font-medium" onClick={() => setIsMenuOpen(false)}>
-                Testimonials
-              </Link>
-              <div className="flex flex-col gap-2 pt-2">
-                {isAuthenticated ? (
-                  <Button asChild className="w-full border-2 border-foreground shadow-[4px_4px_0px_0px_#0a0a0a]">
-                    <Link href="/dashboard" onClick={() => setIsMenuOpen(false)}>Go To Your Dashboard</Link>
-                  </Button>
-                ) : (
-                  <>
-                    <Button
-                      variant="outline"
-                      asChild
-                      className="w-full border-2 border-foreground shadow-[4px_4px_0px_0px_#0a0a0a] bg-transparent"
-                    >
-                      <Link href="/auth/login" onClick={() => setIsMenuOpen(false)}>Log in</Link>
-                    </Button>
-                    <Button asChild className="w-full border-2 border-foreground shadow-[4px_4px_0px_0px_#0a0a0a]">
-                      <Link href="/auth/signup" onClick={() => setIsMenuOpen(false)}>Get Started</Link>
-                    </Button>
-                  </>
-                )}
-              </div>
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </header>
-  )
+  useEffect(() => { supabase.auth.getUser().then(({ data }) => setAuthenticated(!!data.user)); const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => setAuthenticated(!!session)); return () => subscription.unsubscribe() }, [supabase])
+  const links = [["Product", "#product"], ["How it works", "#features"], ["Stories", "#testimonials"], ["Pricing", "#pricing"]]
+  return <header className="sticky top-0 z-50 border-b border-border/80 bg-background/85 backdrop-blur-xl"><div className="container mx-auto flex h-18 items-center justify-between px-5 md:px-8"><Link href="/" className="flex items-center gap-2.5"><span className="flex size-9 items-center justify-center rounded-xl bg-foreground text-background shadow-sm"><GraduationCap className="size-5" /></span><span className="text-lg font-semibold tracking-[-0.03em]">Anux<span className="text-primary">.</span></span></Link><nav className="hidden items-center gap-8 md:flex">{links.map(([label, href]) => <Link key={label} href={href} className="text-sm font-medium text-muted-foreground transition hover:text-foreground">{label}</Link>)}</nav><div className="hidden items-center gap-3 md:flex">{authenticated ? <Button asChild size="sm" className="rounded-lg"><Link href="/dashboard">Open workspace</Link></Button> : <><Link href="/auth/login" className="px-3 text-sm font-semibold text-muted-foreground hover:text-foreground">Sign in</Link><Button asChild size="sm" className="rounded-lg"><Link href="/auth/signup">Start for free</Link></Button></>}</div><button className="rounded-lg p-2 hover:bg-muted md:hidden" onClick={() => setOpen(!open)} aria-label={open ? "Close menu" : "Open menu"}>{open ? <X /> : <Menu />}</button></div><AnimatePresence>{open && <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="border-t border-border bg-background md:hidden"><nav className="container mx-auto flex flex-col gap-1 px-5 py-4">{links.map(([label, href]) => <Link key={label} href={href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-sm font-semibold hover:bg-muted">{label}</Link>)}<div className="mt-3 flex gap-3 border-t border-border pt-4"><Button variant="outline" asChild className="flex-1 rounded-lg"><Link href="/auth/login">Sign in</Link></Button><Button asChild className="flex-1 rounded-lg"><Link href="/auth/signup">Start free</Link></Button></div></nav></motion.div>}</AnimatePresence></header>
 }

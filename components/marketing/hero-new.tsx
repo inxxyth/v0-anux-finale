@@ -1,275 +1,48 @@
 "use client"
 
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
+import { useState } from "react"
 import { motion } from "framer-motion"
-import { ArrowRight, Sparkles, Brain, Users, Target, Zap, CheckCircle, Play, Layers, Code, Globe } from "lucide-react"
-import { landingComponents } from "@/lib/material-design"
-import { fadeInLeft, fadeInRight, floatAnimation, hoverLift, scaleIn } from "@/lib/animations"
+import { ArrowRight, Brain, Check, Play, Sparkles, Users, WandSparkles } from "lucide-react"
+import { Button } from "@/components/ui/button"
+
+const modes = {
+  teacher: { eyebrow: "For teachers", title: "Make every lesson feel", accent: "intentional.", body: "Plan faster, see who needs help, and give every student a clearer path forward — without adding another tab to your day.", cta: "Build my classroom", stats: [["4.8h", "saved weekly"], ["92%", "student visibility"]] },
+  student: { eyebrow: "For students", title: "Learn with a plan that", accent: "adapts to you.", body: "Turn scattered notes into momentum with an AI tutor, focused study plans, and feedback that meets you exactly where you are.", cta: "Start learning free", stats: [["3.2×", "more practice"], ["89%", "feel on track"]] },
+}
 
 export function HeroNew() {
+  const [mode, setMode] = useState<keyof typeof modes>("teacher")
+  const content = modes[mode]
   return (
-    <section className="relative overflow-hidden bg-surface-2 py-16 md:py-24 lg:py-32">
-      {/* Pattern background for visual texture */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(39,99,229,0.15)_1px,transparent_0)] bg-[size:40px_40px]" />
-      
-      {/* Floating decorative elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 right-10 w-32 h-32 rounded-2xl bg-primary/10 backdrop-blur-sm border border-primary/20 animate-[float_4s_ease-in-out_infinite]" />
-        <div className="absolute top-40 right-40 w-24 h-24 rounded-full bg-primary/5 backdrop-blur-sm border border-primary/10 animate-[float_5s_ease-in-out_infinite_0.5s]" />
-        <div className="absolute bottom-20 left-20 w-20 h-20 rounded-lg bg-primary/8 backdrop-blur-sm border border-primary/15 animate-[float_6s_ease-in-out_infinite_1s]" />
-        <div className="absolute top-1/2 left-10 w-16 h-16 rounded-full bg-primary/6 backdrop-blur-sm border border-primary/10 animate-[float_4.5s_ease-in-out_infinite_1.5s]" />
-      </div>
-
-      <div className="container relative mx-auto px-4">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          
-          {/* Left side - Content */}
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="space-y-8"
-          >
-            {/* Announcement badge */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
-              <div className="inline-flex items-center gap-2 rounded-full bg-primary-100 px-4 py-2 text-sm font-medium text-primary-700 shadow-sm border border-primary/200">
-                <Sparkles className="h-4 w-4" />
-                <span>AI-Powered Classroom Platform - Now Live</span>
-              </div>
-            </motion.div>
-
-            {/* Main headline */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-            >
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-medium leading-tight tracking-tight text-foreground mb-6">
-                The Future of{" "}
-                <span className="text-primary relative inline-block">
-                  Education is Here
-                  <motion.div
-                    className="absolute -bottom-2 left-0 w-full h-1 bg-primary/30 rounded"
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.8, delay: 0.8 }}
-                  />
-                </span>
-              </h1>
-              
-              <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-xl">
-                Transform your classroom with AI-powered teaching tools, intelligent student insights, 
-                and personalized learning experiences that deliver{" "}
-                <span className="font-medium text-primary">revolutionary educational outcomes</span>
-              </p>
-            </motion.div>
-
-            {/* Key benefits - stacked layout */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="space-y-3"
-            >
-              {[
-                { icon: Brain, text: "AI-Powered tutoring and personalized learning" },
-                { icon: Users, text: "Complete solution for students AND teachers" },
-                { icon: Target, text: "95% student success rate with AI insights" }
-              ].map((benefit, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.5, delay: 0.5 + index * 0.1 }}
-                  className="flex items-center gap-3 p-3 rounded-xl bg-white shadow-[0px_1px_2px_0px_rgba(60,64,67,0.08),0px_1px_3px_1px_rgba(60,64,67,0.04)] hover:shadow-[0px_2px_3px_0px_rgba(60,64,67,0.08),0px_4px_8px_3px_rgba(60,64,67,0.04)] transition-shadow duration-200"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center flex-shrink-0">
-                    <benefit.icon className="w-5 h-5 text-primary" />
-                  </div>
-                  <span className="font-medium text-foreground text-sm">{benefit.text}</span>
-                </motion.div>
-              ))}
-            </motion.div>
-
-            {/* CTA buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.7 }}
-              className="flex flex-col sm:flex-row gap-4"
-            >
-              <Button
-                size="lg"
-                asChild
-                className="h-14 px-8 text-base font-medium rounded-xl bg-primary text-white shadow-lg hover:shadow-xl hover:bg-primary-600 transition-all duration-200"
-              >
-                <Link href="/auth/signup" className="flex items-center gap-2">
-                  <Zap className="h-5 w-5" />
-                  Start Free Trial
-                  <ArrowRight className="h-5 w-5" />
-                </Link>
-              </Button>
-              
-              <Button
-                size="lg"
-                variant="outline"
-                asChild
-                className="h-14 px-8 text-base font-medium rounded-xl border-2 border-primary text-primary hover:bg-primary-50 transition-all duration-200"
-              >
-                <Link href="#demo" className="flex items-center gap-2">
-                  <Play className="h-5 w-5" />
-                  Watch Demo
-                </Link>
-              </Button>
-            </motion.div>
-
-            {/* Social proof stats - horizontal */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.8 }}
-              className="pt-6 border-t border-surface-4"
-            >
-              <div className="grid grid-cols-2 gap-6">
-                {[
-                  { value: "10K+", label: "Active Students" },
-                  { value: "500+", label: "Teacher Partners" },
-                  { value: "95%", label: "Success Rate" },
-                  { value: "4.9/5", label: "User Rating" }
-                ].map((stat, index) => (
-                  <motion.div
-                    key={stat.label}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: 0.9 + index * 0.1 }}
-                  >
-                    <div className="text-2xl md:text-3xl font-medium text-primary">{stat.value}</div>
-                    <div className="text-xs text-muted-foreground font-medium">{stat.label}</div>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* Right side - Interactive Demo Preview */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-            className="relative"
-          >
-            {/* Main demo card with layered depth */}
-            <div className="relative">
-              {/* Background layer for depth */}
-              <div className="absolute -top-4 -left-4 w-full h-full rounded-2xl bg-primary/10" />
-              
-              {/* Main demo browser */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                whileHover={{ y: -5 }}
-                transition={{ duration: 0.6, delay: 0.4 }}
-                className="relative rounded-2xl bg-white shadow-[0px_4px_6px_0px_rgba(60,64,67,0.08),0px_8px_12px_6px_rgba(60,64,67,0.04)] overflow-hidden"
-              >
-                {/* Browser frame */}
-                <div className="bg-surface-3 px-4 py-3 flex items-center gap-2 border-b border-surface-4">
-                  <div className="flex gap-2">
-                    <div className="w-3 h-3 rounded-full bg-red-400" />
-                    <div className="w-3 h-3 rounded-full bg-amber-400" />
-                    <div className="w-3 h-3 rounded-full bg-green-400" />
-                  </div>
-                  <div className="flex-1 mx-4">
-                    <div className="bg-surface-1 rounded-lg px-3 py-1.5 text-xs text-muted-foreground font-mono">
-                      anux-classroom.ai/dashboard
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Demo content */}
-                <div className="p-5 bg-surface-1">
-                  <div className="space-y-4">
-                    {/* Dashboard header */}
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-                          <Layers className="w-4 h-4 text-white" />
-                        </div>
-                        <div className="font-medium text-sm text-foreground">Dashboard</div>
-                      </div>
-                      <div className="flex gap-2">
-                        <div className="w-2 h-2 rounded-full bg-primary" />
-                        <div className="w-2 h-2 rounded-full bg-primary/50" />
-                      </div>
-                    </div>
-                    
-                    {/* Stats row */}
-                    <div className="grid grid-cols-3 gap-2 mb-4">
-                      {[1, 2, 3].map((i) => (
-                        <div key={i} className="rounded-lg bg-white p-2 shadow-sm">
-                          <div className="w-full h-2 bg-surface-3 rounded mb-2" />
-                          <div className="w-3/4 h-2 bg-primary/20 rounded" />
-                        </div>
-                      ))}
-                    </div>
-                    
-                    {/* Main content area */}
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="rounded-lg bg-white p-3 shadow-sm">
-                        <div className="w-6 h-6 rounded bg-primary/10 mb-2" />
-                        <div className="w-full h-2 bg-surface-3 rounded mb-1" />
-                        <div className="w-2/3 h-2 bg-surface-3 rounded" />
-                      </div>
-                      <div className="rounded-lg bg-white p-3 shadow-sm">
-                        <div className="w-6 h-6 rounded bg-primary/10 mb-2" />
-                        <div className="w-full h-2 bg-surface-3 rounded mb-1" />
-                        <div className="w-2/3 h-2 bg-surface-3 rounded" />
-                      </div>
-                    </div>
-                    
-                    {/* Bottom row */}
-                    <div className="rounded-lg bg-white p-3 shadow-sm">
-                      <div className="flex items-center gap-2 mb-2">
-                        <div className="w-4 h-4 rounded bg-primary/10" />
-                        <div className="w-1/3 h-2 bg-surface-3 rounded" />
-                      </div>
-                      <div className="w-full h-2 bg-surface-3 rounded" />
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
+    <section className="relative overflow-hidden border-b border-border bg-background pb-20 pt-14 md:pb-28 md:pt-24">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_20%,hsl(var(--primary)/0.16),transparent_32%),linear-gradient(120deg,transparent_30%,hsl(var(--accent)/0.55),transparent_70%)]" />
+      <div className="pointer-events-none absolute right-[8%] top-24 size-56 rounded-full border border-primary/20 md:size-96" />
+      <div className="pointer-events-none absolute right-[15%] top-40 size-40 rounded-full border border-primary/10 md:size-64" />
+      <div className="container relative mx-auto px-5 md:px-8">
+        <div className="grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .6 }}>
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-2 text-sm font-medium text-primary"><Sparkles className="size-4" /> The classroom, reimagined</div>
+            <div className="mb-8 flex w-fit rounded-xl border border-border bg-card p-1 shadow-sm" role="tablist" aria-label="Choose your role">
+              {(Object.keys(modes) as Array<keyof typeof modes>).map((item) => <button key={item} role="tab" aria-selected={mode === item} onClick={() => setMode(item)} className={`rounded-lg px-4 py-2 text-sm font-semibold capitalize transition ${mode === item ? "bg-foreground text-background shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>{item}</button>)}
             </div>
-            
-            {/* Floating feature badges */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.8, type: "spring" }}
-              className="absolute -right-4 top-1/4 rounded-xl bg-white shadow-lg px-4 py-2 flex items-center gap-2 border border-surface-4"
-            >
-              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-                <Brain className="w-4 h-4 text-white" />
-              </div>
-              <div className="text-xs font-medium text-foreground">AI Tutor</div>
-            </motion.div>
-            
-            <motion.div
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.9, type: "spring" }}
-              className="absolute -left-4 bottom-1/4 rounded-xl bg-white shadow-lg px-4 py-2 flex items-center gap-2 border border-surface-4"
-            >
-              <div className="w-8 h-8 rounded-lg bg-success flex items-center justify-center">
-                <CheckCircle className="w-4 h-4 text-white" />
-              </div>
-              <div className="text-xs font-medium text-foreground">Verified</div>
-            </motion.div>
+            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-primary">{content.eyebrow}</p>
+            <h1 className="max-w-2xl text-5xl font-semibold leading-[.98] tracking-[-0.055em] text-foreground md:text-7xl">{content.title}{" "}<span className="text-primary">{content.accent}</span></h1>
+            <p className="mt-7 max-w-xl text-lg leading-8 text-muted-foreground md:text-xl">{content.body}</p>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row"><Button size="lg" asChild className="h-13 rounded-xl px-6 text-base shadow-lg shadow-primary/20"><Link href="/auth/signup">{content.cta}<ArrowRight data-icon="inline-end" /></Link></Button><Button size="lg" variant="outline" asChild className="h-13 rounded-xl px-6 text-base"><Link href="#product"><Play data-icon="inline-start" /> See how it works</Link></Button></div>
+            <div className="mt-10 flex gap-10 border-t border-border pt-7">{content.stats.map(([value, label]) => <div key={label}><div className="text-2xl font-semibold tracking-tight">{value}</div><div className="mt-1 text-sm text-muted-foreground">{label}</div></div>)}</div>
+          </motion.div>
+          <motion.div initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .7, delay: .12 }} className="relative" id="product">
+            <div className="absolute -inset-5 rounded-[2rem] bg-primary/10 blur-2xl" />
+            <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-2xl shadow-primary/10">
+              <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-5 py-4"><span className="size-2.5 rounded-full bg-rose-400" /><span className="size-2.5 rounded-full bg-amber-400" /><span className="size-2.5 rounded-full bg-emerald-400" /><div className="ml-3 flex-1 rounded-md bg-background px-3 py-1.5 text-xs text-muted-foreground">app.anuxlearning.com / overview</div></div>
+              <div className="grid min-h-[360px] grid-cols-[92px_1fr] md:min-h-[430px] md:grid-cols-[150px_1fr]"><div className="border-r border-border bg-muted/30 p-4"><div className="mb-10 flex items-center gap-2"><div className="size-7 rounded-lg bg-primary" /><span className="hidden text-xs font-bold md:block">ANUX</span></div><div className="flex flex-col gap-4 text-muted-foreground"><div className="h-2 w-12 rounded bg-primary md:w-20" /><div className="h-2 w-9 rounded bg-border md:w-16" /><div className="h-2 w-11 rounded bg-border md:w-20" /><div className="h-2 w-8 rounded bg-border md:w-14" /></div></div><div className="p-5 md:p-8"><div className="flex items-start justify-between"><div><div className="text-xs font-medium text-muted-foreground">{mode === "teacher" ? "Monday, October 14" : "Your learning plan"}</div><div className="mt-2 text-xl font-semibold md:text-2xl">Good morning, Alex</div></div><div className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary"><WandSparkles className="size-4" /></div></div><div className="mt-7 grid gap-3 sm:grid-cols-3">{[["12", mode === "teacher" ? "students active" : "day streak"], ["08", mode === "teacher" ? "submissions" : "tasks this week"], ["94%", mode === "teacher" ? "class progress" : "course progress"]].map(([v,l]) => <div key={l} className="rounded-xl border border-border bg-background p-3"><div className="text-xl font-semibold">{v}</div><div className="mt-1 text-[11px] text-muted-foreground">{l}</div></div>)}</div><div className="mt-5 rounded-xl border border-border bg-background p-4"><div className="mb-4 flex items-center justify-between"><span className="text-sm font-semibold">{mode === "teacher" ? "Class momentum" : "Today&apos;s focus"}</span><span className="text-xs text-primary">View details</span></div><div className="flex h-24 items-end gap-2">{[30, 48, 38, 64, 55, 78, 88, 72, 94, 86, 100, 92].map((height, i) => <div key={i} className={`flex-1 rounded-t-sm ${i > 7 ? "bg-primary" : "bg-primary/20"}`} style={{ height: `${height}%` }} />)}</div></div></div></div>
+            </div>
+            <div className="absolute -bottom-5 -left-5 hidden items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-xl sm:flex"><div className="flex size-9 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600"><Check className="size-4" /></div><div><div className="text-sm font-semibold">Progress unlocked</div><div className="text-xs text-muted-foreground">You&apos;re on a roll</div></div></div>
+            <div className="absolute -right-4 top-20 hidden items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-xl md:flex"><Brain className="size-4 text-primary" /><span className="text-xs font-semibold">AI insight ready</span></div>
           </motion.div>
         </div>
+        <div className="mt-20 flex flex-wrap items-center justify-between gap-6 border-y border-border py-7 text-sm text-muted-foreground"><span className="font-medium">Built for the people who make learning happen</span><div className="flex flex-wrap gap-x-8 gap-y-3 font-semibold tracking-tight text-foreground/70"><span>Northstar Academy</span><span>Open Door Schools</span><span>Campus Lab</span><span>Learnwell</span></div></div>
       </div>
     </section>
   )

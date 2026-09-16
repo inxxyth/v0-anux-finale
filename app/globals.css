@@ -4,14 +4,13 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #0a0a0a;
+  --background: #fbfcff;
+  --foreground: #152033;
   --card: #ffffff;
-  --card-foreground: #0a0a0a;
+  --card-foreground: #152033;
   --popover: #ffffff;
-  --popover-foreground: #0a0a0a;
-  /* Blue primary color per requirements */
-  --primary: #2563eb;
+  --popover-foreground: #152033;
+  --primary: #536dfe;
   --primary-foreground: #ffffff;
   --secondary: #f4f7fb;
   --secondary-foreground: #172033;
@@ -29,7 +28,7 @@
   --chart-3: #60a5fa;
   --chart-4: #93c5fd;
   --chart-5: #bfdbfe;
-  --radius: 0.75rem;
+  --radius: 0.85rem;
   --sidebar: #fbfcfe;
   --sidebar-foreground: #172033;
   --sidebar-primary: #4d7cff;
@@ -43,7 +42,7 @@
   --shadow-blur: 0px;
   --shadow-spread: 0px;
   --shadow-opacity: 1;
-  --shadow-color: #0a0a0a;
+  --shadow-color: #152033;
 }
 
 .dark {

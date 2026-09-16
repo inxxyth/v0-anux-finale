@@ -1,91 +1,9 @@
 "use client"
 
+import { useState } from "react"
 import { motion } from "framer-motion"
-import { Brain, BookOpen, Calendar, FileText, Users, Zap } from "lucide-react"
+import { BarChart3, BookOpen, Brain, Check, FileText, Users } from "lucide-react"
 
-const features = [
-  {
-    icon: Brain,
-    title: "AI Tutor",
-    description: "Get personalized help 24/7 from our intelligent AI tutor that adapts to your learning style.",
-    color: "bg-primary",
-    coming: true,
-  },
-  {
-    icon: BookOpen,
-    title: "Smart Classes",
-    description: "Join or create interactive classes with rich content, assignments, and real-time collaboration.",
-    color: "bg-accent",
-  },
-  {
-    icon: Calendar,
-    title: "Study Planner",
-    description: "AI-generated study schedules that optimize your time and keep you on track for success.",
-    color: "bg-primary",
-  },
-  {
-    icon: FileText,
-    title: "Notes & Quizzes",
-    description: "Create, organize, and share notes. Generate quizzes automatically from your content.",
-    color: "bg-accent",
-    coming: true,
-  },
-  {
-    icon: Users,
-    title: "Collaboration",
-    description: "Work together with classmates on projects, share resources, and learn as a team.",
-    color: "bg-primary",
-  },
-  {
-    icon: Zap,
-    title: "Progress Tracking",
-    description: "Visual insights into your learning journey with detailed analytics and achievements.",
-    color: "bg-accent",
-  },
-]
-
-export function Features() {
-  return (
-    <section id="features" className="border-b-4 border-foreground bg-secondary py-20 md:py-32">
-      <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mb-16 text-center"
-        >
-          <h2 className="mb-4 text-3xl font-black md:text-5xl">Everything You Need to Excel</h2>
-          <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-            Powerful tools designed to make learning more effective, engaging, and enjoyable.
-          </p>
-        </motion.div>
-
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {features.map((feature, index) => (
-            <motion.div
-              key={feature.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.1 }}
-              className="group relative border-4 border-foreground bg-background p-6 shadow-[6px_6px_0px_0px_#0a0a0a] transition-all hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[3px_3px_0px_0px_#0a0a0a]"
-            >
-              {feature.coming && (
-                <div className="absolute -right-2 -top-2 border-2 border-foreground bg-primary px-2 py-0.5 text-xs font-bold text-white">
-                  SOON
-                </div>
-              )}
-              <div
-                className={`mb-4 inline-flex h-14 w-14 items-center justify-center border-4 border-foreground ${feature.color} shadow-[4px_4px_0px_0px_#0a0a0a]`}
-              >
-                <feature.icon className="h-7 w-7 text-white" />
-              </div>
-              <h3 className="mb-2 text-xl font-bold">{feature.title}</h3>
-              <p className="text-muted-foreground">{feature.description}</p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
+const features = [{ icon: Brain, title: "Intelligent support", text: "Give every learner a patient, always-on thought partner that explains the why — not just the answer.", points: ["Personalized explanations", "Socratic tutoring prompts", "Safe, focused conversations"] }, { icon: BarChart3, title: "Signal over noise", text: "See the patterns that matter. Turn class activity into timely, human decisions.", points: ["Live class pulse", "Early support signals", "Progress snapshots"] }, { icon: BookOpen, title: "One calm workspace", text: "Bring planning, classwork, notes, and feedback into one place your whole community can trust.", points: ["Shared class spaces", "Assignment workflows", "Simple weekly planning"] }]
+export function Features() { const [active, setActive] = useState(0); const feature = features[active]; return <section id="features" className="border-b border-border bg-muted/30 py-24 md:py-32"><div className="container mx-auto px-5 md:px-8"><div className="grid gap-14 lg:grid-cols-[.7fr_1.3fr] lg:gap-24"><div><p className="mb-4 text-sm font-semibold uppercase tracking-[.2em] text-primary">Designed for momentum</p><h2 className="max-w-md text-4xl font-semibold tracking-[-.04em] md:text-5xl">The right tool at the right moment.</h2><p className="mt-6 max-w-md text-lg leading-8 text-muted-foreground">Anux turns the busywork of learning into a clear, connected rhythm for teachers and students.</p><div className="mt-10 flex flex-col gap-2">{features.map((item, index) => <button key={item.title} onClick={() => setActive(index)} className={`flex items-center gap-4 rounded-xl border p-4 text-left transition ${active === index ? "border-primary bg-card shadow-sm" : "border-transparent hover:border-border"}`}><span className={`flex size-10 items-center justify-center rounded-lg ${active === index ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground"}`}><item.icon className="size-5" /></span><span className="font-semibold">{item.title}</span></button>)}</div></div><motion.div key={feature.title} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} className="rounded-3xl border border-border bg-card p-6 shadow-xl shadow-foreground/[.03] md:p-10"><div className="flex items-start justify-between"><div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"><feature.icon className="size-7" /></div><span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600">Built in</span></div><h3 className="mt-10 text-3xl font-semibold tracking-tight">{feature.title}</h3><p className="mt-4 max-w-lg text-lg leading-8 text-muted-foreground">{feature.text}</p><div className="mt-9 grid gap-3 sm:grid-cols-3">{feature.points.map((point) => <div key={point} className="rounded-xl border border-border bg-background p-4"><Check className="mb-8 size-4 text-primary" /><span className="text-sm font-semibold">{point}</span></div>)}</div><div className="mt-8 overflow-hidden rounded-2xl border border-border bg-muted/40 p-5"><div className="mb-5 flex items-center gap-3"><div className="size-8 rounded-full bg-primary/20" /><div><div className="h-2 w-28 rounded bg-foreground/15" /><div className="mt-2 h-2 w-20 rounded bg-foreground/10" /></div></div><div className="space-y-3"><div className="h-3 w-full rounded bg-primary/15" /><div className="h-3 w-4/5 rounded bg-foreground/10" /><div className="h-3 w-3/5 rounded bg-foreground/10" /></div></div></motion.div></div></div></section> }
+export { Features as FeatureShowcase }
