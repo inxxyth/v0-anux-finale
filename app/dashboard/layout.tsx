@@ -37,12 +37,12 @@ export default async function DashboardLayout({
 
   return (
     <RoleMiddleware requireRoleSelection={true}>
-      <div className="flex min-h-screen bg-secondary">
+      <div className="flex min-h-screen bg-secondary/60">
         <DashboardSidebar user={user} profile={profile} />
 
         <div className="flex min-w-0 flex-1 flex-col">
           <DashboardHeader user={user} profile={profile} />
-          <main className="flex-1 p-4 pb-24 md:p-6 md:pb-6">
+          <main className="flex-1 p-4 pb-24 md:p-8 md:pb-8">
             <ErrorBoundary>{children}</ErrorBoundary>
           </main>
         </div>
