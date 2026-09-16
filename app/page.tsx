@@ -3,6 +3,7 @@
 import { Header } from "@/components/marketing/header"
 import { HeroNew } from "@/components/marketing/hero-new"
 import { SocialProof } from "@/components/marketing/social-proof"
+import { DashboardShowcase } from "@/components/marketing/dashboard-showcase"
 import { FeatureShowcase } from "@/components/marketing/feature-showcase"
 import { Pricing } from "@/components/marketing/pricing"
 import { ConversionCTA } from "@/components/marketing/conversion-cta"
@@ -37,6 +38,7 @@ export default function HomePage() {
       <Header />
       <HeroNew />
       <SocialProof />
+      <DashboardShowcase />
       <FeatureShowcase />
       <Pricing />
       <ConversionCTA />
